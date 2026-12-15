@@ -5677,3 +5677,13 @@
 {"a": "vishmel-prog/radar", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "vishmel-prog/radar", "b": "madmasx/dino", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
 {"a": "vishmel-prog/radar", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "rnbondarenko/recent-apps", "b": "jeboaa/magic-globe", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "blankplusblank/glass-happiness-tank", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "allapknoafk/kiwix", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "codercat346/taskwatch", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "rcrohmana/breakout", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "madratzz/steam-sales", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "baileyrosen3/afterglass", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "simonschubert/ligue-1", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "rnbondarenko/recent-apps", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 80, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
