@@ -2784,6 +2784,14 @@
         "description": "A Trap Nation style vinyl: the album art spins on a record ringed by pulsing spectrum bars while music plays. Tap to play or pause"
       }
     },
+    "rnbondarenko/recent-apps": {
+      "name": "zuletzt genutzte apps",
+      "description": "Zuletzt genutzte Apps auf dem Startbildschirm: Tippen öffnet, langes Drücken zeigt Aktionen, bis zu 5 Apps anheften, Apps ausblenden und aus der Liste der ausgeblendeten zurückholen.",
+      "source": {
+        "name": "Recent Apps",
+        "description": "Recent apps for your home screen: tap to open, long-press for actions, pin up to 5 apps, hide apps, and restore them from the hidden list."
+      }
+    },
     "rodrigovieira181-cpu/ufc": {
       "name": "ufc",
       "description": "Anstehende UFC-Events mit bestätigten Kämpfen und Gerüchten, alle 6 Stunden aktualisiert",
