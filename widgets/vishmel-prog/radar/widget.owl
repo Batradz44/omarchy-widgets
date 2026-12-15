@@ -1,5 +1,5 @@
 widget "radar" {
-  meta { owl: 16; description: "Volunteer Radar channel status from recent posts: alert, all-clear or no data for a region"; version: "1.6.1"; license: "MIT"; category: "news" }
+  meta { owl: 16; description: "Volunteer Radar channel status from recent posts: alert, all-clear or no data for a region"; version: "1.6.2"; license: "MIT"; category: "news" }
   size: 6x3
   minSize: 3x3
 
@@ -214,7 +214,7 @@ widget "radar" {
   let status = vTs == null ? str.noData : vDanger ? str.danger : vOff ? str.calm : str.noInfo
   let sub = vDanger ? ((vRocket && vDrone ? str.kindBoth : vRocket ? str.kindRocket : vDrone ? str.kindDrone : str.kindAlert) + " · " + vWhere) : ((msg != null && isOffWord && !vOff) ? where : null)
   // colour by kind: all clear — green, missiles — red, drones — amber
-  let tint = vDanger ? (vRocket ? #ff5c5c : vDrone ? #ffb454 : #ff7a7a) : vTs != null && vOff ? #82e0a0 : vTs != null ? #9a9a9a : #6f6f6f
+  let tint = vDanger ? (vRocket ? red : vDrone ? yellow : red) : vTs != null && vOff ? green : muted
 
   onTap: url("https://t.me/" + channel)
 
@@ -243,9 +243,9 @@ widget "radar" {
   }
 
   Box {
-    background: radial(0.5, 0.33, 0.95, [alpha(tint, vDanger ? 0.2 : 0.13), #000000])
+    background: radial(0.5, 0.33, 0.95, [alpha(tint, vDanger ? 0.2 : 0.13), background])
     border: 1
-    borderColor: alpha(#ffffff, 0.14)
+    borderColor: alpha(foreground, 0.14)
     radius: 10 * corners
     padding: [9, 6]
     Column {
@@ -253,9 +253,9 @@ widget "radar" {
       gap: short ? 4 : 6
       Row {
         align: center
-        Text { text: upper(title); font: mono; fontSize: 12; bold: true; letterSpacing: 0.8; color: alpha(#ffffff, 0.82) }
+        Text { text: upper(title); font: mono; fontSize: 12; bold: true; letterSpacing: 0.8; color: alpha(foreground, 0.82) }
         Spacer { weight: 1 }
-        Text { text: "⚙"; font: mono; fontSize: 13; color: alpha(#ffffff, 0.55); padding: [8, 0]; onTap: open = !open }
+        Text { text: "⚙"; font: mono; fontSize: 13; color: alpha(foreground, 0.55); padding: [8, 0]; onTap: open = !open }
       }
       Box {
         weight: 1
@@ -311,25 +311,25 @@ widget "radar" {
             }
           }
           if vTs != null {
-            Text { text: using ? str.stale(ago) : ago; font: mono; fontSize: 10; letterSpacing: 0.3; color: using ? #ffb454 : alpha(#ffffff, 0.55); align: center }
+            Text { text: using ? str.stale(ago) : ago; font: mono; fontSize: 10; letterSpacing: 0.3; color: using ? yellow : alpha(foreground, 0.55); align: center }
           }
           if sub != null {
             Text { text: sub; font: mono; fontSize: 11; color: tint; align: center; maxLines: 2 }
           }
           if (msg != null ? (nationwide && len(showDanger && !danger ? recentDangerPlaces : places) > 3) : (nationwide && len(kPlaces) > 3)) {
-            Text { text: str.openTg; font: mono; fontSize: 10; color: alpha(#ffffff, 0.6); align: center; maxLines: 1 }
+            Text { text: str.openTg; font: mono; fontSize: 10; color: alpha(foreground, 0.6); align: center; maxLines: 1 }
           }
         }
       }
-      Box { height: 1; fill: width; background: alpha(#ffffff, 0.12) }
+      Box { height: 1; fill: width; background: alpha(foreground, 0.12) }
       Text {
         text: vBody ?? (page == null ? str.loading : offline ? str.neverLoaded : str.noPreview)
         font: mono
         fontSize: 11
-        color: vDanger ? alpha(#ffffff, 0.88) : alpha(#ffffff, 0.55)
+        color: vDanger ? alpha(foreground, 0.88) : alpha(foreground, 0.55)
         maxLines: wide ? 2 : 3
       }
-      Text { text: str.disclaimer; font: mono; fontSize: 9; letterSpacing: 0.6; color: alpha(#ffffff, 0.32); align: center; maxLines: 1 }
+      Text { text: str.disclaimer; font: mono; fontSize: 9; letterSpacing: 0.6; color: alpha(foreground, 0.32); align: center; maxLines: 1 }
     }
 
     Popup {
