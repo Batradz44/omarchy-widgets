@@ -17,7 +17,7 @@ widget "Recent Apps" {
   // hidden can always be brought back.
   size: 4x1
   minSize: 2x1
-  meta { description: "Recent apps for your home screen: tap to open, long-press for actions, pin up to 5 apps, hide apps, and restore them from the hidden list."; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "Recent apps for your home screen: tap to open, long-press for actions, pin up to 5 apps, hide apps, and restore them from the hidden list."; version: "1.0.1"; license: "MIT"; category: "drawer"; owl: 27 }
   // The long-press menu's entries, by appAction's words, in the phone's language where it has a set.
   strings {
     en { pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"; keep: "pin to strip"; unkeep: "unpin from strip"; full: "5 pinned at most"; hide: "hide from strip"; hidden: "hidden apps"; hiddenShort: "hidden"; show: "show"; back: "back"; none: "nothing hidden" }
@@ -73,11 +73,13 @@ widget "Recent Apps" {
   let hiddenKeys = filter(unique(hidden), k => find(d.apps ?? [], a => a.key == k) != null && indexOf(keptKeys, k) < 0)
   let hiddenApps = filter(map(hiddenKeys, k => find(d.apps ?? [], a => a.key == k)), a => a != null)
   let recent = filter(s.apps, a => indexOf(keptKeys, a.key) < 0 && indexOf(hiddenKeys, a.key) < 0)
-  // How far the recent apps can slide: the strip's length (the screen's, as the strip fills it but for home's outer gaps,
-  // which screenWidth and screenHeight leave out already), less its own 4 dp padding at each end, the pinned apps' room
+  // The tile stands upright when it's taller than wide: then the apps run down it, else across. A home tile is laid out
+  // by its own shape, not by s.vertical, which is about the strip above the prompt bar in landscape.
+  let vert = (tileHeight ?? 0) > (tileWidth ?? 1)
+  // How far the recent apps can slide: the tile's length, less its own 4 dp padding at each end, the pinned apps' room
   // and the divider between them. The recent apps take 48 dp each. The bounds keep the last app at the strip's edge
   // rather than letting the list slide into empty glass.
-  let stripLen = s.vertical ? (screenHeight ?? 400) : (screenWidth ?? 400)
+  let stripLen = vert ? (tileHeight ?? 56) : (tileWidth ?? 400)
   let recentsRoom = max(1, stripLen - 8 - len(pinned) * 48 - (len(pinned) > 0 && len(recent) > 0 ? 1 : 0))
   let minScroll = min(0, recentsRoom - len(recent) * 48)
   // A flick's glide: it sets off at the speed the finger had (the list, doing 2× the finger, is let go at
@@ -92,6 +94,18 @@ widget "Recent Apps" {
   // Clamped when drawn too, so unpinning an app can't leave the list pushed past its end.
   let scrollXOff = clamp(scrollX + glideX, minScroll, 0)
   let scrollYOff = clamp(scrollY + glideY, minScroll, 0)
+  // A glide that has run its course comes to rest in scrollX or scrollY, so the strip stops reading `time` and asking
+  // for frames until the next flick.
+  every 1s {
+    if glidingX && time - glideT0X >= 1.6 {
+      scrollX = clamp(scrollX + glideV0X * glideDist, minScroll, 0)
+      glidingX = false
+    }
+    if glidingY && time - glideT0Y >= 1.6 {
+      scrollY = clamp(scrollY + glideV0Y * glideDist, minScroll, 0)
+      glidingY = false
+    }
+  }
 
   // An app's icon as home draws it: its silhouette or its initials on a badge when home's apps are bare, so they read on
   // any wallpaper.
@@ -255,7 +269,7 @@ widget "Recent Apps" {
                     haptic("light")
                   }
                 }
-                Arrow { dir: s.vertical ? "up" : "left"; c: indexOf(keptKeys, a.key) > 0 ? accent : alpha(muted, 0.35) }
+                Arrow { dir: vert ? "up" : "left"; c: indexOf(keptKeys, a.key) > 0 ? accent : alpha(muted, 0.35) }
               }
               Box {
                 weight: 1
@@ -270,7 +284,7 @@ widget "Recent Apps" {
                     haptic("light")
                   }
                 }
-                Arrow { dir: s.vertical ? "down" : "right"; c: indexOf(keptKeys, a.key) < len(keptKeys) - 1 ? accent : alpha(muted, 0.35) }
+                Arrow { dir: vert ? "down" : "right"; c: indexOf(keptKeys, a.key) < len(keptKeys) - 1 ? accent : alpha(muted, 0.35) }
               }
             }
           }
@@ -455,7 +469,7 @@ widget "Recent Apps" {
   // If only hidden apps are left, that room holds a small count that opens the list they can be brought back from.
   if len(recent) == 0 && len(pinned) == 0 {
     if len(hiddenApps) > 0 {
-      if s.vertical {
+      if vert {
         Column {
           width: 56
           fill: height
@@ -486,7 +500,7 @@ widget "Recent Apps" {
       Spacer { size: 56 }
     }
   } else {
-    if s.vertical {
+    if vert {
       // Beside the grid in landscape: the pinned apps at the top, then the recent ones scrolling down.
       Column {
         width: 56
