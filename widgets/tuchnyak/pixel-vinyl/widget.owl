@@ -13,7 +13,7 @@ widget "pixel vinyl" {
   minSize: 1x1
   padding: 0
   background: transparent
-  meta { owl: 28; description: "An 8-bit record player for Yandex Music: a vinyl or cassette that turns while it plays, with the track, an equalizer and controls when bigger, and a full-screen player"; version: "1.1"; license: "MIT"; category: "media" }
+  meta { owl: 28; description: "An 8-bit record player for Yandex Music: a vinyl or cassette that turns while it plays, with the track, an equalizer and controls when bigger, and a full-screen player"; version: "1.1.1"; license: "MIT"; category: "media" }
 
   source modes = android.modes
   source apps = android.apps
@@ -382,7 +382,7 @@ widget "pixel vinyl" {
       if f > 1 {
         text("SIDE A", ox + 5.5 * U, oy + 3.5 * U, size: ts, color: #ffffff, font: pixelFont)
         text("C-60", ox + 34.5 * U, oy + 3.5 * U, size: ts, align: end, color: #ffffff, font: pixelFont)
-        text("YANDEX MUSIC", ox + 20 * U, oy + 16.6 * U, size: ts, align: center, color: INK, font: pixelFont)
+        text("PIXEL VINYL", ox + 20 * U, oy + 16.6 * U, size: ts, align: center, color: INK, font: pixelFont)
       }
       // window in a frame, with the tape running along its bottom
       rect(ox + 10 * U, oy + 6 * U, 20 * U, 9 * U, color: GL2)
@@ -626,7 +626,7 @@ widget "pixel vinyl" {
   // ── the full-screen player: the disc above, or beside the rest when the phone is turned ──
   let land = (screenWidth ?? 0) > (screenHeight ?? 1)
   screen {
-    title: "yandex music"
+    title: "pixel vinyl"
     if land {
       Row {
         fill: true
