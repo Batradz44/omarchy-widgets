@@ -832,6 +832,14 @@
         "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
+    "franixx88/black-hole": {
+      "name": "lubang hitam",
+      "description": "Lubang hitam yang membelokkan cahaya cakramnya dan bintang di belakangnya. Miringkan ponsel untuk melihat sekeliling, ketuk untuk warna lain",
+      "source": {
+        "name": "black hole",
+        "description": "A black hole bending the light of its disk and the stars behind it. Tilt the phone to look around, tap for another color"
+      }
+    },
     "fresh3nough/adult-swim": {
       "name": "adult swim",
       "description": "Blok kartun [as] era 90-an — acara Adult Swim berganti kira-kira tiap menit (ATHF, Space Ghost, Robot Chicken, Venture Bros, Rick & Morty…). Ketuk untuk membuka siaran.",
@@ -1760,6 +1768,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotyarastih-droid/token-clock": {
+      "name": "jam token",
+      "description": "Untuk DeepSeek: saldo dan biaya hari ini serta seminggu, harga token menit ini, timer ke jam yang lebih murah, dan minggu ini per hari, dibagi menurut riwayat OpenCode",
+      "source": {
+        "name": "token clock",
+        "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "cymatics",
       "description": "Pelat Chladni dalam 3D: ratusan butir bergerak turun hingga menetap di garis nodal mode pelat persegi sungguhan, figur baru untuk setiap lagu",
@@ -2214,6 +2230,14 @@
       "source": {
         "name": "spectrum waterfall",
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
+      }
+    },
+    "nazarkq-cmd/cyberpunk-snake": {
+      "name": "ular cyberpunk",
+      "description": "Game Snake neon cyberpunk dengan grid shader animasi, garis pindai, kontrol miring, geser dan stik analog, inti bonus yang memperlambat, dan skor tertinggi yang tersimpan",
+      "source": {
+        "name": "cyberpunk snake",
+        "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
     "netjabellan/fusion-4096": {
@@ -4908,6 +4932,14 @@
     }
   },
   "faces": {
+    "abdullax00/memories-of-a-dream": {
+      "name": "Kenangan Sebuah Mimpi",
+      "description": "Taman malam beranimasi dari partikel bercahaya, hujan, dan lentera, dengan tampilan kode shader langsung dan jeda dengan ketukan.",
+      "source": {
+        "name": "Memories of a Dream",
+        "description": "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
+      }
+    },
     "adamsite2/baby-tracker": {
       "name": "perkembangan bayi",
       "description": "Pelacak perkembangan anak (0-6 tahun) berbasis bukti dengan tonggak WHO/CDC, aktivitas harian, panduan makan, dan tanda bahaya untuk dokter anak.",

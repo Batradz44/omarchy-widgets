@@ -832,6 +832,14 @@
         "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
+    "franixx88/black-hole": {
+      "name": "黑洞",
+      "description": "黑洞弯曲了吸积盘和背后星星的光。倾斜手机环顾四周，点按换一种颜色",
+      "source": {
+        "name": "black hole",
+        "description": "A black hole bending the light of its disk and the stars behind it. Tilt the phone to look around, tap for another color"
+      }
+    },
     "fresh3nough/adult-swim": {
       "name": "adult swim",
       "description": "90 年代 [as] 动画时段：Adult Swim 节目约每分钟轮换一次（ATHF、Space Ghost、Robot Chicken、Venture Bros、Rick & Morty……）。点按打开直播流。",
@@ -1760,6 +1768,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotyarastih-droid/token-clock": {
+      "name": "token 时钟",
+      "description": "适用于 DeepSeek：余额、今天和本周的花费、这一分钟的 token 价格、距离便宜时段的计时，以及按 OpenCode 历史拆分的每日用量",
+      "source": {
+        "name": "token clock",
+        "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "音流学",
       "description": "3D 克拉尼板：数百颗颗粒顺坡游走，最终停在真实方板振型的节线上，每首曲目都有新图案",
@@ -2214,6 +2230,14 @@
       "source": {
         "name": "spectrum waterfall",
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
+      }
+    },
+    "nazarkq-cmd/cyberpunk-snake": {
+      "name": "赛博朋克贪吃蛇",
+      "description": "赛博朋克霓虹贪吃蛇：动画着色器网格、扫描线，倾斜、滑动和摇杆操控，减速奖励核心，并保存最高分",
+      "source": {
+        "name": "cyberpunk snake",
+        "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
     "netjabellan/fusion-4096": {
@@ -4908,6 +4932,14 @@
     }
   },
   "faces": {
+    "abdullax00/memories-of-a-dream": {
+      "name": "梦的回忆",
+      "description": "由发光粒子、雨和路灯组成的动画夜间公园，实时显示着色器代码，点按即可暂停。",
+      "source": {
+        "name": "Memories of a Dream",
+        "description": "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
+      }
+    },
     "adamsite2/baby-tracker": {
       "name": "宝宝发育",
       "description": "有据可依的儿童发育记录（0–6 岁）：WHO/CDC 发育里程碑、每日活动、喂养指南和需要就医的警示信号。",

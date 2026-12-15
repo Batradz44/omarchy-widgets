@@ -832,6 +832,14 @@
         "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
+    "franixx88/black-hole": {
+      "name": "чёрная дыра",
+      "description": "Чёрная дыра, искривляющая свет своего диска и звёзд за ним. Наклоните телефон, чтобы осмотреться, коснитесь для другого цвета",
+      "source": {
+        "name": "black hole",
+        "description": "A black hole bending the light of its disk and the stars behind it. Tilt the phone to look around, tap for another color"
+      }
+    },
     "fresh3nough/adult-swim": {
       "name": "adult swim",
       "description": "Мультблок [as] 90-х — шоу Adult Swim сменяются примерно раз в минуту (ATHF, Space Ghost, Robot Chicken, Venture Bros, Rick & Morty…). Нажатие открывает трансляцию.",
@@ -1760,6 +1768,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotyarastih-droid/token-clock": {
+      "name": "часы токенов",
+      "description": "Для DeepSeek: баланс и траты за сегодня и неделю, цена токенов в эту минуту, таймер до дешёвых часов и неделя по дням с разбивкой по истории OpenCode",
+      "source": {
+        "name": "token clock",
+        "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "киматика",
       "description": "Пластина Хладни в 3D: сотни песчинок скатываются, пока не лягут на узловые линии реальной моды квадратной пластины; новая фигура для каждого трека",
@@ -2214,6 +2230,14 @@
       "source": {
         "name": "spectrum waterfall",
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
+      }
+    },
+    "nazarkq-cmd/cyberpunk-snake": {
+      "name": "киберпанк-змейка",
+      "description": "Неоновая змейка в стиле киберпанк: анимированная шейдерная сетка, сканлайны, управление наклоном, свайпом и стиком, бонусные ядра для замедления и сохранённый рекорд",
+      "source": {
+        "name": "cyberpunk snake",
+        "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
     "netjabellan/fusion-4096": {
@@ -4908,6 +4932,14 @@
     }
   },
   "faces": {
+    "abdullax00/memories-of-a-dream": {
+      "name": "Воспоминания о сне",
+      "description": "Анимированный ночной парк из светящихся частиц, дождя и фонарей, с живым видом кода шейдера и паузой по касанию.",
+      "source": {
+        "name": "Memories of a Dream",
+        "description": "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
+      }
+    },
     "adamsite2/baby-tracker": {
       "name": "развитие малыша",
       "description": "Дневник развития ребёнка (0–6 лет) на основе научных данных: нормы ВОЗ/CDC, занятия на каждый день, советы по питанию и тревожные признаки для визита к педиатру.",

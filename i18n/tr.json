@@ -832,6 +832,14 @@
         "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
+    "franixx88/black-hole": {
+      "name": "kara delik",
+      "description": "Diskinin ve arkasındaki yıldızların ışığını büken bir kara delik. Etrafa bakmak için telefonu eğ, başka renk için dokun",
+      "source": {
+        "name": "black hole",
+        "description": "A black hole bending the light of its disk and the stars behind it. Tilt the phone to look around, tap for another color"
+      }
+    },
     "fresh3nough/adult-swim": {
       "name": "adult swim",
       "description": "90'lar [as] çizgi film kuşağı — Adult Swim dizileri yaklaşık dakikada bir döner (ATHF, Space Ghost, Robot Chicken, Venture Bros, Rick & Morty…). Dokununca yayın açılır.",
@@ -1760,6 +1768,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotyarastih-droid/token-clock": {
+      "name": "token saati",
+      "description": "DeepSeek için: bakiye ve bugünün ve haftanın maliyeti, bu dakikanın token fiyatı, ucuz saatlere kalan süre ve OpenCode geçmişine göre ayrılmış gün gün hafta",
+      "source": {
+        "name": "token clock",
+        "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "simatik",
       "description": "3B bir Chladni plakası: yüzlerce tanecik gerçek bir kare plaka modunun düğüm çizgilerine yerleşene dek yokuş aşağı süzülür; her parça için yeni bir şekil",
@@ -2214,6 +2230,14 @@
       "source": {
         "name": "spectrum waterfall",
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
+      }
+    },
+    "nazarkq-cmd/cyberpunk-snake": {
+      "name": "siberpunk yılan",
+      "description": "Siberpunk neon Snake oyunu: animasyonlu shader ızgarası, tarama çizgileri, eğme, kaydırma ve analog çubukla kontrol, yavaşlatan bonus çekirdekler ve kayıtlı rekor",
+      "source": {
+        "name": "cyberpunk snake",
+        "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
     "netjabellan/fusion-4096": {
@@ -4908,6 +4932,14 @@
     }
   },
   "faces": {
+    "abdullax00/memories-of-a-dream": {
+      "name": "Bir Rüyanın Anıları",
+      "description": "Parlayan parçacıklar, yağmur ve fenerlerden oluşan animasyonlu bir gece parkı; canlı shader kodu görünümü ve dokunarak duraklatma.",
+      "source": {
+        "name": "Memories of a Dream",
+        "description": "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
+      }
+    },
     "adamsite2/baby-tracker": {
       "name": "bebek gelişimi",
       "description": "Kanıta dayalı çocuk gelişimi takibi (0-6 yaş): WHO/CDC gelişim basamakları, günlük etkinlikler, beslenme rehberi ve çocuk doktoruna danışılacak uyarı işaretleri.",

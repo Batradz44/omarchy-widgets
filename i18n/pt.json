@@ -832,6 +832,14 @@
         "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
+    "franixx88/black-hole": {
+      "name": "buraco negro",
+      "description": "Um buraco negro que curva a luz do seu disco e das estrelas atrás dele. Incline o celular para olhar em volta, toque para outra cor",
+      "source": {
+        "name": "black hole",
+        "description": "A black hole bending the light of its disk and the stars behind it. Tilt the phone to look around, tap for another color"
+      }
+    },
     "fresh3nough/adult-swim": {
       "name": "adult swim",
       "description": "Bloco de desenhos [as] dos anos 90: programas do Adult Swim se alternam a cada minuto (ATHF, Space Ghost, Robot Chicken, Venture Bros, Rick & Morty…). Toque para abrir a transmissão.",
@@ -1760,6 +1768,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotyarastih-droid/token-clock": {
+      "name": "relógio de tokens",
+      "description": "Para o DeepSeek: o saldo e quanto custaram hoje e a semana, o preço do token neste minuto, um timer até as horas mais baratas e a semana dia a dia, pelo histórico do OpenCode",
+      "source": {
+        "name": "token clock",
+        "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "cimática",
       "description": "Uma placa de Chladni em 3D: centenas de grãos descem até se assentar nas linhas nodais de um modo real de placa quadrada, uma figura nova para cada faixa",
@@ -2214,6 +2230,14 @@
       "source": {
         "name": "spectrum waterfall",
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
+      }
+    },
+    "nazarkq-cmd/cyberpunk-snake": {
+      "name": "cobra cyberpunk",
+      "description": "Snake neon cyberpunk com grade animada em shader, linhas de varredura, controle por inclinação, deslize e analógico, núcleos bônus que desaceleram e recorde salvo",
+      "source": {
+        "name": "cyberpunk snake",
+        "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
     "netjabellan/fusion-4096": {
@@ -4908,6 +4932,14 @@
     }
   },
   "faces": {
+    "abdullax00/memories-of-a-dream": {
+      "name": "Memórias de um Sonho",
+      "description": "Um parque noturno animado de partículas brilhantes, chuva e lanternas, com o código do shader ao vivo e pausa com um toque.",
+      "source": {
+        "name": "Memories of a Dream",
+        "description": "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
+      }
+    },
     "adamsite2/baby-tracker": {
       "name": "desenvolvimento do bebê",
       "description": "Acompanhamento do desenvolvimento infantil (0-6 anos) baseado em evidências, com marcos da OMS/CDC, atividades diárias, guia de alimentação e sinais de alerta pediátricos.",
