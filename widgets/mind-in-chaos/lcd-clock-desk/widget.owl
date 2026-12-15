@@ -6,7 +6,7 @@ widget "lcd-clock-desk" {
   meta {
     owl: 18
     description: "Retro LCD desk clock, fork of Madmasx's LCD Digital Clock. Ghosts, night dim, sun, weather, countdowns."
-    version: "3.2.1"
+    version: "3.2.2"
     author: "Mind-in-Chaos"
     license: "MIT"
     category: "time"
@@ -340,7 +340,7 @@ widget "lcd-clock-desk" {
   let nyYear = num(yearStr)
   let nyT = parseTime((nyYear + 1) + "-01-01")
   let isNyToday = month == "01" && dayNum == "01"
-  let nyDays = isNyToday ? "0" : (nyT == null || dayAt == null ? null : str(ceil((nyT - dayAt) / 86400 - 0.001)))
+  let nyDays = isNyToday ? "0" : (nyT == null || dayAt == null ? null : str(round((nyT - dayAt) / 86400)))
 
   // ---- Событие под ёлкой: дни до даты. Только день — каждый месяц,
   // день + месяц — раз в год. Ничего не выбрано — строка спит под призраком. ----
@@ -378,7 +378,7 @@ widget "lcd-clock-desk" {
       : (markDay > markD0 && markDay <= markLd0 ? parseTime(nyYear + "-" + markM0P + "-" + markDayP)
       : (markDay <= markLd1 ? parseTime(markY1 + "-" + markM1P + "-" + markDayP)
       : parseTime(markY2 + "-" + markM2P + "-" + markDayP)))))
-  let markDays = markT == null || dayAt == null ? null : str(ceil((markT - dayAt) / 86400 - 0.001))
+  let markDays = markT == null || dayAt == null ? null : str(round((markT - dayAt) / 86400))
 
   // ---- Таблица 7-сегментных начертаний: цифры, латиница и кириллица ----
   // Кириллица — в духе советских «Электроник»: некоторые буквы рисуются
