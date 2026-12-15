@@ -5430,10 +5430,10 @@
     },
     "omm687/agent-workspace": {
       "name": "智能体工作区",
-      "description": "一个 opencode 工作区：服务、会话、插件、智能体、技能、模型、用量和配置文件，支持插件和技能管理、默认模型、一键会话以及结束它的停止按钮",
+      "description": "opencode 工作区：服务、会话、插件、智能体、技能、模型、用量和配置文件，含实时会话状态、服务启停、插件与技能管理及默认模型",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with plugin and skill management, a default model, a session one tap away, and a stop that ends it"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
       }
     },
     "omnium8/voice-full": {

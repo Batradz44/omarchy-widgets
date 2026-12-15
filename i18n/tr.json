@@ -5430,10 +5430,10 @@
     },
     "omm687/agent-workspace": {
       "name": "ajan çalışma alanı",
-      "description": "Bir opencode çalışma alanı: servis, oturumlar, eklentiler, ajanlar, beceriler, modeller, kullanım ve ayar dosyaları; eklenti ve beceri yönetimi, varsayılan model, tek dokunuşla oturum ve durdurma",
+      "description": "Bir opencode çalışma alanı: servis, oturumlar, eklentiler, ajanlar, beceriler, modeller, kullanım ve yapılandırma dosyaları; canlı oturum durumu, servis başlatma ve durdurma, varsayılan model",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with plugin and skill management, a default model, a session one tap away, and a stop that ends it"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
       }
     },
     "omnium8/voice-full": {

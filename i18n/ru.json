@@ -5430,10 +5430,10 @@
     },
     "omm687/agent-workspace": {
       "name": "рабочее место агента",
-      "description": "Рабочее место opencode: сервис, сессии, плагины, агенты, навыки, модели, использование и файлы настроек, с управлением плагинами и навыками, моделью по умолчанию, сессией в одно касание и кнопкой стоп",
+      "description": "Рабочее место opencode: сервис, сессии, плагины, агенты, навыки, модели, статистика и файлы конфигурации, живой статус сессий, запуск и остановка сервиса, управление плагинами и модель по умолчанию",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with plugin and skill management, a default model, a session one tap away, and a stop that ends it"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
       }
     },
     "omnium8/voice-full": {
