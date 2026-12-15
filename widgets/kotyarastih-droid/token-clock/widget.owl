@@ -6,14 +6,14 @@
 // The days are the phone's days: the time zone comes from the phone, so the bars, the
 // "today" figure and the peak hours shown as the phone's clock all agree, wherever the
 // phone is.
-widget "deepseek" {
+widget "token clock" {
   size: 6x4
   minSize: 3x4
 
   meta {
     owl: 24
-    description: "DeepSeek balance and what today and the week cost, with the token price this minute: a timer to the cheaper hours, and the week day by day"
-    version: "1.8"
+    description: "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
+    version: "1.8.1"
     license: "MIT"
     category: "finance"
   }
@@ -22,7 +22,7 @@ widget "deepseek" {
 
   strings {
     en {
-      updated: t => "deepseek · updated ${t}"
+      updated: t => "balance · updated ${t}"
       agoNow: "just now"
       agoMin: n => "${n} min ago"
       agoHour: n => "${n} h ago"
@@ -54,7 +54,7 @@ widget "deepseek" {
       keyHint: "DeepSeek API key (platform.deepseek.com)"
     }
     ru {
-      updated: t => "deepseek · обновлено ${t}"
+      updated: t => "баланс · обновлено ${t}"
       agoNow: "только что"
       agoMin: n => "${n} м назад"
       agoHour: n => "${n} ч назад"
@@ -291,7 +291,7 @@ print(json.dumps({"now": now, "tz": sys.argv[2] if len(sys.argv) > 2 else "", "d
           weight: 1
           gap: 0
           Text {
-            text: agoMin == null ? "deepseek" : str.updated(agoText)
+            text: agoMin == null ? "balance" : str.updated(agoText)
             style: muted
           }
           if needKey {
