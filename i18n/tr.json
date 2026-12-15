@@ -3730,10 +3730,10 @@
     },
     "tuchnyak/globe": {
       "name": "küre",
-      "description": "Canlı gece ve gündüz, şehir ışıkları, bulutlar ve yıldızlarla 8-bit bir Dünya. Rastgele olaylar: kutup ışıkları, asteroitler, UFO, roket, ISS, bir barış güvercini ve yılbaşında Ded Moroz.",
+      "description": "Canlı gece ve gündüzü, kasırgaları, şimşekleri, Ay ve gölgesi, Güneş ve 5000 gerçek yıldızıyla 8 bit bir Dünya. Rastgele olaylar: kutup ışığı, asteroitler, UFO, roket, ISS, güvercin, Ded Moroz.",
       "source": {
         "name": "globe",
-        "description": "An 8-bit Earth with live day and night, city lights, clouds and stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove of peace, and Ded Moroz at New Year."
+        "description": "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon and its shadow, the Sun, and 5000 real stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove, Ded Moroz."
       }
     },
     "tuchnyak/panelka": {
@@ -3778,10 +3778,10 @@
     },
     "tuchnyak/pixel-vinyl": {
       "name": "piksel plak",
-      "description": "Yandex Music için 8-bit pikap: çalarken dönen plak, büyükte parça, ekolayzer ve kontroller",
+      "description": "Yandex Music için 8 bit pikap: çalarken dönen bir plak ya da kaset, büyükken şarkı, ekolayzer ve kontroller, ayrıca tam ekran oynatıcı",
       "source": {
         "name": "pixel vinyl",
-        "description": "An 8-bit record player for Yandex Music: a vinyl that spins while it plays, with the track, an equalizer and controls when bigger"
+        "description": "An 8-bit record player for Yandex Music: a vinyl or cassette that turns while it plays, with the track, an equalizer and controls when bigger, and a full-screen player"
       }
     },
     "tuchnyak/restart-skull": {
@@ -3870,6 +3870,14 @@
       "source": {
         "name": "Lichess correspondence",
         "description": "Pinned correspondence board with direct Lichess moves"
+      }
+    },
+    "vishmel-prog/radar": {
+      "name": "radar",
+      "description": "Gönüllü Radar kanallarının son gönderilerine göre durum: bir bölge için alarm, alarm sonu ya da veri yok",
+      "source": {
+        "name": "radar",
+        "description": "Volunteer Radar channel status from recent posts: alert, all-clear or no data for a region"
       }
     },
     "vitalii-khomenko/chess": {
@@ -4266,6 +4274,14 @@
         "description": "A landscape card game with original symbols. Find the one symbol shared by both cards and tap it to score and flip that card."
       }
     },
+    "ghostonthe3rdfloor/bismuth": {
+      "name": "bizmut",
+      "description": "Arch ve AUR paketlerini ara, bakımcı durumunu ve sürüm geçmişindeki boşlukları incele, kurulu paketleri gözden geçir, terminalde kur, güncelle ya da kaldır.",
+      "source": {
+        "name": "bismuth",
+        "description": "Search Arch and AUR packages, inspect maintainer status and version-history gaps, review installed packages, and install, update or remove them in the terminal."
+      }
+    },
     "ghostonthe3rdfloor/drawer-settings": {
       "name": "çekmece ayarları",
       "description": "Uygulama çekmecesini sırala, arka plan saydamlığını ayarla ve uygulamaları gruplayan klasörleri yönet; aynı yazarın app drawer face'i gerekir",
@@ -4384,6 +4400,14 @@
       "source": {
         "name": "owl share",
         "description": "Pick a file and get its link or its QR code: the whole OWL file travels inside, and the other phone opens it in the launcher"
+      }
+    },
+    "lev333-loh/pixel-sand": {
+      "name": "piksel kum",
+      "description": "Gerçek tepkimeli 16 bit düşen kum simya sanal alanı (cam eritme, asit, kaynayan yağmur, şimşek iletimi), 4 yönlü eğim yerçekimi, 4 deney, 5 palet ve özel arka planlar.",
+      "source": {
+        "name": "pixel-sand",
+        "description": "16-bit falling-sand alchemy sandbox with real reactions (glass smelting, acid, boiling rain, lightning conduction), 4-way tilt gravity, 4 experiments, 5 palettes, and custom backdrops."
       }
     },
     "liapunartem/agy-chat": {

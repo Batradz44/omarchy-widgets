@@ -3730,10 +3730,10 @@
     },
     "tuchnyak/globe": {
       "name": "地球",
-      "description": "一个 8-bit 地球，带实时昼夜、城市灯光、云层和星空。随机事件：极光、小行星、UFO、火箭、国际空间站、和平鸽，以及新年时的严寒老人。",
+      "description": "一个 8 位像素地球：实时昼夜、飓风、闪电、月亮及其阴影、太阳和 5000 颗真实恒星。随机事件：极光、小行星、UFO、火箭、国际空间站、鸽子、严寒老人。",
       "source": {
         "name": "globe",
-        "description": "An 8-bit Earth with live day and night, city lights, clouds and stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove of peace, and Ded Moroz at New Year."
+        "description": "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon and its shadow, the Sun, and 5000 real stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove, Ded Moroz."
       }
     },
     "tuchnyak/panelka": {
@@ -3778,10 +3778,10 @@
     },
     "tuchnyak/pixel-vinyl": {
       "name": "像素黑胶",
-      "description": "Yandex Music 的 8 位唱机：播放时唱片旋转，更大时显示曲目、均衡器和控制按钮",
+      "description": "为 Yandex Music 打造的 8 位唱机：播放时黑胶或磁带转动，放大后显示曲目、均衡器和控制按钮，还有全屏播放器",
       "source": {
         "name": "pixel vinyl",
-        "description": "An 8-bit record player for Yandex Music: a vinyl that spins while it plays, with the track, an equalizer and controls when bigger"
+        "description": "An 8-bit record player for Yandex Music: a vinyl or cassette that turns while it plays, with the track, an equalizer and controls when bigger, and a full-screen player"
       }
     },
     "tuchnyak/restart-skull": {
@@ -3870,6 +3870,14 @@
       "source": {
         "name": "Lichess correspondence",
         "description": "Pinned correspondence board with direct Lichess moves"
+      }
+    },
+    "vishmel-prog/radar": {
+      "name": "雷达",
+      "description": "根据最新帖子显示志愿者 Radar 频道的状态：某地区的警报、解除或无数据",
+      "source": {
+        "name": "radar",
+        "description": "Volunteer Radar channel status from recent posts: alert, all-clear or no data for a region"
       }
     },
     "vitalii-khomenko/chess": {
@@ -4266,6 +4274,14 @@
         "description": "A landscape card game with original symbols. Find the one symbol shared by both cards and tap it to score and flip that card."
       }
     },
+    "ghostonthe3rdfloor/bismuth": {
+      "name": "铋",
+      "description": "搜索 Arch 和 AUR 软件包，查看维护者状态和版本历史空缺，浏览已安装的软件包，并在终端中安装、更新或删除。",
+      "source": {
+        "name": "bismuth",
+        "description": "Search Arch and AUR packages, inspect maintainer status and version-history gaps, review installed packages, and install, update or remove them in the terminal."
+      }
+    },
     "ghostonthe3rdfloor/drawer-settings": {
       "name": "抽屉设置",
       "description": "为应用抽屉排序、设置背景透明度，并管理归类应用的文件夹；需要同一作者的应用抽屉主屏界面",
@@ -4384,6 +4400,14 @@
       "source": {
         "name": "owl share",
         "description": "Pick a file and get its link or its QR code: the whole OWL file travels inside, and the other phone opens it in the launcher"
+      }
+    },
+    "lev333-loh/pixel-sand": {
+      "name": "像素沙",
+      "description": "16 位落沙炼金沙盒，带真实反应（熔制玻璃、酸、沸腾的雨、闪电导电）、四向倾斜重力、4 个实验、5 套配色和自定义背景。",
+      "source": {
+        "name": "pixel-sand",
+        "description": "16-bit falling-sand alchemy sandbox with real reactions (glass smelting, acid, boiling rain, lightning conduction), 4-way tilt gravity, 4 experiments, 5 palettes, and custom backdrops."
       }
     },
     "liapunartem/agy-chat": {
