@@ -6,7 +6,7 @@ face "agent-workspace" {
   // keeps it alive in the background, and Stop ends it. Sans carries the
   // structure, mono only the data.
 
-    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"; version: "1.4.0"; license: "MIT"; category: "dev" }
+    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"; version: "1.4.1"; license: "MIT"; category: "dev" }
 
   requires { pacman: ["opencode", "python", "findutils"] }
 
@@ -1168,7 +1168,6 @@ face "agent-workspace" {
   """
   source now = clock every 1m
   source modes = android.modes
-  source active = cmd("python3 -c ${sh(activePy)}") every 25s json timeout 20s
   source ws = cmd("python3 -c ${sh(workspacePy)}") every 30m json timeout 30s
   source sess = cmd("opencode session list -n 250 --format json 2>/dev/null") every 30m json timeout 30s
   source ocbin = cmd("command -v opencode >/dev/null 2>&1 && echo yes || true") every 30m
@@ -1215,6 +1214,8 @@ face "agent-workspace" {
   let sessions = sess ?? []
   let projSuggestions = unique(sessions.map(s => s.directory ?? "")).filter(d => d != "" && !contains(projects, d)).take(3)
   let serviceUp = svc != ""
+  // Asked only while the service is up (see activePy), so nothing runs while it's down.
+  source active = cmd(serviceUp ? "python3 -c ${sh(activePy)}" : null) every 25s json timeout 20s
   let refreshed = (D.generated ?? 0) > 0 ? fmtAgo(D.generated, now) : "—"
   let found = q == "" ? skills : skills.filter(s => contains(lower(s.name), lower(q)) || contains(lower(s.description), lower(q)))
   let foundSessions = sq == "" ? sessions : sessions.filter(s => contains(lower(s.title ?? ""), lower(sq)) || contains(lower(s.directory ?? ""), lower(sq)))
