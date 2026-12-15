@@ -23,7 +23,7 @@ app "pixel-sand" {
     <rect x="116" y="168" width="14" height="14" fill="#FFFFFF" fill-opacity="0.35"/>
   </svg>"""
   fps: tab == "lab" && (!paused && !sleeping || len(taps) > 0 || len(fingers) > 0) ? (modes.saver ? 12 : (highFps ? 30 : 24)) : 0
-  meta { owl: 23; description: "16-bit falling-sand alchemy sandbox with real reactions (glass smelting, acid, boiling rain, lightning conduction), 4-way tilt gravity, 4 experiments, 5 palettes, and custom backdrops."; version: "1.0.0"; license: "MIT"; category: "games" }
+  meta { owl: 23; description: "16-bit falling-sand alchemy sandbox with real reactions (glass smelting, acid, boiling rain, lightning conduction), 4-way tilt gravity, 4 experiments, 5 palettes, and custom backdrops."; version: "1.0.1"; license: "MIT"; category: "games" }
   source m = android.motion
   source modes = android.modes
   // Original 8-bit square-wave UI blip (24 ms, 16-bit 22050 Hz mono PCM WAV) and
@@ -300,7 +300,7 @@ app "pixel-sand" {
       sceneNames: ["Alchemy","Glassworks","Rain cycle","Circuit"]
       sceneNotes: ["An hourglass, an oil-topped flask and a fern above the furnace.","Burn or erase the wooden funnel plug to melt sand in the crucible; acid rests safely in glass.","An ice vault condenses vapor above a lake and its glowing hot grate.","Touch a spark to the coil. Follow the charge into the tanks and fuel wells."]
       scenes: "Experiments"; colors: "Retro palettes"; bgs: "Chamber backdrop"; pref: "Preferences"; bgNames: ["Abyss","Theme","Blueprint","Dungeon","Stars","Paper"]
-      paletteNames: ["Theme","Noita","PICO-8","Game Boy","Cyber"]
+      paletteNames: ["Theme","Cavern","Fantasy 8","Handheld","Cyber"]
       play: "Play"; pause: "Pause"; shake: "Shake"; brush: "Brush"; clear: "Clear"; reset: "Reset"
       materials: "Materials"; sound: "Sound"; haptic: "Haptics"; rate: "Animation"; on: "On"; off: "Off"
       guide: "Alchemy grimoire"; elecGuide: "Electricity & high voltage"; active: "LIVE"; asleep: "ZZZ"; stopped: "PAUSE"
@@ -320,7 +320,7 @@ app "pixel-sand" {
       sceneNames: ["Алхимия","Стеклодувная","Круговорот","Контур"]
       sceneNotes: ["Песочные часы, колба с водой и маслом, папоротник над горном.","Подожгите или сотрите деревянную пробку воронки — песок польётся в лаву; кислота держится в стекле.","Ледяной свод собирает пар над озером с раскалённой решёткой.","Коснитесь катушки искрой. Заряд пройдёт к резервуарам с водой и топливом."]
       scenes: "Опыты"; colors: "Палитры"; bgs: "Фон камеры"; pref: "Настройки"; bgNames: ["Бездна","Тема","Чертёж","Кладка","Звёзды","Бумага"]
-      paletteNames: ["Тема","Noita","PICO-8","Game Boy","Кибер"]
+      paletteNames: ["Тема","Пещера","Фэнтези 8","Карманная","Кибер"]
       play: "Пуск"; pause: "Пауза"; shake: "Тряска"; brush: "Кисть"; clear: "Стереть"; reset: "Заново"
       materials: "Вещества"; sound: "Звук"; haptic: "Вибрация"; rate: "Анимация"; on: "Вкл"; off: "Выкл"
       guide: "Гримуар алхимика"; elecGuide: "Ток и усиление заряда"; active: "ХОД"; asleep: "ZZZ"; stopped: "ПАУЗА"
@@ -342,21 +342,21 @@ app "pixel-sand" {
     g: mix("#8ccac8",cyan,0.16), i: mix("#aee7f6",bright_cyan,0.16), e: mix("#e18a41",orange,0.16), h: mix("#9d9398",muted,0.16), v: mix("#d9edf0",bright_foreground,0.16),
     d: mix("#676777",border,0.16), c: mix("#ffffff",white,0.16), n: mix("#516a76",muted,0.16), q: mix("#65cdff",bright_blue,0.16), x: mix("#657eb3",cyan,0.16)
   }
-  let noitaColors = {
+  let cavernColors = {
     s: "#dfbd72", S: "#ac8044", w: "#396bbe", o: "#625033", l: "#ff632d",
     f: "#ff4026", F: "#ffc140", z: "#ffffc7", a: "#8ac43d", k: "#4d4244",
     u: "#ebd5ab", p: "#68982b", t: "#90552f", r: "#474350", m: "#849698",
     g: "#8abfb1", i: "#a6dcdf", e: "#ce5029", h: "#897c73", v: "#c6d7dc",
     d: "#54505f", c: "#e0fff2", n: "#516a76", q: "#58bfff", x: "#50839a"
   }
-  let pico8Colors = {
+  let fantasy8Colors = {
     s: "#ffec27", S: "#ffccaa", w: "#29adff", o: "#ab5236", l: "#ff004d",
     f: "#ff004d", F: "#ffa300", z: "#fff1e8", a: "#00e436", k: "#5f574f",
     u: "#fff1e8", p: "#008751", t: "#ab5236", r: "#5f574f", m: "#c2c3c7",
     g: "#00e436", i: "#29adff", e: "#ffa300", h: "#83769c", v: "#fff1e8",
     d: "#83769c", c: "#fff1e8", n: "#83769c", q: "#fff1e8", x: "#1d2b53"
   }
-  let gameboyColors = {
+  let handheldColors = {
     s: "#9bbc0f", S: "#8bac0f", w: "#306230", o: "#344930", l: "#9bbc0f",
     f: "#8bac0f", F: "#cadc72", z: "#e0f8cf", a: "#8bac0f", k: "#306230",
     u: "#cadc72", p: "#568a37", t: "#476731", r: "#304b32", m: "#78945c",
@@ -370,7 +370,7 @@ app "pixel-sand" {
     g: "#4addcf", i: "#94faff", e: "#ff822d", h: "#968aad", v: "#bfe7ff",
     d: "#655579", c: "#ffffff", n: "#596190", q: "#00ffff", x: "#387dbd"
   }
-  let palettes = {theme: themeColors, noita: noitaColors, pico8: pico8Colors, gameboy: gameboyColors, cyber: cyberColors}
+  let palettes = {theme: themeColors, cavern: cavernColors, fantasy8: fantasy8Colors, handheld: handheldColors, cyber: cyberColors}
   // R/G are stone and glass highlights; L is the anchored rain-cycle heater.
   let pigments = palettes[paletteId] ?? themeColors
   let pal = merge(pigments, {B: mix(pigments.r,black,0.22), R: mix(pigments.r,pigments.m,0.42), G: mix(pigments.g,white,0.4), L: mix(pigments.l,pigments.F,0.4), M: mix(pigments.m,pigments.l,0.62), J: mix(pigments.m,pigments.e,0.35), Y: mix(pigments.g,pigments.F,0.52), y: mix(pigments.g,pigments.e,0.25), D: mix(pigments.a,pigments.z,0.42), C: mix(pigments.c,pigments.q,0.35), V: mix(white,pigments.F,0.28), W: mix(pigments.z,pigments.q,0.52), Z: mix(white,pigments.z,0.35), N: mix(pigments.n,pigments.m,0.55), Q: mix(pigments.q,white,0.22), X: mix(pigments.x,pigments.w,0.72)})
@@ -683,18 +683,18 @@ app "pixel-sand" {
     }
   }
   let sceneKeys = ["alchemy","glassworks","raincycle","circuit"]
-  let colorKeys = ["theme","noita","pico8","gameboy","cyber"]
+  let colorKeys = ["theme","cavern","fantasy8","handheld","cyber"]
   let bgKeys = ["abyss","theme","blueprint","dungeon","stars","paper"]
   let tools = ["s","w","o","l","f","z","a","k","u","p","t","r","m","g","i","."]
   let tabKeys = ["lab","presets","guide"]
   let uiSchemes = {
     theme: {bg: mix(background,black,0.12), panel: mix(surface,background,0.35), seam: border, brass: accent, paper: foreground, quiet: muted},
-    noita: {bg: "#151e23", panel: "#202a30", seam: "#43535a", brass: "#edc879", paper: "#e9e9d9", quiet: "#9caeb2"},
-    pico8: {bg: "#141020", panel: "#1d2b53", seam: "#5f574f", brass: "#ffec27", paper: "#fff1e8", quiet: "#c2c3c7"},
-    gameboy: {bg: "#0f380f", panel: "#1f4f1f", seam: "#496747", brass: "#cadc72", paper: "#e0f8cf", quiet: "#8bac0f"},
+    cavern: {bg: "#151e23", panel: "#202a30", seam: "#43535a", brass: "#edc879", paper: "#e9e9d9", quiet: "#9caeb2"},
+    fantasy8: {bg: "#141020", panel: "#1d2b53", seam: "#5f574f", brass: "#ffec27", paper: "#fff1e8", quiet: "#c2c3c7"},
+    handheld: {bg: "#0f380f", panel: "#1f4f1f", seam: "#496747", brass: "#cadc72", paper: "#e0f8cf", quiet: "#8bac0f"},
     cyber: {bg: "#0e0b1a", panel: "#1c1730", seam: "#4a3d73", brass: "#00ffff", paper: "#f4ffff", quiet: "#968aad"}
   }
-  let ui = uiSchemes[paletteId] ?? uiSchemes.noita
+  let ui = uiSchemes[paletteId] ?? uiSchemes.cavern
   let appBg = ui.bg
   let paper = ui.paper
   let quietInk = ui.quiet
@@ -740,8 +740,8 @@ app "pixel-sand" {
     ["0010","0111","1110","0110"],["0011","0110","0010","0100"],["0110","0110","1001","1111"],["0001","0100","1010","0111"],
     ["0110","1111","1111","0110"],["0011","1010","0110","0100"],["0011","0111","1110","1100"],["0110","1111","1111","1111"],
     ["0011","0111","1111","1110"],["0110","1001","1001","0110"],["0101","1110","0111","1010"],["0001","0010","0100","1000"]]
-  let titleFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
-  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/tiny5/Tiny5%5BBLED,JITT,ROND,wdth,wght%5D.ttf"
+  let titleFont = "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/tiny5/Tiny5%5BBLED,JITT,ROND,wdth,wght%5D.ttf"
   component Section(label) {
     Row { fill: width; align: center; gap: 7
       Box { width: 4; height: 11; background: brass }
@@ -879,7 +879,7 @@ app "pixel-sand" {
         rect(5,16,11,4,fill: "#428e8e"); rect(9,12,2,2,fill: paper)
       }
       Text { text: str.title; weight: 1; font: titleFont; fontSize: safeW<330 ? 12 : 15; letterSpacing: 0.5; color: paper; maxLines: 1 }
-      Text { text: paused ? "Ⅱ" : (sleeping ? str.asleep : "●"); color: paused || sleeping ? quietInk : "#8ce1aa"; font: mono; fontSize: 10 }
+      Text { text: paused ? "Ⅱ" : (sleeping ? str.asleep : "●"); color: paused || sleeping ? quietInk : green; font: mono; fontSize: 10 }
       Box { width: 72; height: 27
         onTap: { tiltOn=!tiltOn; sleeping=false; idleTicks=0; if soundOn { sound(sfxBlip) }; if hapticOn { haptic("light") } }
         Key { label: tiltOn ? "${str.tilt} ${direction}" : str.tilt; lit: tiltOn }
