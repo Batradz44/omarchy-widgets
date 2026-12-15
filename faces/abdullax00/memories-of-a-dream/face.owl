@@ -2,7 +2,7 @@ face "Memories of a Dream" {
   meta {
     owl: 21
     description: "An animated nighttime park of glowing particles, rain and lanterns, with a live shader-code view and tap-to-pause playback."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }
@@ -26,7 +26,7 @@ face "Memories of a Dream" {
   statusBar: false
   padding: 0
   background: #08090d
-  fps: paused ? 1 : (modes.saver ? 12 : 30)
+  fps: paused ? 1 : (modes.saver ? 10 : 20)
 
   source modes = android.modes
 
@@ -570,7 +570,7 @@ face "Memories of a Dream" {
         }
 
         Text {
-          text: paused ? str.resume : str.running(modes.saver ? 12 : 30)
+          text: paused ? str.resume : str.running(modes.saver ? 10 : 20)
           align: end
           font: mono
           fontSize: textSize
