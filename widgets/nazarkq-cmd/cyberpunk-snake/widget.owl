@@ -7,7 +7,7 @@ widget "cyberpunk snake" {
   meta {
     owl: 23
     description: "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
-    version: "1.2"
+    version: "1.2.1"
     license: "MIT"
     category: "games"
   }
@@ -51,13 +51,13 @@ widget "cyberpunk snake" {
   let cols = 16
   let rows = 12
 
-  let orbitron = "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf"
-  let jbmono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+  let orbitron = "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/orbitron/Orbitron%5Bwght%5D.ttf"
+  let jbmono = "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
 
   let palettes = [
-    { name: "NIGHT CITY", pri: #fcee0a, sec: #00f0ff, alt: #ff003c, bg: #080910 },
+    { name: "NEON CITY", pri: #fcee0a, sec: #00f0ff, alt: #ff003c, bg: #080910 },
     { name: "NETRUNNER",  pri: #00f0ff, sec: #ff2a6d, alt: #fcee0a, bg: #060a14 },
-    { name: "ARASAKA",    pri: #ff2a6d, sec: #fcee0a, alt: #00f0ff, bg: #10060a },
+    { name: "NEON NOIR",  pri: #ff2a6d, sec: #fcee0a, alt: #00f0ff, bg: #10060a },
     { name: "CYBERMINT",  pri: #00ff9f, sec: #00b8ff, alt: #ff0055, bg: #050e0b }
   ]
   let p = palettes[palette % len(palettes)]
@@ -322,7 +322,7 @@ widget "cyberpunk snake" {
           align: center
           gap: 6
           Text {
-            text: "SNK//2077"
+            text: "SNK//2099"
             font: jbmono
             fontSize: compact ? 9.5 : 11
             fontWeight: 800
