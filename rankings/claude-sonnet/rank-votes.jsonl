@@ -5667,3 +5667,13 @@
 {"a": "kotyarastih-droid/token-clock", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 78, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "kotyarastih-droid/token-clock", "b": "rcrohmana/breakout", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 78, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
 {"a": "kotyarastih-droid/token-clock", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 78, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "fresh3nough/potus", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vishmel-prog/radar", "b": "merzeria/distro-news", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "simonschubert/whats-new", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "badr2004/hackernews", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "travonted/ai-papers", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "missingpackage/news", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "gitlorcan/fullscan", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "vishmel-prog/radar", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 79, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vishmel-prog/radar", "b": "madmasx/dino", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "vishmel-prog/radar", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 79, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
