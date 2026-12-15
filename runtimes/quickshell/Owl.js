@@ -692,16 +692,17 @@ Parser.prototype = {
   },
 
   // What the file is, from its first word: a widget, a face (a whole home
-  // page), an app, a panel, a key bar or the strip of apps. This runtime draws widgets and faces; it
-  // has no app drawer, no home screen to swipe a panel out of or to hold a strip above its prompt bar, and no
-  // soft keyboard for the extra keys to sit over.
+  // page), an app, a panel, a key bar, the strip of apps or a wallpaper. This runtime draws widgets and faces;
+  // it has no app drawer, no home screen to swipe a panel out of or to hold a strip above its prompt bar, no
+  // soft keyboard for the extra keys to sit over, and no phone lock screen or home to draw a wallpaper behind.
   widget: function() {
-    var kind = ["widget", "face", "app", "panel", "keybar", "strip"].filter(function(w) { return this.isId(this.t(), w) }, this)[0]
-    if (!kind) this.fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" {, keybar \"name\" { or strip \"name\" {")
+    var kind = ["widget", "face", "app", "panel", "keybar", "strip", "wallpaper"].filter(function(w) { return this.isId(this.t(), w) }, this)[0]
+    if (!kind) this.fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" {, keybar \"name\" {, strip \"name\" { or wallpaper \"name\" {")
     if (kind === "app") this.fail("this is an app, and only the launcher has an app drawer to open it from")
     if (kind === "panel") this.fail("this is a panel, and only the launcher has the home screen and prompt bar that open it")
     if (kind === "keybar") this.fail("this is a key bar, and only the launcher has the soft keyboard it sits over")
     if (kind === "strip") this.fail("this is a strip of apps, and only the launcher has the home screen and prompt bar it sits above")
+    if (kind === "wallpaper") this.fail("this is a wallpaper, and only the launcher draws one behind the phone's lock screen and home")
     this.next()
     var name = this.t().type === T_STR ? this.literalString(this.next()) : null
     this.punct("{")
@@ -3789,7 +3790,7 @@ for (var hx = 0; hx < 256; hx++) HEX.push((hx < 16 ? "0" : "") + hx.toString(16)
 
 // ---------------------------------------------------------------- compiler
 
-var LEVEL = 31
+var LEVEL = 32
 var MAX_NODES = 500
 var MAX_SCREEN_NODES = 1000
 var MAX_ASSET_BYTES = 2097152
@@ -3993,6 +3994,14 @@ SINCE["launcher(\"lock\")"] = 30
 var RADIUS_SCREEN = "radius: screen"
 var PICK_INTO_STATE = "x = pickImages()"
 ;["screenRadius", RADIUS_SCREEN, "pickImage", PICK_INTO_STATE].forEach(function(k) { SINCE[k] = 31 })
+// owl 32: the launcher's app store as an app, which a widget acts on as launcher:store, and wallpaper files,
+// which only the launcher has.
+var STORE_APP = "launcher:store"
+var STORE_ACTION = "appAction(…, \"" + STORE_APP + "\")"
+var WALLPAPER_FILE = "wallpaper \"…\" { }"
+;[STORE_ACTION, WALLPAPER_FILE].forEach(function(k) { SINCE[k] = 32 })
+// Traditional Chinese, as strings { } sets name it; a file without a zht set shows its zh one (owl 32).
+var TRADITIONAL_CHINESE = "zht"
 // The handlers where reading the clipboard, placing a call, sending a text or deleting calls can come from.
 var PASTE_HANDLERS = ["onTap", "onLongPress"]
 var CALL_HANDLERS = ["onTap", "onLongPress"]
@@ -4854,7 +4863,9 @@ Compiler.prototype = {
       })
     })
     var mine = {}
-    d.sets.filter(function(x) { return x.language === self.language }).forEach(function(set) {
+    var set = d.sets.filter(function(x) { return x.language === self.language })[0]
+      || d.sets.filter(function(x) { return self.language === TRADITIONAL_CHINESE && x.language === "zh" })[0]
+    ;(set ? [set] : []).forEach(function(set) {
       set.fields.forEach(function(f) { mine[f.name] = f })
     })
     var chosen = {}
@@ -5489,6 +5500,7 @@ Compiler.prototype = {
     if ((c.name === "screen" || c.name === "close") && this.screenAction === null) this.screenAction = c.pos
     // The reviewer sees what a widget would ask, as it sees a command.
     // Uninstalling and removing take apps away: the reviewer sees which entries a widget uses.
+    if (c.name === "appAction" && args.length > 1 && args[1].k && args[1].c === STORE_APP) this.since(STORE_ACTION, c.pos)
     if (c.name === "appAction") this.commands.push("act on an app from the drawer's menu: " + (first !== null ? first : "any of its entries"))
     if (c.name === "ask") this.commands.push(first !== null ? "ask the agent: " + first : "ask the agent something built from widget values")
     if (c.name === "run" || c.name === "terminal" || c.name === "app") {
@@ -5992,7 +6004,8 @@ Compiler.prototype = {
     if (e.args.length < b.min || e.args.length > b.max)
       this.fail(e.name + " takes " + (b.min === b.max ? String(b.min) : b.min + "-" + b.max) + " arguments, not " + e.args.length, e.pos)
     // The language the file is compiled for, the one strings picks.
-    if (e.name === "lang") return evOf(this.language)
+    // Traditional Chinese is zh to lang(), as it is a Chinese all the same.
+    if (e.name === "lang") return evOf(this.language === TRADITIONAL_CHINESE ? "zh" : this.language)
     // A secret in a request's URL, as enc(token).
     var urlSecret = e.name === "enc" && this.inUrl && e.args.length === 1 && this.isSecret(e.args[0], s) ? e.args[0] : null
     var args = urlSecret !== null ? [this.withSecrets(function() { return self.ex(urlSecret, s) })] : e.args.map(function(a) { return self.ex(a, s) })

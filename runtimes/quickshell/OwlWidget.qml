@@ -168,12 +168,19 @@ Item {
     }
   }
 
+  // The desktop's language as strings { } sets name it: zht for the Chinese written in Taiwan, Hong Kong and
+  // Macau, Traditional Chinese (owl 32), else the language alone, like en or zh.
+  function textsLanguage() {
+    var parts = Qt.locale().name.split("_")
+    return parts[0] === "zh" && ["TW", "HK", "MO"].indexOf(parts[1]) >= 0 ? "zht" : parts[0]
+  }
+
   function load() {
     if (!root.stateRead || !root.secretsRead || root.sourceText === "") return
     var program
     try {
       // strings { } and lang() take the desktop's language, as the launcher takes the phone's.
-      program = Owl.compile(root.sourceText, Qt.locale().name.split("_")[0])
+      program = Owl.compile(root.sourceText, root.textsLanguage())
     } catch (e) {
       root.fail(Owl.formatError(root.sourceText, e))
       return

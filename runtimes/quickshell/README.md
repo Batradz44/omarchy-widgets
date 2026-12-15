@@ -103,10 +103,11 @@ Where it differs, because Android is not here:
   and **workApps()** report that there is no Android or launcher drawer, and
   `shortcuts(...)` gives an empty list. A shell that has its own can override
   `act()`.
-- **Apps, panels, key bars and strips** (`app "…" { }`, `panel "…" { }`,
-  `keybar "…" { }`, `strip "…" { }`) are refused: there is no app drawer to open
+- **Apps, panels, key bars, strips and wallpapers** (`app "…" { }`, `panel "…" { }`,
+  `keybar "…" { }`, `strip "…" { }`, `wallpaper "…" { }`, owl 32) are refused: there is no app drawer to open
   an app from, no home screen or prompt bar to swipe a panel out of or to hold
-  a strip of apps above, and no soft keyboard for the extra keys to sit over. `query` and `screenTop` are therefore unknown here
+  a strip of apps above, no soft keyboard for the extra keys to sit over, and no
+  phone lock screen or home to draw a wallpaper behind. `query` and `screenTop` are therefore unknown here
   too, and `pressKey()`, `typeText()` and `latch()` report that there's no
   on-screen keyboard; `android.modifiers` holds none.
 - **Secrets** (`state token = null secret`) are kept in
@@ -182,6 +183,11 @@ Where it differs, because Android is not here:
 - **radius: screen** and **screenRadius** (owl 31) are 0, a desktop's screen
   being square, and **pickImage()** and `x = pickImages()` report that there are
   no phone photos to pick, leaving the state as it was.
+- **appAction(…, "launcher:store")** (owl 32) reports that it acts in the
+  launcher's drawer, like any other `appAction`: this shell has no app store.
+- **Traditional Chinese** (owl 32): a desktop in Chinese as written in Taiwan,
+  Hong Kong or Macau (`zh_TW`, `zh_HK`, `zh_MO`) takes a file's `zht` set, else
+  its `zh` one; `lang()` gives `zh` either way.
 - **match** and **matchAll** take java's flags at the start of a pattern,
   `(?i)`, `(?s)`, `(?m)`, as the launcher's regular expressions do.
 - **Input**'s `lines` wraps and grows up to that many lines, then scrolls;
