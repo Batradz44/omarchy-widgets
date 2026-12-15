@@ -557,3 +557,13 @@
 {"a": "jaquesbody/scribio", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 13, "model": "grok-4.7", "looks": 1.0, "useful": 0.0}
 {"a": "jaquesbody/scribio", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 13, "model": "grok-4.7", "looks": 1.0, "useful": 0.0}
 {"a": "jaquesbody/scribio", "b": "simonschubert/notes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 13, "model": "grok-4.7", "looks": 0.0, "useful": 0.0}
+{"a": "khurramrizvi/star-siege", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "model": "grok-4.7", "looks": 1.0, "useful": 1.0}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/sunset-heist", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "model": "grok-4.7", "looks": 0.5, "useful": 0.25}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/fireteam", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "model": "grok-4.7", "looks": 0.5, "useful": 0.5}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "model": "grok-4.7", "looks": 0.5, "useful": 0.0}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "model": "grok-4.7", "looks": 0.0, "useful": 0.5}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/sandfall", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "tie"}, "round": 14, "model": "grok-4.7", "looks": 0.0, "useful": 0.25}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "model": "grok-4.7", "looks": 0.0, "useful": 0.0}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "model": "grok-4.7", "looks": 1.0, "useful": 1.0}
+{"a": "khurramrizvi/star-siege", "b": "dgtwt/media-center-remote", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "model": "grok-4.7", "looks": 1.0, "useful": 0.0}
+{"a": "khurramrizvi/star-siege", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "tie", "useful": "A"}, "round": 14, "model": "grok-4.7", "looks": 0.75, "useful": 0.0}
