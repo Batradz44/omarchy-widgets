@@ -1,13 +1,13 @@
 widget "programme tv" {
   size: 3x4
   minSize: 3x3
-  meta { description: "What's on every French TNT channel right now, or tonight's prime time from 21:00. Tap it for the full schedule"; version: "1.2"; license: "MIT"; category: "media"; owl: 9 }
+  meta { description: "What's on every French TNT channel right now, or tonight's prime time from 21:00. Tap it for the full schedule"; version: "1.2.1"; license: "MIT"; category: "media"; owl: 9 }
 
   source now = clock every 30s
   // Programme TV Simple: free JSON API, no account or key, 25 TNT channels
   // rebuilt daily from XMLTVFR. The answers are cached a few minutes upstream,
-  // so once a minute is enough; the evening guide only changes once a day.
-  source enCours = http("https://programmetvsimple.fr/api/tv/maintenant.json") every 1m json timeout 20s status
+  // and programs last half an hour or more, so every 5 minutes is enough; the evening guide only changes once a day.
+  source enCours = http("https://programmetvsimple.fr/api/tv/maintenant.json") every 5m json timeout 20s status
   source ceSoir = http("https://programmetvsimple.fr/api/tv/ce-soir.json") every 6h json timeout 20s status
 
   state view = "now"
