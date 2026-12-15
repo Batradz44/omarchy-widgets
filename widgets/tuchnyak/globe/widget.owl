@@ -4,7 +4,7 @@ widget "globe" {
   padding: 0
   background: #07071a
 
-  meta { owl: 24; description: "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon and its shadow, the Sun, and 5000 real stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove, Ded Moroz."; version: "1.4"; license: "MIT"; category: "fun" }
+  meta { owl: 24; description: "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon and its shadow, the Sun, and 5000 real stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove, Ded Moroz."; version: "1.4.1"; license: "MIT"; category: "fun" }
 
   // The map: 216x108 pixels of land and sea from Natural Earth and NASA's Blue Marble, in a retro palette,
   // and under it, in the same image, NASA's city lights at night in four steps.
@@ -90,7 +90,7 @@ widget "globe" {
   let mz0 = cos(ml) * cos(mdl)
   let mark = [mx, my0 * cos(rad(vLat)) - mz0 * sin(rad(vLat)), locLat == null ? -1 : my0 * sin(rad(vLat)) + mz0 * cos(rad(vLat))]
 
-  fps: dragging || spin != 0 || demo >= 0 ? 30 : modes.saver ? 4 : 16
+  fps: dragging || spin != 0 || demo >= 0 ? 30 : modes.saver ? 4 : 10
 
   every frame {
     if spin != 0 {
