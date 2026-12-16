@@ -12,7 +12,7 @@ Planes already downloaded keep flying to their destinations (their known route, 
 
 ## Light on battery
 
-It draws only while its page is on screen and runs nothing in the background. Downloads are small and spaced out: every plane in the world once every 15 minutes, a close-up area once a minute.
+It draws only while its page is on screen; its downloads run apart from the face and stop on their own. Downloads are small and spaced out: every plane in the world once every 15 minutes, a close-up area once a minute.
 
 ## Using it
 
@@ -30,6 +30,8 @@ It draws only while its page is on screen and runs nothing in the background. Do
 
 - Aircraft: [OpenSky Network](https://opensky-network.org) and [adsb.lol](https://adsb.lol)
 - Routes and aircraft: [adsbdb.com](https://www.adsbdb.com)
+- Routes: [adsb.lol](https://adsb.lol) route data · Aircraft: [adsb.fi](https://adsb.fi)
+- Airport time zones: [OpenFlights](https://openflights.org/data) (ODbL)
 - Maps: [Natural Earth](https://www.naturalearthdata.com)
 - World coastlines and globe style: [weather net](../../../widgets/boogercheeseonrye/weather-net) by boogercheeseonrye (MIT)
 

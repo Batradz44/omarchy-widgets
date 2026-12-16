@@ -1,5 +1,5 @@
 face "sky.net" {
-  meta { description: "Live aircraft on a 3D globe: zoom from the planet to your street, tap a plane for its route. Works offline from saved planes and maps; light on battery, it animates only while on screen."; version: "1.4"; license: "MIT"; category: "world"; owl: 29 }
+  meta { description: "Live aircraft on a 3D globe: zoom from the planet to your street, tap a plane for its route. Works offline from saved planes and maps; light on battery, it animates only while on screen."; version: "1.4.1"; license: "MIT"; category: "world"; owl: 29 }
 
   requires { pacman: ["curl", "jq"] }
 
@@ -133,12 +133,9 @@ face "sky.net" {
   // the rest (a found plane's area fetch queued behind waiting ones): those wait at most ~5 s, then go ahead.
   // The area fetch (setsid) waits ~2 s, then shows the saved planes: it is what the user waits on. The world fetch
   // and tile prep set _gmax=60 _gskip=1: up to ~45 s, then skip the
-  // run (they are asked again). room N, for loops inside scripts, waits for fewer than N. It also keeps the flight
-  // recorder (~/.local/bin/sky-blackbox, if there) running. Builtins only: no forks.
+  // run (they are asked again). room N, for loops inside scripts, waits for fewer than N. Builtins only: no forks.
   let GATE = """
     _gd=~/.cache/sky3d/guard; [ -d $_gd ] || mkdir -p $_gd
-    _bp=; read -r _bp 2>/dev/null < $_gd/box.pid; _bc=; [ -n "$_bp" ] && read -r _bc 2>/dev/null < /proc/$_bp/comm
-    [ "$_bc" = sky-blackbox ] || { [ -x ~/.local/bin/sky-blackbox ] && ~/.local/bin/sky-blackbox start; }
     room() { local n w=0 p; while [ $w -lt 60 ]; do n=0; for p in /proc/[0-9]*; do n=$((n + 1)); done; [ $n -lt ${1:-26} ] && return 0; w=$((w + 1)); if [ -p ~/.cache/sky3d/guard/.tick ]; then read -t 0.4 <> ~/.cache/sky3d/guard/.tick; else sleep 0.4; fi; done; }; export -f room
     _gw=0
     while :; do
@@ -148,6 +145,7 @@ face "sky.net" {
       if [ $_gw -ge ${_gmax:-6} ]; then
         _gx='went ahead'; [ -n "$_gskip" ] && _gx=skipped
         printf '%(%T)T gate %s at %d procs: %s %s %s\n' -1 "$_gx" $_gn "$1" "$2" "$3" >> $_gd/box.log
+        tail -200 $_gd/box.log > $_gd/box.log.t 2>/dev/null && mv $_gd/box.log.t $_gd/box.log
         [ -n "$_gskip" ] && exit 0; break
       fi
       _gw=$((_gw + 1))
