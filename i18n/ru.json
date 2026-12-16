@@ -496,6 +496,14 @@
         "description": "One-word speed reader for EPUB and text files, with adjustable WPM."
       }
     },
+    "cheriannou/multiverse": {
+      "name": "multiverse",
+      "description": "DJ-микшер на две деки для локальной музыки: два трека, кроссфейд, питч и синхронизация BPM, 3-полосный эквалайзер, тормоз касанием, плейлист и экспорт в M3U/TXT",
+      "source": {
+        "name": "multiverse",
+        "description": "Dual-deck DJ mixer for local audio: load two tracks, crossfade, pitch and BPM sync, 3-band EQ, touch brake, playlist and M3U/TXT export"
+      }
+    },
     "cipriandrei10/claude-top": {
       "name": "claude top",
       "description": "htop для Claude Code: каждый запущенный экземпляр со статусом, папкой, окном, CPU и памятью. Нажмите для подробностей, последнего запроса и завершения",
@@ -3400,6 +3408,14 @@
         "description": "Claude Code usage limits: 5-hour session and weekly limits, with reset times. Uses Claude Code's login on this device"
       }
     },
+    "ssalentin/lific": {
+      "name": "Lific",
+      "description": "Немецкоязычная агенда для своего сервера Lific. Планируйте, ищите и закрывайте задачи. Перед подключением замените имя сервера в файле.",
+      "source": {
+        "name": "Lific",
+        "description": "German agenda for self-hosted Lific. Plan, search and complete tasks. Replace the server hostname in the file before connecting."
+      }
+    },
     "ssalentin/red-panda": {
       "name": "красная панда",
       "description": "Пиксельная красная панда живёт на дереве. Гладьте, щекочите, чешите, кормите бамбуком, трясите листья; она дремлет на ветке, а в дождь держит лист над головой (погода от wttr.in)",
@@ -3870,6 +3886,30 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vermouth-sh/harga-emas": {
+      "name": "harga emas",
+      "description": "Цена золота за грамм сегодня в рупиях: продажа и выкуп Antam, Pegadaian, спот 24K и проба 10K–22K, с hargaemas.com каждые 10 минут.",
+      "source": {
+        "name": "harga emas",
+        "description": "Today's gold price per gram in rupiah: Antam sell and buyback, Pegadaian, spot 24K and 10K–22K purity, read from hargaemas.com every 10 minutes."
+      }
+    },
+    "vermouth-sh/kurs": {
+      "name": "kurs",
+      "description": "Рупия к доллару в реальном времени: средний курс USD/IDR от Wise раз в минуту и 30-дневный тренд Европейского центрального банка. Нажмите, чтобы открыть график и подробности.",
+      "source": {
+        "name": "kurs",
+        "description": "The rupiah to the dollar, live: Wise's mid-market USD/IDR rate, asked every minute, with the European Central Bank's 30-day trend behind it. Tap for the chart and the details."
+      }
+    },
+    "vermouth-sh/ronaldo": {
+      "name": "ronaldo",
+      "description": "Голы Криштиану Роналду за карьеру, по мере того как он забивает: голы сезона по ESPN поверх прежней карьеры, а счёт Википедии — нижняя граница",
+      "source": {
+        "name": "ronaldo",
+        "description": "Cristiano Ronaldo's career goals, counted up as he scores them: ESPN's goals for his season on top of his career before it, with Wikipedia's tally as the floor"
       }
     },
     "vikrantpagare/buddha-meditation": {
@@ -4530,12 +4570,20 @@
         "description": "Working proxies: MTProto for Telegram and socks5/http for browsers, each one probed for real, with locks, a count of its own for every kind and a breakdown per source"
       }
     },
+    "ratefag/backupol": {
+      "name": "Backupol",
+      "description": "Backupol: надёжное локальное резервное копирование и восстановление настроек Linux с личным хранилищем и проверкой путей",
+      "source": {
+        "name": "Backupol",
+        "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
     "serkonnet/full-screen-clock": {
       "name": "часы на весь экран",
-      "description": "Полноэкранные цифровые часы без рамки: часы, минуты и секунды в одну строку семисегментными цифрами; собственные настройки по долгому нажатию",
+      "description": "Полноэкранные цифровые часы без рамки: часы, минуты и секунды в одну строку семисегментными цифрами, свои настройки по долгому нажатию и «Не беспокоить», пока они открыты",
       "source": {
         "name": "full screen clock",
-        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, with its own settings on a long-press"
+        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, its own settings on a long-press, and Do Not Disturb while it runs"
       }
     },
     "shafiqimtiaz/omagit": {
@@ -5788,6 +5836,14 @@
       "source": {
         "name": "categorized drawer",
         "description": "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"
+      }
+    },
+    "charismapribadi/alpha-list": {
+      "name": "список a–z",
+      "description": "Все приложения одним списком под крупными буквами, буквенная шкала у правого края, скрытие приложений по одному или сразу и поиск по всем приложениям из строки ввода",
+      "source": {
+        "name": "alpha list",
+        "description": "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"
       }
     },
     "dep/logical": {

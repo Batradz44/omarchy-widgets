@@ -496,6 +496,14 @@
         "description": "One-word speed reader for EPUB and text files, with adjustable WPM."
       }
     },
+    "cheriannou/multiverse": {
+      "name": "multiverse",
+      "description": "Yerel ses için iki desteli DJ mikseri: iki parça yükle, crossfade, pitch ve BPM eşitleme, 3 bantlı EQ, dokunmatik fren, çalma listesi ve M3U/TXT dışa aktarma",
+      "source": {
+        "name": "multiverse",
+        "description": "Dual-deck DJ mixer for local audio: load two tracks, crossfade, pitch and BPM sync, 3-band EQ, touch brake, playlist and M3U/TXT export"
+      }
+    },
     "cipriandrei10/claude-top": {
       "name": "claude top",
       "description": "Claude Code için htop: çalışan her örnek; durumu, klasörü, penceresi, CPU ve belleğiyle. Ayrıntılar, son istem ve sonlandırma için dokun",
@@ -3400,6 +3408,14 @@
         "description": "Claude Code usage limits: 5-hour session and weekly limits, with reset times. Uses Claude Code's login on this device"
       }
     },
+    "ssalentin/lific": {
+      "name": "Lific",
+      "description": "Kendi sunucunuzdaki Lific için Almanca ajanda. Görevleri planlayın, arayın ve tamamlayın. Bağlanmadan önce dosyadaki sunucu adını değiştirin.",
+      "source": {
+        "name": "Lific",
+        "description": "German agenda for self-hosted Lific. Plan, search and complete tasks. Replace the server hostname in the file before connecting."
+      }
+    },
     "ssalentin/red-panda": {
       "name": "kızıl panda",
       "description": "Ağaçta yaşayan piksel bir kızıl panda. Sev, gıdıkla, kaşı, bambu ver, yapraklarını salla; dalına yayılıp uyur, yağmurda başının üstünde yaprak tutar (hava wttr.in'den)",
@@ -3870,6 +3886,30 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vermouth-sh/harga-emas": {
+      "name": "harga emas",
+      "description": "Bugünün gram altın fiyatı rupi olarak: Antam satış ve geri alım, Pegadaian, spot 24K ve 10K–22K ayar, hargaemas.com'dan 10 dakikada bir okunur.",
+      "source": {
+        "name": "harga emas",
+        "description": "Today's gold price per gram in rupiah: Antam sell and buyback, Pegadaian, spot 24K and 10K–22K purity, read from hargaemas.com every 10 minutes."
+      }
+    },
+    "vermouth-sh/kurs": {
+      "name": "kurs",
+      "description": "Rupinin dolara karşı canlı kuru: Wise'ın USD/IDR orta kuru her dakika sorulur, arkasında Avrupa Merkez Bankası'nın 30 günlük eğilimi. Grafik ve ayrıntılar için dokunun.",
+      "source": {
+        "name": "kurs",
+        "description": "The rupiah to the dollar, live: Wise's mid-market USD/IDR rate, asked every minute, with the European Central Bank's 30-day trend behind it. Tap for the chart and the details."
+      }
+    },
+    "vermouth-sh/ronaldo": {
+      "name": "ronaldo",
+      "description": "Cristiano Ronaldo'nun kariyer golleri, attıkça sayılır: ESPN'e göre sezon golleri önceki kariyerinin üstüne eklenir, Wikipedia'daki sayı alt sınırdır",
+      "source": {
+        "name": "ronaldo",
+        "description": "Cristiano Ronaldo's career goals, counted up as he scores them: ESPN's goals for his season on top of his career before it, with Wikipedia's tally as the floor"
       }
     },
     "vikrantpagare/buddha-meditation": {
@@ -4530,12 +4570,20 @@
         "description": "Working proxies: MTProto for Telegram and socks5/http for browsers, each one probed for real, with locks, a count of its own for every kind and a breakdown per source"
       }
     },
+    "ratefag/backupol": {
+      "name": "Backupol",
+      "description": "Backupol: Linux ayarlarının özel depolama ve yol denetimiyle güvenli yerel yedeklenmesi ve geri yüklenmesi",
+      "source": {
+        "name": "Backupol",
+        "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
     "serkonnet/full-screen-clock": {
       "name": "tam ekran saat",
-      "description": "Çerçevesiz tam ekran dijital saat: saat, dakika ve saniye tek satırda, yedi segmentli rakamlarla; uzun basınca kendi ayarları açılır",
+      "description": "Çerçevesiz tam ekran dijital saat: saat, dakika ve saniye tek satırda yedi segmentli rakamlarla, uzun basışla kendi ayarları ve açıkken Rahatsız Etmeyin",
       "source": {
         "name": "full screen clock",
-        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, with its own settings on a long-press"
+        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, its own settings on a long-press, and Do Not Disturb while it runs"
       }
     },
     "shafiqimtiaz/omagit": {
@@ -5788,6 +5836,14 @@
       "source": {
         "name": "categorized drawer",
         "description": "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"
+      }
+    },
+    "charismapribadi/alpha-list": {
+      "name": "a–z listesi",
+      "description": "Tüm uygulamalar büyük harfler altında tek listede, sağ kenarda harf kaydırıcı, uygulamaları tek tek ya da toplu gizleme ve komut çubuğundan tüm uygulamalarda arama",
+      "source": {
+        "name": "alpha list",
+        "description": "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"
       }
     },
     "dep/logical": {

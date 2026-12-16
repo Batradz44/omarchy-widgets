@@ -496,6 +496,14 @@
         "description": "One-word speed reader for EPUB and text files, with adjustable WPM."
       }
     },
+    "cheriannou/multiverse": {
+      "name": "multiverse",
+      "description": "Mixer DJ dua dek untuk audio lokal: muat dua lagu, crossfade, pitch dan sinkron BPM, EQ 3 pita, rem sentuh, playlist, dan ekspor M3U/TXT",
+      "source": {
+        "name": "multiverse",
+        "description": "Dual-deck DJ mixer for local audio: load two tracks, crossfade, pitch and BPM sync, 3-band EQ, touch brake, playlist and M3U/TXT export"
+      }
+    },
     "cipriandrei10/claude-top": {
       "name": "claude top",
       "description": "htop untuk Claude Code: setiap instance yang berjalan dengan status, folder, jendela, CPU, dan memori. Ketuk untuk detail, prompt terakhir, dan kill",
@@ -3400,6 +3408,14 @@
         "description": "Claude Code usage limits: 5-hour session and weekly limits, with reset times. Uses Claude Code's login on this device"
       }
     },
+    "ssalentin/lific": {
+      "name": "Lific",
+      "description": "Agenda berbahasa Jerman untuk Lific yang di-host sendiri. Rencanakan, cari, dan selesaikan tugas. Ganti nama host server di berkas sebelum terhubung.",
+      "source": {
+        "name": "Lific",
+        "description": "German agenda for self-hosted Lific. Plan, search and complete tasks. Replace the server hostname in the file before connecting."
+      }
+    },
     "ssalentin/red-panda": {
       "name": "panda merah",
       "description": "Panda merah piksel yang tinggal di pohon. Elus, gelitik, garuk, beri bambu, goyangkan daun; tidur bersandar di dahan dan berpayung daun saat hujan (cuaca dari wttr.in)",
@@ -3870,6 +3886,30 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vermouth-sh/harga-emas": {
+      "name": "harga emas",
+      "description": "Harga emas per gram hari ini dalam rupiah: jual dan buyback Antam, Pegadaian, spot 24K dan kadar 10K–22K, dibaca dari hargaemas.com tiap 10 menit.",
+      "source": {
+        "name": "harga emas",
+        "description": "Today's gold price per gram in rupiah: Antam sell and buyback, Pegadaian, spot 24K and 10K–22K purity, read from hargaemas.com every 10 minutes."
+      }
+    },
+    "vermouth-sh/kurs": {
+      "name": "kurs",
+      "description": "Rupiah terhadap dolar, langsung: kurs tengah USD/IDR dari Wise, diminta tiap menit, dengan tren 30 hari Bank Sentral Eropa di belakangnya. Ketuk untuk grafik dan detail.",
+      "source": {
+        "name": "kurs",
+        "description": "The rupiah to the dollar, live: Wise's mid-market USD/IDR rate, asked every minute, with the European Central Bank's 30-day trend behind it. Tap for the chart and the details."
+      }
+    },
+    "vermouth-sh/ronaldo": {
+      "name": "ronaldo",
+      "description": "Gol karier Cristiano Ronaldo, bertambah setiap ia mencetak gol: gol musim ini dari ESPN di atas kariernya sebelumnya, dengan angka Wikipedia sebagai batas bawah",
+      "source": {
+        "name": "ronaldo",
+        "description": "Cristiano Ronaldo's career goals, counted up as he scores them: ESPN's goals for his season on top of his career before it, with Wikipedia's tally as the floor"
       }
     },
     "vikrantpagare/buddha-meditation": {
@@ -4530,12 +4570,20 @@
         "description": "Working proxies: MTProto for Telegram and socks5/http for browsers, each one probed for real, with locks, a count of its own for every kind and a breakdown per source"
       }
     },
+    "ratefag/backupol": {
+      "name": "Backupol",
+      "description": "Backupol: cadangan dan pemulihan lokal yang aman untuk pengaturan Linux, dengan penyimpanan pribadi dan pemeriksaan jalur",
+      "source": {
+        "name": "Backupol",
+        "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
     "serkonnet/full-screen-clock": {
       "name": "jam layar penuh",
-      "description": "Jam digital layar penuh tanpa bingkai: jam, menit, dan detik dalam satu baris, digambar sebagai angka tujuh segmen, dengan pengaturan sendiri lewat tekan lama",
+      "description": "Jam digital layar penuh tanpa bingkai: jam, menit, dan detik dalam satu baris dengan angka tujuh segmen, pengaturan sendiri lewat tekan lama, dan Jangan Ganggu selama berjalan",
       "source": {
         "name": "full screen clock",
-        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, with its own settings on a long-press"
+        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, its own settings on a long-press, and Do Not Disturb while it runs"
       }
     },
     "shafiqimtiaz/omagit": {
@@ -5788,6 +5836,14 @@
       "source": {
         "name": "categorized drawer",
         "description": "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"
+      }
+    },
+    "charismapribadi/alpha-list": {
+      "name": "daftar a–z",
+      "description": "Semua aplikasi dalam satu daftar di bawah huruf besar, penggulir huruf di tepi kanan, sembunyikan aplikasi satu per satu atau sekaligus, dan cari semua aplikasi dari bilah perintah",
+      "source": {
+        "name": "alpha list",
+        "description": "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"
       }
     },
     "dep/logical": {

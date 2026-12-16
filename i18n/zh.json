@@ -496,6 +496,14 @@
         "description": "One-word speed reader for EPUB and text files, with adjustable WPM."
       }
     },
+    "cheriannou/multiverse": {
+      "name": "multiverse",
+      "description": "本地音频双碟 DJ 混音器：载入两首曲目，交叉淡化、变速与 BPM 同步、三段均衡、触摸刹车、播放列表及 M3U/TXT 导出",
+      "source": {
+        "name": "multiverse",
+        "description": "Dual-deck DJ mixer for local audio: load two tracks, crossfade, pitch and BPM sync, 3-band EQ, touch brake, playlist and M3U/TXT export"
+      }
+    },
     "cipriandrei10/claude-top": {
       "name": "claude top",
       "description": "Claude Code 版 htop：每个运行中的实例及其状态、文件夹、窗口、CPU 和内存。点按查看详情、最后一条提示词和结束进程",
@@ -3400,6 +3408,14 @@
         "description": "Claude Code usage limits: 5-hour session and weekly limits, with reset times. Uses Claude Code's login on this device"
       }
     },
+    "ssalentin/lific": {
+      "name": "Lific",
+      "description": "适用于自托管 Lific 的德语日程。计划、搜索并完成任务。连接前请在文件中替换服务器主机名。",
+      "source": {
+        "name": "Lific",
+        "description": "German agenda for self-hosted Lific. Plan, search and complete tasks. Replace the server hostname in the file before connecting."
+      }
+    },
     "ssalentin/red-panda": {
       "name": "小熊猫",
       "description": "住在树上的像素小熊猫。抚摸它、挠痒痒、喂竹子、摇动树叶；它会趴在树枝上打盹，下雨时举片叶子遮头（天气来自 wttr.in）",
@@ -3870,6 +3886,30 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vermouth-sh/harga-emas": {
+      "name": "harga emas",
+      "description": "今日每克金价（印尼盾）：Antam 卖出与回购、Pegadaian、现货 24K 及 10K–22K 成色，每 10 分钟从 hargaemas.com 读取。",
+      "source": {
+        "name": "harga emas",
+        "description": "Today's gold price per gram in rupiah: Antam sell and buyback, Pegadaian, spot 24K and 10K–22K purity, read from hargaemas.com every 10 minutes."
+      }
+    },
+    "vermouth-sh/kurs": {
+      "name": "kurs",
+      "description": "印尼盾兑美元实时汇率：每分钟获取 Wise 的 USD/IDR 中间价，背后是欧洲央行的 30 天走势。点按查看图表和详情。",
+      "source": {
+        "name": "kurs",
+        "description": "The rupiah to the dollar, live: Wise's mid-market USD/IDR rate, asked every minute, with the European Central Bank's 30-day trend behind it. Tap for the chart and the details."
+      }
+    },
+    "vermouth-sh/ronaldo": {
+      "name": "ronaldo",
+      "description": "C 罗职业生涯进球，随他进球而增加：ESPN 的本赛季进球加上此前生涯，以维基百科的数字为下限",
+      "source": {
+        "name": "ronaldo",
+        "description": "Cristiano Ronaldo's career goals, counted up as he scores them: ESPN's goals for his season on top of his career before it, with Wikipedia's tally as the floor"
       }
     },
     "vikrantpagare/buddha-meditation": {
@@ -4530,12 +4570,20 @@
         "description": "Working proxies: MTProto for Telegram and socks5/http for browsers, each one probed for real, with locks, a count of its own for every kind and a breakdown per source"
       }
     },
+    "ratefag/backupol": {
+      "name": "Backupol",
+      "description": "Backupol：安全地在本地备份和恢复 Linux 设置，带私有存储和路径检查",
+      "source": {
+        "name": "Backupol",
+        "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
     "serkonnet/full-screen-clock": {
       "name": "全屏时钟",
-      "description": "无边框全屏数字时钟：时、分、秒排成一行，采用七段数码显示，长按打开设置",
+      "description": "无边框全屏数字时钟：时、分、秒以七段数字显示在一行，长按打开自身设置，运行时开启勿扰",
       "source": {
         "name": "full screen clock",
-        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, with its own settings on a long-press"
+        "description": "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, its own settings on a long-press, and Do Not Disturb while it runs"
       }
     },
     "shafiqimtiaz/omagit": {
@@ -5788,6 +5836,14 @@
       "source": {
         "name": "categorized drawer",
         "description": "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"
+      }
+    },
+    "charismapribadi/alpha-list": {
+      "name": "a–z 列表",
+      "description": "所有应用按大字母分组排成一列，右侧边缘字母滑条，可逐个或批量隐藏应用，并可从输入栏搜索全部应用",
+      "source": {
+        "name": "alpha list",
+        "description": "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"
       }
     },
     "dep/logical": {
