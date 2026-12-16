@@ -2,7 +2,7 @@ widget "ronaldo" {
   meta {
     owl: 17
     description: "Cristiano Ronaldo's career goals, counted up as he scores them: ESPN's goals for his season on top of his career before it, with Wikipedia's tally as the floor"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "sport"
   }
@@ -48,7 +48,6 @@ widget "ronaldo" {
     justify: spaceBetween
     Row {
       Text { text: "Cristiano Ronaldo"; style: title; weight: 1; maxLines: 1 }
-      Image { src: "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/817.png&w=96&h=96"; size: 20; fit: contain }
       Text { text: "Al Nassr · 7"; style: small; color: muted }
     }
     Row {
@@ -82,7 +81,6 @@ widget "ronaldo" {
       Row {
         gap: 8
         Text { text: "Al Nassr · 7"; style: small; color: muted; weight: 1 }
-        Image { src: "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/817.png&w=96&h=96"; size: 20; fit: contain }
       }
       Row {
         gap: 18
