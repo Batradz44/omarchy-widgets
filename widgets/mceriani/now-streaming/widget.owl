@@ -1,4 +1,4 @@
-widget "plex streams" {
+widget "now streaming" {
   // The streams playing now on a Plex server: who, what, on which device, how far in, and whether
   // it's direct play or a transcode.
   //
@@ -6,11 +6,12 @@ widget "plex streams" {
   // at plex.tv/link, and gets a token of its own, listed as a device of its own in the account's
   // Authorized Devices. With it, it asks plex.tv for the account's servers and finds a connection that
   // works (local, remote or relay), again whenever that one stops working. Nothing personal is in this
-  // file: the token and the server list are kept in ~/.config/plex-streams, readable only by its owner.
+  // file: the token and the server list are kept in ~/.config/now-streaming, readable only by its owner.
   // Seeing everyone's streams needs the server owner's account.
-  meta { description: "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"; version: "2.1"; license: "MIT"; category: "media"; owl: 21 }
+  meta { description: "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"; version: "2.1.1"; license: "MIT"; category: "media"; owl: 21 }
   // the drawings on an idle tile move; otherwise nothing does
-  fps: data.state == "ok" && len(data.streams ?? []) == 0 ? 20 : 1
+  fps: data.state == "ok" && len(data.streams ?? []) == 0 ? (modes.saver ? 10 : 20) : 1
+  source modes = android.modes
   size: 6x5
   minSize: 4x3
 
@@ -33,7 +34,7 @@ widget "plex streams" {
       pick: "pick a server"; servers: "servers"; owned: "yours"; shared: "shared"
       linked: "linked to Plex"; via: k => "connected · ${k}"
       unlink: "unlink"
-      unlinkNote: "This forgets the token on this phone. To revoke it too, remove the device \"Plex Streams\" under Authorized Devices on plex.tv."
+      unlinkNote: "This forgets the token on this phone. To revoke it too, remove the device \"Now Streaming\" under Authorized Devices on plex.tv."
       ok: n => "${n} streaming"
       e_expired: "the code expired, link again"; e_auth: "Plex refused the token, link again"
       e_offline: "plex.tv not reachable"; e_noserver: "no Plex server on this account"
@@ -46,11 +47,11 @@ widget "plex streams" {
   // or when the connection fails), a working connection to the picked one, then its sessions, as compact
   // JSON. Handlers only leave a word in a file (link, server) and refresh.
   source live = cmd("""
-    dir="$HOME/.config/plex-streams"; cache="$HOME/.cache/plex-streams"
+    dir="$HOME/.config/now-streaming"; cache="$HOME/.cache/now-streaming"
     umask 077; mkdir -p "$dir" "$cache"
     cid=$(cat "$dir/client_id" 2>/dev/null)
     [ -n "$cid" ] || { cid=$(cat /proc/sys/kernel/random/uuid); echo "$cid" > "$dir/client_id"; }
-    H=(-H 'Accept: application/json' -H "X-Plex-Client-Identifier: $cid" -H 'X-Plex-Product: Plex Streams' -H 'X-Plex-Device-Name: Plex Streams widget')
+    H=(-H 'Accept: application/json' -H "X-Plex-Client-Identifier: $cid" -H 'X-Plex-Product: Now Streaming' -H 'X-Plex-Device-Name: Now Streaming widget')
     say() { printf '%s\n' "$1"; exit 0; }
 
     # Two codes: a long one for Plex's sign-in page (app.plex.tv/auth, which the Plex app doesn't take over),
@@ -155,7 +156,7 @@ widget "plex streams" {
       total_bw: (map(select(.state != "paused") | .bandwidth // 0) | add // 0)}' <<<"$json"
   """) every 15s timeout 45s json
 
-  // Sample streams for the store's pictures (screens.txt): owl-send plex-streams.owl set demo true,
+  // Sample streams for the store's pictures (screens.txt): owl-send now-streaming.owl set demo true,
   // and demoIdle true for the empty tile. Three classic films in the public domain, their posters
   // from Wikimedia Commons; the people and devices are made up.
   state demo = false
@@ -575,17 +576,17 @@ widget "plex streams" {
       if data.state == "nolink" || data == null {
         if err != null { Text { text: err; color: red } }
         Text { text: str.linkWhy; color: muted }
-        Button { text: str.link; onTap: run("mkdir -p ~/.config/plex-streams && touch ~/.config/plex-streams/link") }
+        Button { text: str.link; onTap: run("mkdir -p ~/.config/now-streaming && touch ~/.config/now-streaming/link") }
       }
 
       if data.state == "pending" {
         Text { text: str.signInWhy; color: muted }
-        Button { text: str.signIn; onTap: url("https://app.plex.tv/auth#?clientID=${enc(data.cid)}&code=${enc(data.auth)}&context%5Bdevice%5D%5Bproduct%5D=Plex%20Streams") }
+        Button { text: str.signIn; onTap: url("https://app.plex.tv/auth#?clientID=${enc(data.cid)}&code=${enc(data.auth)}&context%5Bdevice%5D%5Bproduct%5D=Now%20Streaming") }
         Spacer { height: 12 }
         Text { text: str.orCode; color: muted }
         Text { text: data.code; style: title; fontSize: 48; color: accent; align: center; fill: width }
         Text { text: str.waiting; style: small; color: muted }
-        Text { text: str.cancel; color: red; style: small; onTap: run("rm -f ~/.config/plex-streams/pin") }
+        Text { text: str.cancel; color: red; style: small; onTap: run("rm -f ~/.config/now-streaming/pin") }
       }
 
       if data.state == "ok" || data.state == "pick" || (data.state == "error" && data.servers != null) {
@@ -597,7 +598,7 @@ widget "plex streams" {
           Row {
             gap: 8
             padding: [8, 0]
-            onTap: run("echo ${sh(sv.id)} > ~/.config/plex-streams/server && rm -f ~/.config/plex-streams/url")
+            onTap: run("echo ${sh(sv.id)} > ~/.config/now-streaming/server && rm -f ~/.config/now-streaming/url")
             Text { text: sv.id == data.serverId ? "●" : "○"; color: sv.id == data.serverId ? accent : muted }
             Text { text: sv.name; weight: 1 }
             Text { text: sv.owned ? str.owned : str.shared; style: small; color: muted }
@@ -607,12 +608,12 @@ widget "plex streams" {
 
       if data.state == "error" && data.servers == null {
         Text { text: err; color: red }
-        Button { text: str.link; onTap: run("mkdir -p ~/.config/plex-streams && touch ~/.config/plex-streams/link") }
+        Button { text: str.link; onTap: run("mkdir -p ~/.config/now-streaming && touch ~/.config/now-streaming/link") }
       }
 
       if data.state != "nolink" && data.state != "pending" && data != null {
         Spacer { height: 16 }
-        Text { text: str.unlink; color: red; onTap: run("rm -f ~/.config/plex-streams/* ~/.cache/plex-streams/*") }
+        Text { text: str.unlink; color: red; onTap: run("rm -f ~/.config/now-streaming/* ~/.cache/now-streaming/*") }
         Text { text: str.unlinkNote; style: small; color: muted }
       }
     }
