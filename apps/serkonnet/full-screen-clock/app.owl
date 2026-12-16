@@ -2,7 +2,7 @@ app "full screen clock" {
   // Full-screen digital clock built from seven-segment shapes (same geometry as seg8/segdigits).
   // Two taps close it; a long-press opens its settings, which change only what this screen looks like.
 
-  meta { owl: 19; description: "A full-screen digital clock with no frame: HH:MM and seconds on one line drawn from seven-segment shapes (seg8 v4.7 geometry), its own settings on a long-press, and Do Not Disturb while it runs"; version: "1.2"; license: "MIT"; category: "time" }
+  meta { owl: 19; description: "A full-screen digital clock with no frame: hours, minutes and seconds on one line, drawn as seven-segment digits, its own settings on a long-press, and Do Not Disturb while it runs"; version: "1.2.1"; license: "MIT"; category: "time" }
 
   // No title row, no status bar, edge to edge: nothing of the launcher's around the clock.
   title: ""
@@ -58,10 +58,6 @@ app "full screen clock" {
   // A blue-leaning grey-blue for the digits, and the rest of the colours to choose from.
   let inkColor = ink == "bluegrey" ? "#A4C8EC" : ink == "blue" ? "#3F88C8" : ink == "accent" ? accent : ink == "greyblue" ? "#B5C6D7" : ink == "ice" ? "#E9F2F9" : ink == "amber" ? "#E7BE7C" : ink == "moss" ? "#A9C7A1" : ink == "rose" ? "#D7A6A6" : "#A4C8EC"
   let groundColor = ground == "black" ? "#04070B" : ground == "navy" ? "#0A1526" : ground == "graphite" ? "#1B232B" : "#111A23"
-  // The same choices as plain strings: the file source of clock-face.owl reads them.
-  let inkHex = ink == "bluegrey" ? "#A4C8EC" : ink == "blue" ? "#3F88C8" : ink == "greyblue" ? "#B5C6D7" : ink == "ice" ? "#E9F2F9" : ink == "amber" ? "#E7BE7C" : ink == "moss" ? "#A9C7A1" : ink == "rose" ? "#D7A6A6" : "#A4C8EC"
-  let groundHex = ground == "black" ? "#04070B" : ground == "navy" ? "#0A1526" : ground == "graphite" ? "#1B232B" : "#111A23"
-
   // Arm DND once when the setting is on. Kept separate from cfgInit because persisted state (dndOn) may load
   // after the first modes update; reacting to dndOn makes the late load work too.
   // "alarms", not dnd(true): the latter only reapplies the user's "priority" exceptions, through which calls
@@ -421,7 +417,7 @@ app "full screen clock" {
             width: 42
             height: 24
             radius: 12
-            background: dndOn ? accent : alpha(foreground, 0.25)
+            background: dndOn ? accent : alpha("#FFFFFF", 0.25)
             align: dndOn ? "end" : "start"
             padding: 3
             onTap: {
@@ -509,8 +505,6 @@ app "full screen clock" {
                 if dndChanged {
                   dnd(prevDnd ?? "all")
                   dndChanged = false
-                } else {
-                  dnd("all")
                 }
               }
               dndArmed = false
