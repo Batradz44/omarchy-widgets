@@ -4,134 +4,11 @@ widget "md-notes" {
   size: 3x4
   minSize: 2x2
 
-  meta { owl: 29; description: "GFM Markdown notes with a live preview, footnotes and a highlighted editor."; version: "1.4"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "GFM Markdown notes with a live preview, footnotes and a highlighted editor."; version: "1.4.1"; license: "MIT"; category: "productivity" }
 
-  // `cp` and `[` (coreutils) and the loop (bash) are used when duplicating a note.
-  requires { pacman: ["coreutils", "bash"] }
-
-  // The launcher keeps `persist` values per file name: every copy has its own
-  // text. The "+ copy" button creates a new file.
-  state note = """# Project Title (H1)
-
-    A short description of what this project does and who it is for.
-
-    ## Headings (H2)
-
-    ### Sub-section (H3)
-    #### Detail Section (H4)
-    ##### Minor Heading (H5)
-    ###### Smallest Heading (H6)
-
-    ---
-
-    ## Text Formatting & Autolinks
-
-    * **Bold text** using `**double asterisks**`
-    * *Italic text* using `*single asterisks*`
-    * ***Bold and italic*** using `***triple asterisks***`
-    * ~~Strikethrough text~~ using `~~tildes~~` (GFM extension)
-    * `Inline code` using `` `backticks` ``
-    * Keyboard keys using HTML: Press <kbd>Ctrl</kbd> + <kbd>C</kbd>
-    * Standard link: [GitHub Docs](https://docs.github.com)
-    * Autolink (GFM extension): https://github.com (automatically turns bare URLs into clickable links)
-
-    ---
-
-    ## Lists & Task Lists
-
-    ### Unordered List
-    * Item one
-    * Item two
-      * Nested item A
-      * Nested item B
-
-    ### Ordered List
-    1. First step
-    2. Second step
-       1. Sub-step one
-       2. Sub-step two
-
-    ### Task List (GFM Extension)
-    - [x] Set up repository structure
-    - [x] Write core documentation
-    - [ ] Add unit tests
-    - [ ] Configure CI/CD pipeline
-
-    ---
-
-    ## Tables (GFM Extension)
-
-    Use colons (`:`) in the separator row to align columns left, center, or right.
-
-    | Feature | Left-Aligned | Center-Aligned | Right-Aligned |
-    | :--- | :--- | :---: | ---: |
-    | **Syntax** | `:---` | `:---:` | `---:` |
-    | **Status** | Active | Pending | Complete |
-    | **Count** | 12 | 48 | 1,024 |
-
-    ---
-
-    ## Code Blocks
-
-    ### Syntax Highlighting
-    ```javascript
-    function greet(name) {
-      return `Hello, ${name}!`;
-    }
-
-    console.log(greet("World"));
-    ```
-
-    ### Diff Highlighting
-    ```diff
-    - const oldSetting = false;
-    + const newSetting = true;
-    ```
-
-    ---
-
-    ## Blockquotes & GitHub Alerts
-
-    > Standard blockquote for citing external sources or highlighting a passage.
-
-    > [!NOTE]
-    > Useful information that users should know, even when skimming content.
-
-    > [!TIP]
-    > Helpful advice for doing things better or more easily.
-
-    > [!IMPORTANT]
-    > Key information users need to know to achieve their goal.
-
-    > [!WARNING]
-    > Urgent info that needs immediate user attention to avoid problems.
-
-    > [!CAUTION]
-    > Advises about risks or negative outcomes of certain actions.
-
-    ---
-
-    ## Collapsible Section (HTML)
-
-    <details>
-    <summary>Click to expand extra details</summary>
-
-    Hidden content goes here. Make sure to leave a blank line after `<summary>` so Markdown inside renders properly.
-
-    * Supports lists
-    * Supports **bold** and `code`
-
-    </details>
-
-    ---
-
-    ## Images & Footnotes
-
-    ![Placeholder Alt Text](https://omarchy.mx/brand/oma-logo.png)
-
-    Here is a sentence with a footnote reference[^1].
-
-    [^1]: This is the footnote definition, which GitHub automatically renders at the bottom of the document.""" persist
+  // The launcher keeps `persist` values per file name: every copy added from
+  // the store has its own text.
+  state note = "" persist
   state draft = ""
   state imgUrl = ""
   state detailsOpen = {}
@@ -163,7 +40,7 @@ widget "md-notes" {
     ul: match(trim(line), "^[-*+]\\s+(.*)$"),
     ol: match(trim(line), "^(\\d+)\\.\\s+(.*)$"),
     quote: match(trim(line), "^>\\s?(.*)$"),
-    rule: match(trim(line), "^(?:-{3,}|\\*{3,}|_{3,})$") != null
+    rule: match(trim(line), "^(?:-{3,}|\\*{3,}|_{3,})$") != null,
     fn: match(trim(line), fnPat),
     detailsStart: trim(line) == "<details>",
     detailsEnd: trim(line) == "</details>",
@@ -480,15 +357,6 @@ widget "md-notes" {
       gap: 10
       Row {
         Text { text: "Markdown"; color: muted; font: "sans"; weight: 1 }
-        Text {
-          text: "+ copy"
-          color: accent
-          font: "sans"
-          onTap: {
-            run('i=2; while [ -e ~/.config/omalauncher/widgets/31-md-notes-$i.owl ]; do i=$((i+1)); done; cp ~/.config/omalauncher/widgets/31-md-notes.owl ~/.config/omalauncher/widgets/31-md-notes-$i.owl')
-            close()
-          }
-        }
       }
       Column {
         weight: 1
