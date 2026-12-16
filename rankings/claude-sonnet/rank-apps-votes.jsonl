@@ -1238,3 +1238,13 @@
 {"a": "lev333-loh/pixel-sand", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "lev333-loh/pixel-sand", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "lev333-loh/pixel-sand", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "mp5k/cube-timer", "b": "zshadow168-hub/omarchy-real", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "xonars/owl-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "mp5k/cube-timer", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "mp5k/cube-timer", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
