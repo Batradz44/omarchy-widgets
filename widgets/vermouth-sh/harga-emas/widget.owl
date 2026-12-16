@@ -5,7 +5,7 @@ widget "harga emas" {
   meta {
     owl: 16
     description: "Today's gold price per gram in rupiah: Antam sell and buyback, Pegadaian, spot 24K and 10K–22K purity, read from hargaemas.com every 10 minutes."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "finance"
   }
@@ -86,7 +86,7 @@ widget "harga emas" {
   // curl fetches hargaemas.com, python picks the rupiah prices out of the page. Both from pacman.
   requires { pacman: ["curl", "python"] }
 
-  source px = cmd("""curl -fsSL --max-time 20 -A 'Mozilla/5.0 (Linux; Android 13)' https://hargaemas.com/ | python3 -c '
+  source px = cmd("""curl -fsSL --max-time 20 https://hargaemas.com/ | python3 -c '
 import sys, re, json
 h = sys.stdin.read()
 def num(s):
