@@ -2,7 +2,7 @@ widget "multiverse" {
   meta {
     owl: 24
     description: "Dual-deck DJ mixer for local audio: load two tracks, crossfade, pitch and BPM sync, 3-band EQ, touch brake, playlist and M3U/TXT export"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -10,7 +10,9 @@ widget "multiverse" {
   order: 1
   size: 6x10
   minSize: 4x3
-  fps: 24
+  // Smooth while a deck plays or a finger is on it, resting otherwise.
+  fps: playingA || playingB || touchingA || touchingB || len(fingers) > 0 ? (modes.saver ? 10 : 24) : 2
+  source modes = android.modes
   requires { pacman: ["mpv", "python", "aubio"] }
 
   strings {
@@ -334,7 +336,7 @@ def load(deck, filename, volume=80, speed=1.0, low=0, mid=0, high=0):
             pass
         with open(log_path, "ab", buffering=0) as log:
             subprocess.Popen([
-                "mpv", "--no-video", "--really-quiet", "--idle=yes", "--pause=yes",
+                "mpv", "--no-video", "--really-quiet", "--idle=once", "--pause=yes",
                 "--input-ipc-server=" + sock_path, "--audio-pitch-correction=no",
                 "--volume=" + str(volume), "--speed=" + str(speed), filename,
             ], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
@@ -366,8 +368,7 @@ def retune(deck, speed):
             filename = source.read().strip()
     except FileNotFoundError:
         return 0.0
-    if filename and os.path.isfile(filename):
-        return analyze_bpm(deck, filename)
+    # The track's own tempo doesn't change with speed; the deck shows it times the speed.
     return 0.0
 
 def export_playlist(items, include_audio=False, output_format="m3u"):
@@ -512,8 +513,8 @@ echo ok
   }
 
   // deck status polling (lightweight)
-  source posA = cmd("python3 ~/.cache/omalauncher-multiverse/player.py status A 2>/dev/null || echo '0|0|stopped|1.0'") every 1s optional
-  source posB = cmd("python3 ~/.cache/omalauncher-multiverse/player.py status B 2>/dev/null || echo '0|0|stopped|1.0'") every 1s optional
+  source posA = cmd("[ -S /tmp/multiverse-a.sock ] && python3 ~/.cache/omalauncher-multiverse/player.py status A 2>/dev/null || echo '0|0|stopped|1.0'") every 1s optional
+  source posB = cmd("[ -S /tmp/multiverse-b.sock ] && python3 ~/.cache/omalauncher-multiverse/player.py status B 2>/dev/null || echo '0|0|stopped|1.0'") every 1s optional
   source tempoFileA = file("/tmp/multiverse-a.bpm")
   source tempoFileB = file("/tmp/multiverse-b.bpm")
   on posA {
@@ -694,7 +695,7 @@ Column {
           Row {
             gap: 2
             Text { fontSize: 11 * zoom; text: str.width8; color: #40E0FF; font: mono; style: small; padding: 3; onPress: { pitchWidth = 8; pitchA = clamp(pitchA, -8, 8); pitchB = clamp(pitchB, -8, 8); run("python3 ~/.cache/omalauncher-multiverse/player.py pitch A ${sh(speedA)}; python3 ~/.cache/omalauncher-multiverse/player.py pitch B ${sh(speedB)}"); msg = str.pitchWidth8 } }
-            Text { fontSize: 11 * zoom; text: str.width16; color: #FF5FD2; font: mono; style: small; padding: 3; onPress: { pitchWidth = 16; msg = str.pitchWidth16 } }
+            Text { fontSize: 11 * zoom; text: str.width16; color: #FF5FD2; font: mono; style: small; padding: 3; onPress: { pitchWidth = 16; pitchA = clamp(pitchA, -16, 16); pitchB = clamp(pitchB, -16, 16); run("python3 ~/.cache/omalauncher-multiverse/player.py pitch A ${sh(speedA)}; python3 ~/.cache/omalauncher-multiverse/player.py pitch B ${sh(speedB)}"); msg = str.pitchWidth16 } }
             Text { fontSize: 11 * zoom; text: str.widthFree; color: #51FF9A; font: mono; style: small; padding: 3; onPress: { pitchWidth = 100; msg = str.pitchFree } }
           }
           Row {
@@ -762,7 +763,7 @@ Column {
             Text { fontSize: 11 * zoom; text: str.loadBDeck; color: #FF5FD2; font: mono; style: small; padding: 3; width: w / 2; align: center; onPress: { if selected == "" { msg = str.pickTrackFirst } else { bpmMultiplierB = 1; loadedB = selected; run("python3 ~/.cache/omalauncher-multiverse/player.py load B ${sh(selected)} ${int(gainB)} ${sh(speedB)} ${sh(eqLowB)} ${sh(eqMidB)} ${sh(eqHighB)}"); msg = str.bLoaded } } }
             Text { fontSize: 11 * zoom; text: playingB ? str.pauseBtn : str.playBtn; color: #FF5FD2; font: mono; style: small; padding: 3; width: w / 2; align: center; onPress: { optimisticB = !(optimisticB ?? (stB == "playing")); run("python3 ~/.cache/omalauncher-multiverse/player.py toggle B"); msg = optimisticB ? str.bPlay : str.bPause } }
           }
-          Text { fontSize: 11 * zoom; text: str.volLine("B", faderBars[volPosB], int(volB)); width: w; color: #FF5FD2; font: mono; style: small; drag: horizontal; onPress: volB = clamp(x / w * 100, 0, 100); onDrag: volB = clamp(volB + dx / w * 100, 0, 100); onDragEnd: run("python3 ~/.cache/omalauncher-multiverse/player.py set B volume ${int(gainB)}"); onTap: { volB = clamp(x / w * 100, 0, 100); run("python3 ~/.cache/omalauncher-multiverse/player.py set B volume ${int(round((x / w * 100) * (xf >= 50 ? 1 : (x / w * 100) / 50)))}") } }
+          Text { fontSize: 11 * zoom; text: str.volLine("B", faderBars[volPosB], int(volB)); width: w; color: #FF5FD2; font: mono; style: small; drag: horizontal; onPress: volB = clamp(x / w * 100, 0, 100); onDrag: volB = clamp(volB + dx / w * 100, 0, 100); onDragEnd: run("python3 ~/.cache/omalauncher-multiverse/player.py set B volume ${int(gainB)}"); onTap: { volB = clamp(x / w * 100, 0, 100); run("python3 ~/.cache/omalauncher-multiverse/player.py set B volume ${int(round((x / w * 100) * (xf >= 50 ? 1 : xf / 50)))}") } }
           Text { fontSize: 11 * zoom; text: str.outLine("B", meterB, gainB); color: #51FF9A; font: mono; style: small }
           Text { fontSize: 11 * zoom; text: str.pitchLine("B", pitchWidth, faderBars[pitchPosB], fixed(pitchB, 1)); width: w; color: #FF5FD2; font: mono; style: small; drag: horizontal; onPress: pitchB = clamp(-pitchWidth + x / w * pitchWidth * 2, -pitchWidth, pitchWidth); onDrag: pitchB = clamp(pitchB + dx / w * pitchWidth * 2, -pitchWidth, pitchWidth); onDragEnd: { msg = str.bPitchRescan; run("python3 ~/.cache/omalauncher-multiverse/player.py pitch B ${sh(speedB)}") }; onTap: { pitchB = clamp(-pitchWidth + x / w * pitchWidth * 2, -pitchWidth, pitchWidth); msg = str.bPitchRescan; run("python3 ~/.cache/omalauncher-multiverse/player.py pitch B ${sh(max(0.01, 1 + (-pitchWidth + x / w * pitchWidth * 2) / 100))}") } }
           Text { fontSize: 11 * zoom; text: str.eqBands; color: #FFE45E; font: mono; style: small }
@@ -864,7 +865,7 @@ Column {
         if zoom != 1 { Text { fontSize: 11 * zoom; text: str.zoomResetZoom(round(zoom * 100)); color: #51FF9A; font: mono; style: small; onTap: zoom = 1 } }
         Text { fontSize: 11 * zoom; text: str.historyHint; color: #40E0FF; font: mono; style: small }
         if len(playedTracks) == 0 {
-          Text { fontSize: 11 * zoom; text: str.historyEmpty; color: muted; font: mono; style: small }
+          Text { fontSize: 11 * zoom; text: str.historyEmpty; color: #8A93A6; font: mono; style: small }
         }
         for track, i in playedTracks key i {
           let parts = split(track, "/")
@@ -878,7 +879,7 @@ Column {
         }
         Text { fontSize: 11 * zoom; text: str.playOrderTitle; color: #FFB347; font: mono; style: small; bold: true }
         if len(playlist) == 0 {
-          Text { fontSize: 11 * zoom; text: str.playlistEmpty; color: muted; font: mono; style: small }
+          Text { fontSize: 11 * zoom; text: str.playlistEmpty; color: #8A93A6; font: mono; style: small }
         }
         for track, i in playlist key i {
           let parts = split(track, "/")
@@ -896,7 +897,7 @@ Column {
           Text { fontSize: 11 * zoom; text: exportFormat == "m3u" ? str.m3uActive : str.m3uLabel; color: exportFormat == "m3u" ? #51FF9A : #FFE45E; font: mono; style: small; padding: 4; onTap: exportFormat = "m3u" }
           Text { fontSize: 11 * zoom; text: exportFormat == "txt" ? str.txtActive : str.txtLabel; color: exportFormat == "txt" ? #51FF9A : #FFE45E; font: mono; style: small; padding: 4; onTap: exportFormat = "txt" }
         }
-        Text { fontSize: 11 * zoom; text: exportAudio ? str.exportOnHint : str.exportOffHint; color: muted; font: mono; style: small; maxLines: 2 }
+        Text { fontSize: 11 * zoom; text: exportAudio ? str.exportOnHint : str.exportOffHint; color: #8A93A6; font: mono; style: small; maxLines: 2 }
         Row {
           gap: 6
           Text { fontSize: 11 * zoom; text: str.exportBtn(upper(exportFormat)); color: #51FF9A; font: mono; style: small; padding: 6; weight: 1; align: center; onTap: { exportResult = ""; msg = str.exporting; exportResult = run("python3 ~/.cache/omalauncher-multiverse/player.py export ${sh(exportAudio ? 1 : 0)} ${sh(exportFormat)} ${sh(toJson(playlist))}") } }
