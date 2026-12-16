@@ -1776,6 +1776,14 @@
         "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
       }
     },
+    "kurai021/md-notes": {
+      "name": "md notlar",
+      "description": "Canlı önizleme, dipnotlar ve vurgulamalı düzenleyiciyle GFM Markdown notları.",
+      "source": {
+        "name": "md-notes",
+        "description": "GFM Markdown notes with a live preview, footnotes and a highlighted editor."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "simatik",
       "description": "3B bir Chladni plakası: yüzlerce tanecik gerçek bir kare plaka modunun düğüm çizgilerine yerleşene dek yokuş aşağı süzülür; her parça için yeni bir şekil",
@@ -2022,6 +2030,14 @@
       "source": {
         "name": "ads income",
         "description": "Yandex Advertising Network income: today and yesterday, month and forecast, income, clicks and impressions by day"
+      }
+    },
+    "mceriani/now-streaming": {
+      "name": "şimdi oynatılıyor",
+      "description": "Plex sunucunda şu an oynatılan yayınlar; posterler, ilerleme ve doğrudan oynatma ya da dönüştürme. Plex hesabını dişlinin arkasındaki bir kodla bağla",
+      "source": {
+        "name": "now streaming",
+        "description": "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"
       }
     },
     "meaniegit/otter": {
@@ -3704,6 +3720,14 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "trpavel91/smoke-free": {
+      "name": "Smoke-Free",
+      "description": "Bıraktığından beri geçen süreyi, içilmeyen sigaraları ve biriken parayı sayar. 3 dakikalık nefes zamanlayıcısı isteği atlatmaya yardım eder. Günün mesajı: kara mizah ya da cesaret.",
+      "source": {
+        "name": "Smoke-Free",
+        "description": "Track time since quitting, cigarettes skipped and money saved. Ride out cravings with a three-minute breathing timer. Tap the daily message to switch between dark humor and encouragement."
+      }
+    },
     "tuchnyak/claude-rings": {
       "name": "claude halkaları",
       "description": "Claude Code'un 5 saatlik ve haftalık kullanım sınırları piksel halkalar olarak, 5 saatlik sınırın sıfırlanma saatiyle. Telefonun Linux'undaki Claude Code girişini kullanır",
@@ -4432,6 +4456,14 @@
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "mp5k/cube-timer": {
+      "name": "küp zamanlayıcı",
+      "description": "15 sn incelemeli, karıştırmaları 3D çizen, istatistik ve grafikli bir Rubik küpü zamanlayıcısı; cross, F2L, OLL ve PLL için kendi algoritmalarınla değiştirebileceğin animasyonlu algoritmalar",
+      "source": {
+        "name": "cube timer",
+        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5682,6 +5714,14 @@
       "source": {
         "name": "muslim-panel",
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
+      }
+    },
+    "tuchnyak/appstream": {
+      "name": "AppStream",
+      "description": "Tüm uygulamaların tek bir 8 bit sayfada: önce favoriler, kaydırmak için dalgalı bir alfabe, arama, biri paletli olmak üzere yedi piksel saat, sıcaklık ve vurgu rengin",
+      "source": {
+        "name": "AppStream",
+        "description": "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"
       }
     },
     "tuchnyak/pixel-dialer": {

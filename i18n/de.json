@@ -1776,6 +1776,14 @@
         "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
       }
     },
+    "kurai021/md-notes": {
+      "name": "md-notizen",
+      "description": "GFM-Markdown-Notizen mit Live-Vorschau, Fußnoten und einem Editor mit Hervorhebung.",
+      "source": {
+        "name": "md-notes",
+        "description": "GFM Markdown notes with a live preview, footnotes and a highlighted editor."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "kymatik",
       "description": "Eine Chladni-Platte in 3D: Hunderte Körner wandern bergab, bis sie auf den Knotenlinien einer echten quadratischen Plattenmode liegen, eine neue Figur für jeden Titel",
@@ -2022,6 +2030,14 @@
       "source": {
         "name": "ads income",
         "description": "Yandex Advertising Network income: today and yesterday, month and forecast, income, clicks and impressions by day"
+      }
+    },
+    "mceriani/now-streaming": {
+      "name": "läuft gerade",
+      "description": "Die Streams, die gerade auf deinem Plex-Server laufen, mit Postern, Fortschritt und Direct Play oder Transcode. Verbinde dein Plex-Konto mit einem Code hinter dem Zahnrad",
+      "source": {
+        "name": "now streaming",
+        "description": "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"
       }
     },
     "meaniegit/otter": {
@@ -3704,6 +3720,14 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "trpavel91/smoke-free": {
+      "name": "Smoke-Free",
+      "description": "Zählt die Zeit seit dem Aufhören, nicht gerauchte Zigaretten und gespartes Geld. Ein Atemtimer (3 Min.) hilft durchs Verlangen. Tippe auf den Tagesspruch: schwarzer Humor oder Ermutigung.",
+      "source": {
+        "name": "Smoke-Free",
+        "description": "Track time since quitting, cigarettes skipped and money saved. Ride out cravings with a three-minute breathing timer. Tap the daily message to switch between dark humor and encouragement."
+      }
+    },
     "tuchnyak/claude-rings": {
       "name": "claude-ringe",
       "description": "Die 5-Stunden- und Wochenlimits von Claude Code als Pixelringe, mit der Rücksetzzeit des 5-Stunden-Limits. Nutzt die Claude-Code-Anmeldung im Linux des Handys",
@@ -4432,6 +4456,14 @@
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "mp5k/cube-timer": {
+      "name": "würfeltimer",
+      "description": "Ein Timer für den Zauberwürfel mit 15 s Inspektion, Scrambles in 3D, Statistiken und Diagrammen und Übungen für Cross, F2L, OLL und PLL mit animierten Algorithmen, die du durch eigene ersetzen kannst",
+      "source": {
+        "name": "cube timer",
+        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5682,6 +5714,14 @@
       "source": {
         "name": "muslim-panel",
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
+      }
+    },
+    "tuchnyak/appstream": {
+      "name": "AppStream",
+      "description": "Alle deine Apps auf einer 8-Bit-Seite: Favoriten zuerst, ein welliges Alphabet zum Entlanggleiten, Suche, sieben Pixeluhren samt Fallblattuhr, die Temperatur und deine Akzentfarbe",
+      "source": {
+        "name": "AppStream",
+        "description": "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"
       }
     },
     "tuchnyak/pixel-dialer": {

@@ -1776,6 +1776,14 @@
         "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
       }
     },
+    "kurai021/md-notes": {
+      "name": "catatan md",
+      "description": "Catatan Markdown GFM dengan pratinjau langsung, catatan kaki, dan editor dengan penyorotan.",
+      "source": {
+        "name": "md-notes",
+        "description": "GFM Markdown notes with a live preview, footnotes and a highlighted editor."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "cymatics",
       "description": "Pelat Chladni dalam 3D: ratusan butir bergerak turun hingga menetap di garis nodal mode pelat persegi sungguhan, figur baru untuk setiap lagu",
@@ -2022,6 +2030,14 @@
       "source": {
         "name": "ads income",
         "description": "Yandex Advertising Network income: today and yesterday, month and forecast, income, clicks and impressions by day"
+      }
+    },
+    "mceriani/now-streaming": {
+      "name": "sedang diputar",
+      "description": "Stream yang sedang diputar di server Plex-mu, dengan poster, progres, dan direct play atau transcode. Tautkan akun Plex dengan kode di balik ikon roda gigi",
+      "source": {
+        "name": "now streaming",
+        "description": "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"
       }
     },
     "meaniegit/otter": {
@@ -3704,6 +3720,14 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "trpavel91/smoke-free": {
+      "name": "Smoke-Free",
+      "description": "Hitung waktu sejak berhenti, rokok yang terlewat, dan uang yang dihemat. Timer napas 3 menit membantu melewati keinginan. Ketuk pesan harian untuk humor gelap atau semangat.",
+      "source": {
+        "name": "Smoke-Free",
+        "description": "Track time since quitting, cigarettes skipped and money saved. Ride out cravings with a three-minute breathing timer. Tap the daily message to switch between dark humor and encouragement."
+      }
+    },
     "tuchnyak/claude-rings": {
       "name": "cincin claude",
       "description": "Batas pemakaian 5 jam dan mingguan Claude Code sebagai cincin piksel, dengan waktu reset batas 5 jam. Memakai login Claude Code di Linux ponsel ini",
@@ -4432,6 +4456,14 @@
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "mp5k/cube-timer": {
+      "name": "timer kubus",
+      "description": "Timer kubus Rubik dengan inspeksi 15 dtk, acakan dalam 3D, statistik dan grafik, serta latihan cross, F2L, OLL, dan PLL dengan algoritma beranimasi yang bisa diganti dengan milikmu",
+      "source": {
+        "name": "cube timer",
+        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5682,6 +5714,14 @@
       "source": {
         "name": "muslim-panel",
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
+      }
+    },
+    "tuchnyak/appstream": {
+      "name": "AppStream",
+      "description": "Semua aplikasimu di satu halaman 8-bit: favorit dulu, alfabet bergelombang untuk digeser, pencarian, tujuh jam piksel termasuk jam flip, suhu, dan warna aksenmu",
+      "source": {
+        "name": "AppStream",
+        "description": "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"
       }
     },
     "tuchnyak/pixel-dialer": {

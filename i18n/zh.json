@@ -1776,6 +1776,14 @@
         "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
       }
     },
+    "kurai021/md-notes": {
+      "name": "md 笔记",
+      "description": "GFM Markdown 笔记,带实时预览、脚注和高亮编辑器。",
+      "source": {
+        "name": "md-notes",
+        "description": "GFM Markdown notes with a live preview, footnotes and a highlighted editor."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "音流学",
       "description": "3D 克拉尼板：数百颗颗粒顺坡游走，最终停在真实方板振型的节线上，每首曲目都有新图案",
@@ -2022,6 +2030,14 @@
       "source": {
         "name": "ads income",
         "description": "Yandex Advertising Network income: today and yesterday, month and forecast, income, clicks and impressions by day"
+      }
+    },
+    "mceriani/now-streaming": {
+      "name": "正在播放",
+      "description": "你的 Plex 服务器上正在播放的内容,带海报、进度以及直接播放或转码信息。在齿轮后面用代码关联你的 Plex 账号",
+      "source": {
+        "name": "now streaming",
+        "description": "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"
       }
     },
     "meaniegit/otter": {
@@ -3704,6 +3720,14 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "trpavel91/smoke-free": {
+      "name": "Smoke-Free",
+      "description": "记录戒烟以来的时间、少抽的烟和省下的钱。三分钟呼吸计时器帮你熬过烟瘾。点按每日一句,在黑色幽默和鼓励之间切换。",
+      "source": {
+        "name": "Smoke-Free",
+        "description": "Track time since quitting, cigarettes skipped and money saved. Ride out cravings with a three-minute breathing timer. Tap the daily message to switch between dark humor and encouragement."
+      }
+    },
     "tuchnyak/claude-rings": {
       "name": "claude 圆环",
       "description": "以像素圆环显示 Claude Code 的 5 小时和每周用量限额，并显示 5 小时限额的重置时间。使用手机 Linux 中的 Claude Code 登录",
@@ -4432,6 +4456,14 @@
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "mp5k/cube-timer": {
+      "name": "魔方计时器",
+      "description": "魔方计时器:15 秒观察、3D 打乱图、统计与图表,还能练习十字、F2L、OLL 和 PLL,动画演示的公式可换成你自己的",
+      "source": {
+        "name": "cube timer",
+        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5682,6 +5714,14 @@
       "source": {
         "name": "muslim-panel",
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
+      }
+    },
+    "tuchnyak/appstream": {
+      "name": "AppStream",
+      "description": "所有应用在一个 8 位像素页面上:收藏在前、可滑动的波浪字母表、搜索、七款像素时钟(含翻页钟)、气温和你的强调色",
+      "source": {
+        "name": "AppStream",
+        "description": "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"
       }
     },
     "tuchnyak/pixel-dialer": {

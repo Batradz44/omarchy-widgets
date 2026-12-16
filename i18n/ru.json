@@ -1776,6 +1776,14 @@
         "description": "For DeepSeek: the balance and what today and the week cost, with the token price this minute, a timer to the cheaper hours, and the week day by day, split by OpenCode's history"
       }
     },
+    "kurai021/md-notes": {
+      "name": "md-заметки",
+      "description": "Заметки в Markdown (GFM) с живым просмотром, сносками и редактором с подсветкой.",
+      "source": {
+        "name": "md-notes",
+        "description": "GFM Markdown notes with a live preview, footnotes and a highlighted editor."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "киматика",
       "description": "Пластина Хладни в 3D: сотни песчинок скатываются, пока не лягут на узловые линии реальной моды квадратной пластины; новая фигура для каждого трека",
@@ -2022,6 +2030,14 @@
       "source": {
         "name": "ads income",
         "description": "Yandex Advertising Network income: today and yesterday, month and forecast, income, clicks and impressions by day"
+      }
+    },
+    "mceriani/now-streaming": {
+      "name": "сейчас смотрят",
+      "description": "Что сейчас играет на вашем сервере Plex: постеры, прогресс, прямое воспроизведение или перекодирование. Привяжите аккаунт Plex кодом за шестерёнкой",
+      "source": {
+        "name": "now streaming",
+        "description": "The streams playing now on your Plex server, with posters, progress and direct play or transcode. Link your Plex account with a code behind the gear"
       }
     },
     "meaniegit/otter": {
@@ -3704,6 +3720,14 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "trpavel91/smoke-free": {
+      "name": "Smoke-Free",
+      "description": "Сколько времени без курения, сколько сигарет не выкурено и сколько денег сэкономлено. Трёхминутный дыхательный таймер помогает переждать тягу. Нажмите на фразу дня: чёрный юмор или поддержка.",
+      "source": {
+        "name": "Smoke-Free",
+        "description": "Track time since quitting, cigarettes skipped and money saved. Ride out cravings with a three-minute breathing timer. Tap the daily message to switch between dark humor and encouragement."
+      }
+    },
     "tuchnyak/claude-rings": {
       "name": "кольца claude",
       "description": "Пятичасовой и недельный лимиты Claude Code в виде пиксельных колец и время сброса пятичасового лимита. Использует вход Claude Code в Linux на телефоне",
@@ -4432,6 +4456,14 @@
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "mp5k/cube-timer": {
+      "name": "таймер кубика",
+      "description": "Таймер для кубика Рубика: 15 с на осмотр, скрамблы в 3D, статистика и графики, тренировка креста, F2L, OLL и PLL с анимированными алгоритмами, которые можно заменить своими",
+      "source": {
+        "name": "cube timer",
+        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5682,6 +5714,14 @@
       "source": {
         "name": "muslim-panel",
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
+      }
+    },
+    "tuchnyak/appstream": {
+      "name": "AppStream",
+      "description": "Все приложения на одной 8-битной странице: сначала избранные, волнистый алфавит для прокрутки, поиск, семь пиксельных часов, включая перекидные, температура и ваш акцентный цвет",
+      "source": {
+        "name": "AppStream",
+        "description": "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"
       }
     },
     "tuchnyak/pixel-dialer": {
