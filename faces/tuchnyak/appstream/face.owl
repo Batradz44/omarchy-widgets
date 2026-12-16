@@ -9,7 +9,7 @@
 // and its size, the accent color, the app icons and the weather. The date's line says how warm it is and how
 // it feels, from Open-Meteo, where the phone is or in a city you search for.
 face "AppStream" {
-  meta { owl: 29; description: "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"; version: "1.0"; license: "MIT"; category: "system" }
+  meta { owl: 29; description: "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"; version: "1.0.1"; license: "MIT"; category: "system" }
   requires { pacman: ["imagemagick"] }
   padding: 0
   background: alpha(background, 0.65)
@@ -27,7 +27,8 @@ face "AppStream" {
   source now = clock every 1m
   source apps = android.apps
   // The wallpaper's color: a light, vivid one among its most common. Linux links the current picture.
-  source wall = cmd("""
+  // Only while the wallpaper accent is picked.
+  source wall = cmd(accentPick != "wall" ? "true" : """
     img=$(readlink -f ~/.local/state/omarchy/current/background)
     [ -f "$img" ] || exit 0
     cache=~/.cache/appstream-accent
@@ -48,7 +49,7 @@ face "AppStream" {
       [ -n "$rgb" ] && mkdir -p ~/.cache && printf '%s\n%s\n' "$key" "$rgb" > "$cache"
     fi
     sed -n 2p "$cache" 2>/dev/null
-  """) every 15s
+  """) every 1m
 
   state favs = [] persist     // keys of the favorite apps, in their order
   state mode = "favs"         // "favs", "all" (the alphabet), "pick" (favorites), "clock" (the time's app) or "set" (settings)
@@ -366,7 +367,7 @@ aaa...aaa
         height: 24
         rect(0, 0, 48, 24, fill: INK)
         rect(3, 3, 42, 18, fill: lit ? ACC : alpha(foreground, 0.2))
-        rect(lit ? 27 : 3, 3, 18, 18, fill: foreground)
+        rect(lit ? 27 : 3, 3, 18, 18, fill: lit ? foreground : surface)
       }
     }
   }
@@ -792,6 +793,7 @@ aaa...aaa
                 Text { text: placeName; font: FONT; fontSize: 14; maxLines: 2 }
                 Text { visible: placeFull != ""; text: placeFull; font: FONT; fontSize: 8; color: muted; maxLines: 3 }
                 Text { visible: lat != ""; text: "${lat}, ${lon}"; font: FONT; fontSize: 8; color: muted }
+                Text { visible: placeFull != ""; text: "© OpenStreetMap"; font: FONT; fontSize: 8; color: muted }
                 Text {
                   text: temp != null ? "now ${tempText}, feels ${feelsText} · open-meteo" : lat == "" ? "no temperature yet" : wx != null && !wx.ok ? "no weather: can't reach it" : "asking…"
                   font: FONT; fontSize: 8; maxLines: 2
@@ -843,6 +845,9 @@ aaa...aaa
                     geoQuery = ""
                   }
                 }
+              }
+              if len(places) > 0 {
+                Text { text: "© OpenStreetMap"; font: FONT; fontSize: 8; color: muted }
               }
               if geoQuery != "" && geo != null && len(places) == 0 {
                 Text { text: geo.ok ? "nothing found" : "search failed"; font: FONT; fontSize: 9; color: muted }

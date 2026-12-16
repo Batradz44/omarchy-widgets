@@ -19,3 +19,9 @@ All your apps on one home page, in 8-bit dress.
 - **The name of where you are**, shown in settings, comes from Nominatim too, and only while settings are open.
 
 The wallpaper's color is worked out on the phone with ImageMagick.
+
+## Credits
+
+- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38 (SIL Open Font License)
+- Places: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through Nominatim
+- Weather: [Open-Meteo](https://open-meteo.com)
