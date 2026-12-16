@@ -1,5 +1,5 @@
 widget "black mage" {
-  meta { owl: 28; description: "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."; version: "12.1.1"; license: "MIT"; category: "games" }
+  meta { owl: 28; description: "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."; version: "12.2"; license: "MIT"; category: "games" }
   requires { pacman: [] }
   // Text a person reads. The phone uses this English set.
   strings {
@@ -285,13 +285,13 @@ widget "black mage" {
       mLv: (n, m) => "Muscle ${n} of ${m}"
       mShort: n => "MUSCLE ${n}"
       mNext: (a, b) => "${a} of ${b} points to the next level"
-      mNextDay: "one level a day: the next one tomorrow"
-      mToday: a => "On the bench today: ${a} of 180 min"
-      mHow: "A point a minute on the bench, even with the screen off (180 a day), 30 for a dungeon cleared and 90 for each dungeon's first clear. Once his Stamina is full he keeps lifting, for Muscle, until today's 180 are done."
-      mHowHi: "As the Paladin, levels 11 to 20: 200 points each, one a day."
+      mNextDay: "three levels a day: the next one tomorrow"
+      mToday: a => "On the bench today: ${a} min"
+      mHow: "A point a minute on the bench, even with the screen off, 30 for a dungeon cleared and 90 for each dungeon's first clear. Once his Stamina is full he keeps lifting, for Muscle, while there's Muscle to gain."
+      mHowHi: "As the Paladin, levels 11 to 20: 200 points each, up to three a day."
       mUp: (n, p) => "Muscle ${n}! ${p}"
       mFullLift: "Stamina full: he keeps lifting"
-      mDone: "today's sets are done"
+      mDone: "no Muscle left to gain"
       mUnbreak: "Unbreakable!"
       mLay: "Lay on Hands!"
       mRest: "11 and up are the Paladin's: they rest while he wears another job"
@@ -327,11 +327,17 @@ widget "black mage" {
       zEnd: "THE ZODIAC IS COMPLETE"
       zEndSub: "Four lives, twelve signs, one sky."
       zEndGift: "+1000 G and the Crown of Stars"
+      zcName: ["starfall!", "stunned!", "sting!", "volley!", "mend", "wellspring", "ward"]
+      zcSay: (s, e) => "${s}: ${e}"
       zAgain: "watch the sky again"
       zCrownOn: "wear the Crown of Stars"
       zCrownOff: "take off the Crown of Stars"
       zOpen: "Star chart"
       n1211b: "The belt's Ether: when its size runs out, he takes the next (up from the small one, down from the big one, up and then down from the medium one). A tap on the dots over it opens the three sizes, to pick which comes first. The belt is out at home too, on every floor."
+      n122b: "The Paladin's Muscle levels come up to three a day (200 points each, as before), so his ten can take four days."
+      n122c: "The bench has no daily limit: every minute on it is a Muscle point, even with the screen off, and at full Stamina he keeps lifting while there's Muscle to gain."
+      n122d: "The Crown of Stars fights: worn on a trip, now and then one of the twelve signs wakes over you, draws itself in the air and acts. Aries and Leo bring a starfall, Taurus and Capricorn stun, Scorpio stings, Sagittarius looses a volley; Gemini and Libra mend a heart, Cancer and Aquarius fill your MP, Stamina or Spirit, Virgo and Pisces raise a ward."
+      n122a: "Every map joins the other two. The Old Lands have the Greenway east to the Wildwood and the Ashen Pass west to the Fallen Kingdom; the Wildwood the Greenway back, beside the Iron Gate; the Fallen Kingdom the far sides of the Iron Gate and the Ashen Pass. The maps open in order: the Greenway first, then the Iron Gate; the Ashen Pass once the Fallen Kingdom is open. A map's tab takes you there at once, once you've opened it."
       n1211a: "Fixed: selling the catch could break gold, so nothing could be bought; gold left broken is 0 again. A Knight working out stays in the cellar until he's done, even with a monster upstairs, and Work out on Status takes him down past one. A road's monster that hits you no longer comes back at full health. A gold slime can be struck with the Shield Boomerang, Panther Strike and the companions' calls. Becoming the Paladin from the screen works again. Monsters come again on the roads to the Ash Throne, a battlefield's waves too."
       n1211c: "Monsters come back to the roads: each hour one more road is held, until they all are, so clear them now and then. A road with a monster on it can't be walked past on the map; beat it first. A dungeon you've cleared you can always go straight to."
       n121a: "Items, the screen's second page. Gear: what he wears, his robe and a relic (and the Knight's weapon, with its wear and repair); tap one to change it. Belt: what he takes on a trip. It starts with one slot and the Shop sells more; tap an empty one, then an Ether or the Phoenix Down that lights up. Out there a tap drinks an Ether, and the Phoenix Down works by itself, from the belt. Bag: what he gathers, in groups, with what it's worth; sell the catch in one go, and new things carry a dot."
@@ -842,6 +848,11 @@ widget "black mage" {
       plBramble: "Bramblewick"
       plGate: "Iron Gate"
       plAshford: "Ashford"
+      plGreenway: "Greenway"
+      plAshpass: "Ashen Pass"
+      gateThrough: (g, l) => "through the ${g}: the ${l}"
+      gateFirst: (l, p) => "the ${l} opens from the ${p} first"
+      pgNotYet: (l, g) => "the ${l}: walk there through the ${g} first"
       plKings: "Kingsreach"
       plChapel: "Old Chapel"
       plIronpit: "Ironpit"
@@ -1232,6 +1243,7 @@ widget "black mage" {
   // is read. Keep news[0].v the same as meta's version.
   state seenNews = "" persist
   let news = [
+    {v: "12.2", date: str.d15dec, items: [str.n122a, str.n122b, str.n122c, str.n122d]},
     {v: "12.1.1", date: str.d15dec, items: [str.n1211a, str.n1211b, str.n1211c]},
     {v: "12.1", date: str.d14dec, items: [str.n121a, str.n121b, str.n121c]},
     {v: "12.0", date: str.d14dec, items: [str.n120a, str.n120b, str.n120c, str.n120d, str.n120e, str.n120f, str.n120g, str.n120h]},
@@ -1471,7 +1483,7 @@ widget "black mage" {
   state workAt = 0 persist
   // Muscle (12.0): the Knight's body, built on the bench and in the dungeons, for good. p: the points from the bench and from
   // clears past a dungeon's first (each first clear is 90, counted from his trophies, so a save's clears count too); d and t:
-  // today's bench points, 180 a day at most; hi: the Paladin's levels past 10, one a day (hd: the day of the last), each from
+  // today's bench points (no limit since 12.2); hi: the Paladin's levels past 10, three a day (hd: the day of the last, hn: how many that day), each from
   // 200 points (hp: those since the last); sn: the level last told
   state musc = {p: 0, d: "", t: 0, hi: 0, hd: "", hp: 0, sn: 0} persist
   state stamina = 15 persist
@@ -2589,6 +2601,8 @@ widget "black mage" {
     [[[0, 1], [2, 0], [3, 2], [1, 3], [0, 1]], [[3, 2], [5, 10], [8, 5]], [[8, 5], [10, 4], [10, 7], [8, 5]]]
   ]
   let zCls = ["mage", "archer", "druid", "knight"]
+  // the Crown of Stars at war: what each sign does when it wakes (fall, stun, sting, volley strike; mend, well, ward help)
+  let zcK = ["fall", "stun", "mend", "well", "fall", "ward", "mend", "sting", "volley", "stun", "well", "ward"]
   let zCol = [#8ab8ff, #8ae07a, #7af0e0, #ffb070]
   // a Sage has his star, however few nights it once took
   let zCounts = [indexOf(owned, "sage") >= 0 ? 3 : min(3, len(sageStars)), min(3, get(zodiac, "archer", 0)), min(3, get(zodiac, "druid", 0)), min(3, get(zodiac, "knight", 0))]
@@ -2610,6 +2624,8 @@ widget "black mage" {
   let kRide = cls == "knight" && mL >= 11
   let mMax = hasPaladin ? 20 : 10
   let mToday = musc.d == today ? musc.t : 0
+  // Muscle still to gain: before 10, or as the Paladin before 20 (he lifts on at full Stamina while there is)
+  let mGain = cls == "knight" && (mLo < 10 || hasPaladin && musc.hi < 10)
   let mNextNeed = mLo < 10 ? mSteps[mLo] - (mLo > 0 ? mSteps[mLo - 1] : 0) : 200
   let mNextHave = mLo < 10 ? mPts - (mLo > 0 ? mSteps[mLo - 1] : 0) : musc.hp
   let advMaxHp = (rlOn == "hive" && cls != "druid" ? 1 : 0) + (job == "paladin" ? 1 : 0) + (cls == "knight" && mL >= 18 ? 1 : 0) + 3 + (cls == "mage" && zN >= 2 || cls == "knight" && zN >= 1 ? 1 : 0) + floor(level / 3) + (cls == "knight" ? (kdur.armor > 0 ? count(["kn-chain", "kn-plate"], a => indexOf(owned, a) >= 0) : 0) : cls == "archer" ? (indexOf(owned, "bracer") >= 0 ? 1 : 0) : cls == "druid" ? (indexOf(owned, "antlers") >= 0 ? 1 : 0) : (indexOf(owned, "cape") >= 0 ? 1 : 0) + (indexOf(owned, "ribbon") >= 0 ? 1 : 0)) + (cls == "knight" && mL >= 4 ? 0.5 : 0)
@@ -2698,7 +2714,10 @@ widget "black mage" {
   // Null until the clock is in, so the ones done before the game started don't count as new
   let fqDoneL = fQuests.filter(q => pgOpen[q.pg] && (q.at == "mossford" || q.at == "ashford" || indexOf(get(fvis, cls, []), q.at) >= 0) && indexOf(get(fqd, cls, []), q.id) < 0 && (q.k == "boss" ? indexOf(get(ftro, cls, []), q.dg) >= 0 : q.k == "reach" ? indexOf(get(fvis, cls, []), q.to) >= 0 : q.k == "slay" ? get(fkill, cls + q.pg, 0) >= q.n : herbs >= q.n)).map(q => {k: "f" + q.id, t: q.t})
   let qDoneL = now == null ? null : {c: cls, l: range(len(dailies)).filter(i => dqHave[i] >= dailies[i].n && indexOf(dqClaimed, dailies[i].k) < 0).map(i => {k: "d" + dailies[i].k, t: dailies[i].t}) + fqDoneL + deedShown.filter(dd => dd.v >= dd.n && indexOf(deeds, dd.id) < 0).map(dd => {k: "e" + dd.id, t: dd.t})}
-  let farIds = [["hollow", "briar", "hive", "fen", "glade", "eyrie", "root", "heart", "mossford", "greenhollow", "willowfen", "skyladder", "amberfall", "bramblewick", "irongate"], ["gatehouse", "sewers", "belltower", "mine", "theatre", "crypt", "spires", "ashthrone", "ashford", "kingsreach", "oldchapel", "ironpit", "crowmarket", "saltmere"]]
+  let farIds = [["hollow", "briar", "hive", "fen", "glade", "eyrie", "root", "heart", "mossford", "greenhollow", "willowfen", "skyladder", "amberfall", "bramblewick", "irongate", "greenway1"], ["gatehouse", "sewers", "belltower", "mine", "theatre", "crypt", "spires", "ashthrone", "ashford", "kingsreach", "oldchapel", "ironpit", "crowmarket", "saltmere", "irongate2", "ashpass2"]]
+  // a map he's opened: been somewhere on it (the Old Lands always)
+  let pgVis = [true, any(farIds[0], id => indexOf(world.seen, id) >= 0), any(farIds[1], id => indexOf(world.seen, id) >= 0)]
+  let pgNames = [str.tabOld, str.tabWild, str.tabKing]
   // the class's own dungeons: the Eclipse once he's the Sage, the Hollow Grove once the Warden
   let classDg = dungeons.filter(d => (d.who ?? cls) == cls && (d.needs == null || indexOf(owned, d.needs) >= 0) && pgOpen[d.pg ?? 0])
   let openDg = classDg.filter(d => d.pg == null && (D.lv ?? level) >= d.lv)
@@ -2749,7 +2768,15 @@ widget "black mage" {
   let wSpotsF = farSpots.filter(p => p.pg == wPg) + dungeons.filter(d => d.pg == wPg).map(d => {id: d.id, k: "dg", lv: d.lv, name: d.name, c: d.w, f: d.f2})
   let wRanked = wPg == 0 ? wSpots.sortBy(p => p.lv + hash(wSeed, p.id) * 4).take(14) : wSpotsF.sortBy(p => p.lv + hash(wSeed, p.id) * 3).take(len(wCells))
   let wHub = [{id: "home", k: "home", lv: 0, name: str.plHome, cell: wHomeCell, hub: true}, {id: "mossford", k: "town", lv: 0, name: str.plMossford, cell: 5, hub: true}, {id: "ashford", k: "fort", lv: 0, name: str.plAshford, cell: 5, hub: true}][wPg]
-  let wPlaces = [wHub] + range(len(wRanked)).map(i => merge(wRanked[i], {cell: wCells[i]})) + (wPg == 1 ? [{id: "irongate", k: "gate", lv: 21, name: str.plGate, cell: 9}] : [])
+  // the gates between the maps: at a map's edge (its height there the clearest of five), off its grid, after its places so no road there moves; each leads to
+  // a map (to) and is walked on the far side too (back). The Old Lands, the Wildwood, the Fallen Kingdom run west to
+  // east, and the Ashen Pass goes round from the Fallen Kingdom's east to the Old Lands' west
+  let wGates = [{id: "greenway", pg: 0, k: "gate", lv: 4, name: str.plGreenway, to: 1, back: "greenway1", ex: 0.97},
+    {id: "ashpass", pg: 0, k: "gate", lv: 21, name: str.plAshpass, to: 2, back: "ashpass2", ex: 0.03},
+    {id: "greenway1", pg: 1, k: "gate", lv: 4, name: str.plGreenway, to: 0, back: "greenway", ex: 0.03},
+    {id: "irongate2", pg: 2, k: "gate", lv: 21, name: str.plGate, to: 1, back: "irongate", ex: 0.03},
+    {id: "ashpass2", pg: 2, k: "gate", lv: 21, name: str.plAshpass, to: 0, back: "ashpass", ex: 0.97}]
+  let wPlaces = [wHub] + range(len(wRanked)).map(i => merge(wRanked[i], {cell: wCells[i]})) + (wPg == 1 ? [{id: "irongate", k: "gate", lv: 21, name: str.plGate, cell: 9, to: 2, back: "irongate2"}] : []) + wGates.filter(g => g.pg == wPg).map(g => merge(g, {cell: 0}))
   let wN = len(wPlaces)
   let wIds = wPlaces.map(p => p.id)
   let mapL = 10
@@ -2765,8 +2792,8 @@ widget "black mage" {
   let mapB = mapFull ? max(72, H) : sceneH
   let mapH = mapB - mapT - 8 - (mapFull ? 12 : 0)
   let tabW = min(140, (mapW - 6) / 3)
-  let wX = wPlaces.map(p => mapL + mapW * (p.cell % wCols + 0.5 + (p.hub == true ? 0 : (hash(wSeed, p.id, 1) - 0.5) * 0.5)) / wCols)
-  let wY = wPlaces.map(p => mapT + mapH * (floor(p.cell / wCols) + 0.5 + (p.hub == true ? 0 : (hash(wSeed, p.id, 2) - 0.5) * 0.4)) / wRows)
+  let wX = wPlaces.map(p => p.ex != null ? mapL + mapW * p.ex : mapL + mapW * (p.cell % wCols + 0.5 + (p.hub == true ? 0 : (hash(wSeed, p.id, 1) - 0.5) * 0.5)) / wCols)
+  let wY = wPlaces.map(p => p.ex != null ? mapT + mapH * [0.15, 0.3, 0.5, 0.7, 0.85].sortBy(e => 0 - min(wPlaces.filter(q => q.ex == null).map(q => min([max(abs((mapL + mapW * p.ex) - (mapL + mapW * (q.cell % wCols + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 1) - 0.5) * 0.5)) / wCols)) / (11 + 11 + 3), abs(((mapT + mapH * e) - 4) - ((mapT + mapH * (floor(q.cell / wCols) + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 2) - 0.5) * 0.4)) / wRows) - 5)) / (7 + 9 + 3)), max(abs((mapL + mapW * p.ex) - clamp((mapL + mapW * (q.cell % wCols + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 1) - 0.5) * 0.5)) / wCols), mapL + len(q.name) * 2.4 + 2, mapL + mapW - len(q.name) * 2.4 - 2)) / (11 + (len(q.name) * 2.4 + 2) + 3), abs(((mapT + mapH * e) - 4) - ((mapT + mapH * (floor(q.cell / wCols) + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 2) - 0.5) * 0.4)) / wRows) + 10)) / (7 + 5 + 3)), max(abs(clamp((mapL + mapW * p.ex), mapL + len(p.name) * 2.4 + 2, mapL + mapW - len(p.name) * 2.4 - 2) - (mapL + mapW * (q.cell % wCols + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 1) - 0.5) * 0.5)) / wCols)) / ((len(p.name) * 2.4 + 2) + 11 + 3), abs(((mapT + mapH * e) + 10) - ((mapT + mapH * (floor(q.cell / wCols) + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 2) - 0.5) * 0.4)) / wRows) - 5)) / (5 + 9 + 3)), max(abs(clamp((mapL + mapW * p.ex), mapL + len(p.name) * 2.4 + 2, mapL + mapW - len(p.name) * 2.4 - 2) - clamp((mapL + mapW * (q.cell % wCols + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 1) - 0.5) * 0.5)) / wCols), mapL + len(q.name) * 2.4 + 2, mapL + mapW - len(q.name) * 2.4 - 2)) / ((len(p.name) * 2.4 + 2) + (len(q.name) * 2.4 + 2) + 3), abs(((mapT + mapH * e) + 10) - ((mapT + mapH * (floor(q.cell / wCols) + 0.5 + (q.hub == true ? 0 : (hash(wSeed, q.id, 2) - 0.5) * 0.4)) / wRows) + 10)) / (5 + 5 + 3))]))))[0] : mapT + mapH * (floor(p.cell / wCols) + 0.5 + (p.hub == true ? 0 : (hash(wSeed, p.id, 2) - 0.5) * 0.4)) / wRows)
   // the Old Lands' roads are worked out from where the places would be without the tabs, so they're 10.0's
   let wYr = wPg == 0 && tabsOn ? wY.map(y => 8 + (y - mapT) * (mapH + mapT - 8) / mapH) : wY
   let wPar = range(wN).map(i => i == 0 ? 0 : range(i).sortBy(j => pow(wX[i] - wX[j], 2) + pow(wYr[i] - wYr[j], 2))[0])
@@ -4172,12 +4199,15 @@ widget "black mage" {
         wDid = {at: T, text: wLock[to]}
       }
     } else if k == "gate" {
-      if pgOpen[2] {
+      let gTo = wPlaces[to].to ?? 2
+      if !pgOpen[gTo] {
+        wDid = {at: T, text: gTo == 1 ? str.pgWildLock : wIds[to] == "irongate" ? str.gateShut : str.pgKingLock}
+      } else if pgVis[gTo] || gTo == wPg + 1 {
         wAct = {at: T, k: k}
-        wDid = {at: T, text: str.gateOpen}
-        adv = merge(adv, {endAt: T + 1.5, toMap: true, gate: true})
+        wDid = {at: T, text: str.gateThrough(wPlaces[to].name, pgNames[gTo])}
+        adv = merge(adv, {endAt: T + 1.5, toMap: true, gate: true, gTo: gTo, gBack: wPlaces[to].back ?? ""})
       } else {
-        wDid = {at: T, text: str.gateShut}
+        wDid = {at: T, text: str.gateFirst(pgNames[gTo], pgNames[gTo - 1])}
       }
     } else if get(world.done ?? {}, wIds[to], "") == today {
       wDid = {at: T, text: str.backTomorrow}
@@ -4320,14 +4350,22 @@ widget "black mage" {
     }
     haptic()
   }
-  // through the Iron Gate, once it has lifted: the map, on the Fallen Kingdom's page, at Ashford
+  // the trip over: the weapon he set out with back in his hands, if the fight's pick is still the one he holds (one he
+  // took up himself meanwhile stays)
+  when !adv.on && (adv.kw ?? "") != "" {
+    if isKnight && ksword == (adv.kp ?? "") && indexOf(owned, adv.kw) >= 0 { ksword = adv.kw }
+    adv = merge(adv, {kw: "", kp: ""})
+  }
+  // through a gate, once it has lifted: the map, on the page it leads to, at its hub, the gate's far side walked
   when adv.on && adv.gate == true && T >= adv.endAt {
+    let gTo = adv.gTo ?? 2
+    let gHub = ["home", "mossford", "ashford"][gTo]
     adv = merge(adv, {gate: false})
-    world = merge(world, {at: "ashford", seen: unique(world.seen + ["irongate", "ashford"])})
+    world = merge(world, {at: gHub, seen: unique(world.seen + [adv.road ?? "irongate", (adv.gBack ?? "") != "" ? adv.gBack : "irongate2", gHub])})
     mapOn = true
-    mapPg = 2
+    mapPg = gTo
     mapAt = T
-    trek = {at: -100, path: ["ashford"]}
+    trek = {at: -100, path: [gHub]}
   }
   // out of hearts, whatever hurt him: a Phoenix Down, or he faints and drops the trip's gold
   when adv.on && adv.hp <= 0 && !adv.fainted {
@@ -4401,7 +4439,7 @@ widget "black mage" {
     // goes toward his next level
     if isKnight {
       let firstK = indexOf(kClear, dg.id) < 0
-      musc = merge(musc, {p: musc.p + (firstK ? 0 : 30), hp: hasPaladin && mLo >= 10 && musc.hi < 10 ? min(200, musc.hp + (firstK ? 90 : 30)) : musc.hp})
+      musc = merge(musc, {p: musc.p + (firstK ? 0 : 30), hp: hasPaladin && mLo >= 10 && musc.hi < 10 ? min(600, musc.hp + (firstK ? 90 : 30)) : musc.hp})
     }
     if bossKind == "king" { adv = merge(adv, {kEndAt: T + 1}) }
     adv = merge(adv, {bPaid: true, bDeadAt: adv.bHitAt, bReward: reward, gil: adv.gil + reward, kills: adv.kills + 1, tro: dg.id})
@@ -5129,6 +5167,57 @@ widget "black mage" {
     gil = gil + 1000
     zEndT = 0 - max(0.5, zFoundT > -60 ? 7 - zFoundT : 0)
   }
+  // the Crown of Stars at war: worn on a trip, now and then a sign wakes over him, one that would do something now
+  every 1s {
+    if zodDone && zCrown && advPhase == "adventure" && adv.on && !adv.fainted && T >= (adv.zcN ?? (adv.at + 8)) {
+      let zcFoe = foeLive && fv.adv == true
+      let zcHit = zcFoe || bossLive
+      let zcOk = range(12).filter(s => zcK[s] == "mend" ? adv.hp < adv.maxHp : zcK[s] == "well" ? mpNow < maxMp * 0.8 : zcK[s] == "ward" ? adv.shield != true && zcFoe : zcHit)
+      if len(zcOk) > 0 {
+        let zs = zcOk[floor(random() * len(zcOk))]
+        let zk = zcK[zs]
+        let zhelp = zk == "mend" || zk == "well" || zk == "ward"
+        adv = merge(adv, {zc: {at: T, s: zs, k: zk, tgt: zhelp ? "hero" : bossLive ? "boss" : "foe", fa: fv.at, done: false}, zcN: T + 14 + random() * 8})
+        say = {at: T, text: str.zcSay(str.zNames[zs], str.zcName[indexOf(["fall", "stun", "sting", "volley", "mend", "well", "ward"], zk)]), color: zCol[floor(zs / 3)]}
+      } else {
+        adv = merge(adv, {zcN: T + 3})
+      }
+    }
+    // Scorpio's sting: the boss bleeds starlight a while
+    if adv.on && bossLive && T < (adv.zpU ?? -100) {
+      adv = merge(adv, {bHp: max(0, adv.bHp - adv.bMax * 0.012), bHitAt: T})
+    }
+  }
+  // the shooting star lands (or the light reaches him): the sign does what it does
+  when adv.on && (adv.zc ?? {done: true}).done == false && T >= adv.zc.at + 1.1 {
+    let zc = adv.zc
+    adv = merge(adv, {zc: merge(zc, {done: true})})
+    let zOnFoe = zc.tgt == "foe" && foeLive && fv.adv == true && fv.at == zc.fa
+    let zOnBoss = zc.tgt == "boss" && bossLive
+    if zc.k == "mend" {
+      adv = merge(adv, {hp: min(adv.maxHp, adv.hp + 1)})
+    } else if zc.k == "well" {
+      mp = min(maxMp, mpNow + maxMp * 0.4)
+    } else if zc.k == "ward" {
+      adv = merge(adv, {shield: true, shUp: T})
+    } else if zOnBoss {
+      if zc.k == "stun" {
+        adv = merge(adv, {snUntil: T + 4, bNext: max(adv.bNext, T + 4)})
+      } else if zc.k == "sting" {
+        adv = merge(adv, {zpU: T + 6})
+      } else {
+        adv = merge(adv, {bHp: max(0, adv.bHp - adv.bMax * (zc.k == "volley" ? 0.06 : 0.05)), bHitAt: T})
+      }
+    } else if zOnFoe {
+      if zc.k == "stun" {
+        foe = merge(foe, {stunU: T + 3, hitAt: T})
+      } else if zc.k == "sting" || fv.hp <= 3 {
+        foe = merge(foe, {hp: 0, slain: true, deadAt: T, x: foePX, y: foePY})
+      } else {
+        foe = merge(foe, {hp: fv.hp - 3, hitAt: T})
+      }
+    }
+  }
   // ---- the Knight: his skills, his gear, his workout
   when palCall {
     palCall = false
@@ -5189,7 +5278,7 @@ widget "black mage" {
         say = {at: T, text: str.kMended, color: #8ae0ff}
       }
     } else if ask == "work" {
-      if mpNow >= maxMp && mToday >= 180 {
+      if mpNow >= maxMp && !mGain {
         say = {at: T, text: str.mDone, color: #c4ccf4}
       } else if workAt > 0 {
         say = {at: T, text: str.kWorking, color: #ffe070}
@@ -5394,9 +5483,13 @@ widget "black mage" {
     musc = merge(musc, {sn: mShow})
     say = {at: T + 1, text: str.mUp(mShow, str.mPerks[mShow - 1].n), color: #ffd27a}
   }
-  // the Paladin's levels past 10: 200 points each, one a day
-  when isKnight && hasPaladin && mLo >= 10 && musc.hi < 10 && musc.hp >= 200 && musc.hd != today {
-    musc = merge(musc, {hi: musc.hi + 1, hp: 0, hd: today})
+  // the Paladin's levels past 10: 200 points each, three a day (hn: how many today); what's past a level carries on
+  // (all a bank holds at once, as far as today's three go: the trigger runs as its condition turns true, and stays
+  // true while there's more in the bank)
+  when isKnight && hasPaladin && mLo >= 10 && musc.hi < 10 && musc.hp >= 200 && (musc.hd != today || (musc.hn ?? 1) < 3) {
+    let mHnT = musc.hd == today ? musc.hn ?? 1 : 0
+    let mUpK = min([floor(musc.hp / 200), 3 - mHnT, 10 - musc.hi])
+    musc = merge(musc, {hi: musc.hi + mUpK, hp: musc.hp - 200 * mUpK, hd: today, hn: mHnT + mUpK})
   }
   // he reaches the bench in the cellar and lies down
   when isKnight && mode == "room" && rAct.k == "work" && T >= rAct.at {
@@ -5427,14 +5520,14 @@ widget "black mage" {
   }
   every 2s {
     if isKnight && workAt > 0 && nowS > workAt {
-      // Muscle: a point a minute, 180 a day; as the Paladin past 10, toward his next level too
+      // Muscle: a point a minute, however long he lifts; as the Paladin past 10, toward his next level too
       let fresh = musc.d == today ? musc : merge(musc, {d: today, t: 0})
-      let gain = min((nowS - workAt) / 60, max(0, 180 - fresh.t))
+      let gain = (nowS - workAt) / 60
       let hiOn = hasPaladin && mLo >= 10 && musc.hi < 10
-      musc = merge(fresh, {t: fresh.t + gain, p: fresh.p + gain, hp: hiOn ? min(200, fresh.hp + gain) : fresh.hp})
+      musc = merge(fresh, {t: fresh.t + gain, p: fresh.p + gain, hp: hiOn ? min(600, fresh.hp + gain) : fresh.hp})
       let mp0 = mpNow
       let got = min(maxMp, mpNow + (nowS - workAt) / (mL >= 20 ? 60 : 1200) * maxMp)
-      let lifts = fresh.t + gain < 180
+      let lifts = mGain
       mp = got
       workAt = got >= maxMp && !lifts ? 0 : nowS
       if got >= maxMp && mp0 < maxMp {
@@ -5576,10 +5669,12 @@ widget "black mage" {
       let awB = slotEls.find(w => awW != "" && get(kElMap, w, "") == awW && (indexOf(kSpears, w) >= 0) == kSpearId)
       let awP = slotEls.find(w => get(kElMap, w, "") == "" && (indexOf(kSpears, w) >= 0) == kSpearId)
       if awB != null && awB != ksword {
+        adv = merge(adv, {kw: ksword, kp: awB})
         ksword = awB
         say = {at: T + 0.6, text: str.autoWeak((shop.find(i => i.id == awB) ?? {name: ""}).name), color: elCol[awW]}
       } else if awB == null && awR != "" && kEl == awR && awP != null {
         say = {at: T + 0.6, text: str.autoRes((shop.find(i => i.id == awP) ?? {name: ""}).name, (shop.find(i => i.id == ksword) ?? {name: ""}).name), color: #d8dce8}
+        adv = merge(adv, {kw: ksword, kp: awP})
         ksword = awP
       }
     } else {
@@ -5883,7 +5978,7 @@ widget "black mage" {
   // What a save or a class already had open when first seen isn't new.
   when nowS > 0 && get(dgSeen, cls, null) == null { dgSeen = set(dgSeen, cls, openIds) }
   // the map opens on the page he's on, or on the last one looked at when he's home
-  on mapOn { if value { mapPg = world.at != "home" ? (indexOf(farIds[0], world.at) >= 0 ? 1 : indexOf(farIds[1], world.at) >= 0 ? 2 : 0) : pgOpen[mapPg] ? mapPg : 0 } }
+  on mapOn { if value { mapPg = world.at != "home" ? (indexOf(farIds[0], world.at) >= 0 ? 1 : indexOf(farIds[1], world.at) >= 0 ? 2 : 0) : pgOpen[mapPg] && pgVis[mapPg] ? mapPg : 0 } }
   when pgOpen[1] && world.seed != 0 && indexOf(world.seen, "mossford") < 0 { world = merge(world, {seen: world.seen + ["mossford"]}) }
   when pgOpen[2] && world.seed != 0 && indexOf(world.seen, "ashford") < 0 { world = merge(world, {seen: world.seen + ["ashford"]}) }
   // the walk ends: he's there, and the places along the way are seen
@@ -7109,6 +7204,8 @@ widget "black mage" {
           if !tkDone {
           } else if !pgOpen[tb] {
             wDid = {at: T, text: tb == 1 ? str.pgWildLock : str.pgKingLock}
+          } else if !pgVis[tb] {
+            wDid = {at: T, text: str.pgNotYet(pgNames[tb], tb == 1 ? str.plGreenway : str.plGate)}
           } else if tb != mapPg {
             mapPg = tb
             mapAt = T
@@ -7369,7 +7466,7 @@ widget "black mage" {
             palCall = true
           } else if workAt > 0 {
             say = {at: T, text: str.kWorking, color: #ffe070}
-          } else if mpNow >= maxMp && mToday >= 180 {
+          } else if mpNow >= maxMp && !mGain {
             say = {at: T, text: str.mDone, color: #c4ccf4}
           } else {
             rw = {at: T, fx: roomPX, fy: roomPY, tx: benchSX, ty: benchSY}
@@ -8727,7 +8824,7 @@ widget "black mage" {
         }
         rect(benchX - 32, bt - 37, 64, 26, radius: 4, fill: alpha(#0a0a24, 0.7))
         text(str.mpOf(floor(mpNow), maxMp), benchX, bt - 30, size: 11, color: #ffb060, align: center, font: pixfont)
-        text(str.mShort(mShow), benchX, bt - 18, size: 9, color: mToday >= 180 ? #a89880 : #ffd27a, align: center, font: pixfont)
+        text(str.mShort(mShow), benchX, bt - 18, size: 9, color: !mGain ? #a89880 : #ffd27a, align: center, font: pixfont)
       } else if !lying {
         translate(mx + q_sprW / 2, my + q_sprH - q_mpx) {
           scale(1, 0.3, 0, 0) {
@@ -11934,6 +12031,90 @@ widget "black mage" {
         line(psx + pz.ux * 10 * q_mpx, psy + pz.uy * 10 * q_mpx, psx + pz.ux * (10 + 64 * min(1, pzk * 3)) * q_mpx, psy + pz.uy * (10 + 64 * min(1, pzk * 3)) * q_mpx, stroke: alpha(#fff4c0, 0.9 * (1 - pzk)), width: 3.2)
         line(psx + pz.ux * 10 * q_mpx, psy + pz.uy * 10 * q_mpx, psx + pz.ux * (10 + 64 * min(1, pzk * 3)) * q_mpx, psy + pz.uy * (10 + 64 * min(1, pzk * 3)) * q_mpx, stroke: alpha(#ffffff, 0.9 * (1 - pzk)), width: 1.2)
       }
+      // the Crown of Stars at war: the sign that woke draws itself over him star by star, a halo of its class's colour
+      // behind; then a shooting star flies to what it strikes (three for the Volley) and bursts there in rays, or its
+      // light falls on him in sparks and rings him
+      let zcD = q_av.zc ?? {at: -100, s: 0, k: "", tgt: "", fa: -1, done: true}
+      let zcT = q_T - zcD.at
+      if q_mode == "adventure" && zcT >= 0 && zcT < 2.2 {
+        let zcCol = zCol[floor(zcD.s / 3)]
+        let zcU = 3.2 * q_mpx
+        let zcCX = q_mageX + q_sprW / 2
+        let zcCY = q_mageY - 27 * q_mpx
+        let zcIn = clamp(zcT / 0.6, 0, 1)
+        let zcOut = zcT < 1.1 ? 1 : clamp(1 - (zcT - 1.1) / 0.5, 0, 1)
+        let zcA = zcIn * zcOut
+        circle(zcCX, zcCY, 15 * zcU, fill: radial(zcCX, zcCY, 15 * zcU, [alpha(zcCol, 0.38 * zcA), alpha(zcCol, 0.12 * zcA), alpha(zcCol, 0)]))
+        for zl in zLines[zcD.s] {
+          let zn = len(zl)
+          let zm = max(1, min(zn, ceil(zcIn * zn + 0.01)))
+          path(zl.take(zm).map(q => [zcCX + (q[0] - 5) * zcU, zcCY + (q[1] - 5) * zcU]), stroke: alpha(zcCol, 0.95 * zcOut), width: 2.2)
+          for q, qi in zl.take(zm) {
+            let tw = 0.75 + 0.25 * sin(q_T * 9 + qi * 1.7)
+            circle(zcCX + (q[0] - 5) * zcU, zcCY + (q[1] - 5) * zcU, 4.6 * q_mpx * tw, fill: radial(zcCX + (q[0] - 5) * zcU, zcCY + (q[1] - 5) * zcU, 4.6 * q_mpx * tw, [alpha(zcCol, 0.6 * zcOut), alpha(zcCol, 0)]))
+            circle(zcCX + (q[0] - 5) * zcU, zcCY + (q[1] - 5) * zcU, 1.9 * q_mpx * tw, fill: alpha(#ffffff, zcOut))
+          }
+        }
+        let zcTX = zcD.tgt == "boss" && bossLive ? bossCX : zcD.tgt == "foe" && foeLive && fv.at == zcD.fa ? foePX + foeW / 2 : zcD.tgt == "hero" ? zcCX : zcCX + 60 * q_mpx
+        let zcTY = zcD.tgt == "boss" && bossLive ? bossCY : zcD.tgt == "foe" && foeLive && fv.at == zcD.fa ? foePY + foeH / 2 : zcD.tgt == "hero" ? q_mageY + q_sprH * 0.5 : zcCY
+        if zcD.tgt != "hero" {
+          // the shooting stars: out of the sign, a long fading tail behind each
+          for zj in range(zcD.k == "volley" ? 3 : 1) {
+            let zu = clamp((zcT - 0.62 - zj * 0.1) / 0.4, 0, 1)
+            if zu > 0 && zu < 1 {
+              let zsx = zcCX + (zj - 1) * 6 * q_mpx * (zcD.k == "volley" ? 1 : 0)
+              for zt in range(7) {
+                let zv = max(0, zu * zu - zt * 0.05)
+                let zpx = lerp(zsx, zcTX, zv)
+                let zpy = lerp(zcCY, zcTY, zv) - sin(zv * 3.1416) * 14 * q_mpx
+                if zt == 0 { circle(zpx, zpy, 9 * q_mpx, fill: radial(zpx, zpy, 9 * q_mpx, [alpha(#ffffff, 0.8), alpha(zcCol, 0.5), alpha(zcCol, 0)])) }
+                circle(zpx, zpy, (4 - zt * 0.5) * q_mpx, fill: alpha(zt == 0 ? #ffffff : zcCol, zt == 0 ? 1 : 0.7 - zt * 0.09))
+              }
+            }
+          }
+          // the burst where it lands: rays turning out, a ring, a flash
+          let zb = (zcT - 1.1) / 0.6
+          if zb >= 0 && zb < 1 {
+            let zr = (6 + 20 * zb) * q_mpx
+            circle(zcTX, zcTY, zr * 1.2, fill: radial(zcTX, zcTY, zr * 1.2, [alpha(#ffffff, 0.7 * (1 - zb)), alpha(zcCol, 0.45 * (1 - zb)), alpha(zcCol, 0)]))
+            path(range(16).map(k => [zcTX + cos(rad(k * 22.5 + zb * 40)) * zr * (k % 2 == 0 ? 1 : 0.38), zcTY + sin(rad(k * 22.5 + zb * 40)) * zr * (k % 2 == 0 ? 1 : 0.38)]), closed: true, fill: alpha(zcCol, 0.55 * (1 - zb)))
+            circle(zcTX, zcTY, zr * 1.4, stroke: alpha(#ffffff, 0.8 * (1 - zb)), width: 1.5)
+            if zcD.k == "stun" {
+              // stars turning about its head
+              for k in range(3) { circle(zcTX + cos(rad(k * 120 + q_T * 300)) * 10 * q_mpx, zcTY - 12 * q_mpx + sin(rad(k * 120 + q_T * 300)) * 3 * q_mpx, 1.8 * q_mpx, fill: #fff4b0) }
+            }
+          }
+        } else {
+          // its light falls on him: sparks out of the sign, then a ring at his feet and the help's own sign
+          let zf = clamp((zcT - 0.6) / 0.6, 0, 1)
+          if zf > 0 && zf < 1 {
+            for k in range(10) {
+              let zfx = lerp(zcCX + (hash(k, 811) - 0.5) * 22 * q_mpx, zcCX + (hash(k, 812) - 0.5) * 10 * q_mpx, zf)
+              let zfy = lerp(zcCY, zcTY + (hash(k, 813) - 0.5) * 10 * q_mpx, clamp(zf * 1.3 - hash(k, 814) * 0.3, 0, 1))
+              circle(zfx, zfy, (1 + hash(k, 815)) * q_mpx, fill: alpha(k % 3 == 0 ? #ffffff : zcCol, 0.9 * (1 - zf * 0.5)))
+            }
+          }
+          let zg = (zcT - 1.1) / 0.7
+          if zg >= 0 && zg < 1 {
+            let zfeet = q_mageY + q_sprH - q_mpx
+            translate(zcCX, zfeet) { scale(1, 0.4, 0, 0) { circle(0, 0, (8 + 16 * zg) * q_mpx, stroke: alpha(zcCol, 0.9 * (1 - zg)), width: 2) } }
+            circle(zcCX, zcTY, (10 + 8 * zg) * q_mpx, fill: radial(zcCX, zcTY, (10 + 8 * zg) * q_mpx, [alpha(zcCol, 0.35 * (1 - zg)), alpha(zcCol, 0)]))
+            let zsy = zcTY - 16 * q_mpx - zg * 10 * q_mpx
+            if zcD.k == "mend" {
+              // a heart, rising
+              circle(zcCX - 1.6 * q_mpx, zsy, 1.9 * q_mpx, fill: alpha(#ff8aa8, 1 - zg))
+              circle(zcCX + 1.6 * q_mpx, zsy, 1.9 * q_mpx, fill: alpha(#ff8aa8, 1 - zg))
+              path([[zcCX - 3.4 * q_mpx, zsy + 0.4 * q_mpx], [zcCX + 3.4 * q_mpx, zsy + 0.4 * q_mpx], [zcCX, zsy + 4 * q_mpx]], closed: true, fill: alpha(#ff8aa8, 1 - zg))
+            } else if zcD.k == "well" {
+              // a drop, rising
+              path([[zcCX, zsy - 3.5 * q_mpx], [zcCX + 2.6 * q_mpx, zsy + 1 * q_mpx], [zcCX, zsy + 3 * q_mpx], [zcCX - 2.6 * q_mpx, zsy + 1 * q_mpx]], closed: true, fill: alpha(#8ad0ff, 1 - zg))
+            } else {
+              // the ward: a bubble of starlight about him
+              circle(zcCX, q_mageY + q_sprH * 0.5, 15 * q_mpx * (0.8 + 0.2 * zg), stroke: alpha(#e8f4ff, 0.9 * (1 - zg)), width: 1.5)
+            }
+          }
+        }
+      }
       if bmOut && (boom.tgt == "dummy" ? q_mode == "room" : q_mode == "adventure") {
         let bu = clamp(bmT, 0, 1)
         let bsx = q_mageX + q_sprW * 0.3
@@ -13328,7 +13509,7 @@ widget "black mage" {
           Text { text: str.kWorkHint; font: pixfont; fontSize: 11; color: #c4ccf4 }
           Button {
             text: outThere ? str.homeFirst : workAt > 0 ? str.kWorking : str.kWork
-            color: !outThere && workAt == 0 && (mpNow < maxMp || mToday < 180) ? #ffe070 : #8a90b8
+            color: !outThere && workAt == 0 && (mpNow < maxMp || mGain) ? #ffe070 : #8a90b8
             onTap: kAsk = "work"
           }
         }
@@ -13345,9 +13526,9 @@ widget "black mage" {
           if hasPaladin && job != "paladin" && mShow > 10 { Text { text: str.mRest; font: pixfont; fontSize: 11; color: #ffb878 } }
           if mL < mMax {
             Progress { value: min(mNextHave, mNextNeed); max: mNextNeed; color: #ffb040; track: #1a120a }
-            Text { text: mLo >= 10 && musc.hp >= 200 && musc.hd == today ? str.mNextDay : str.mNext(floor(mNextHave), mNextNeed); font: pixfont; fontSize: 12; color: #ffe8b0 }
+            Text { text: mLo >= 10 && musc.hp >= 200 && musc.hd == today && (musc.hn ?? 1) >= 3 ? str.mNextDay : str.mNext(floor(mNextHave), mNextNeed); font: pixfont; fontSize: 12; color: #ffe8b0 }
           }
-          Text { text: str.mToday(floor(mToday)); font: pixfont; fontSize: 12; color: mToday >= 180 ? #a89880 : #ffe8b0 }
+          Text { text: str.mToday(floor(mToday)); font: pixfont; fontSize: 12; color: !mGain ? #a89880 : #ffe8b0 }
           Text { text: hasPaladin ? str.mHowHi : str.mHow; font: pixfont; fontSize: 11; color: #d8c8b0 }
           if !hasPaladin {
             Text { text: str.pkTrial; font: pixfont; fontSize: 13; color: #ffe8a0 }
