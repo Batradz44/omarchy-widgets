@@ -5,7 +5,7 @@ app "Backupol" {
   meta {
     owl: 17
     description: "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
-    version: "2.4"
+    version: "2.4.1"
     license: "MIT"
     category: "system"
   }
@@ -43,7 +43,7 @@ app "Backupol" {
       used: "used"
       free: f => "${f} free"
       create: "make a backup"
-      modeNew: "a new archive in Download/sysbackups"
+      modeNew: "a new archive in private storage"
       modeEtc: "together with /etc: fonts and locale"
       etc: "together with /etc: fonts and locale"
       starting: "starting…"
@@ -107,7 +107,7 @@ app "Backupol" {
       used: "занято"
       free: f => "свободно ${f}"
       create: "создать бэкап"
-      modeNew: "новый архив в Download/sysbackups"
+      modeNew: "новый архив в личном хранилище"
       modeEtc: "вместе с /etc: шрифты и локаль"
       etc: "вместе с /etc: шрифты и локаль"
       starting: "запускаю…"
@@ -171,7 +171,7 @@ app "Backupol" {
       used: "belegt"
       free: f => "${f} frei"
       create: "Sicherung erstellen"
-      modeNew: "ein neues Archiv in Download/sysbackups"
+      modeNew: "ein neues Archiv im privaten Speicher"
       modeEtc: "zusammen mit /etc: Schriften und Sprache"
       etc: "zusammen mit /etc: Schriften und Sprache"
       starting: "starte…"
@@ -235,7 +235,7 @@ app "Backupol" {
       used: "ocupado"
       free: f => "libres ${f}"
       create: "crear copia"
-      modeNew: "un archivo nuevo en Download/sysbackups"
+      modeNew: "un archivo nuevo en el almacenamiento privado"
       modeEtc: "junto con /etc: fuentes e idioma"
       etc: "junto con /etc: fuentes e idioma"
       starting: "empezando…"
@@ -299,7 +299,7 @@ app "Backupol" {
       used: "occupé"
       free: f => "${f} libres"
       create: "créer une sauvegarde"
-      modeNew: "une nouvelle archive dans Download/sysbackups"
+      modeNew: "une nouvelle archive dans le stockage privé"
       modeEtc: "avec /etc : polices et langue"
       etc: "avec /etc : polices et langue"
       starting: "je démarre…"
@@ -363,7 +363,7 @@ app "Backupol" {
       used: "ocupado"
       free: f => "${f} livres"
       create: "criar backup"
-      modeNew: "um arquivo novo em Download/sysbackups"
+      modeNew: "um arquivo novo no armazenamento privado"
       modeEtc: "junto com /etc: fontes e idioma"
       etc: "junto com /etc: fontes e idioma"
       starting: "começando…"
@@ -427,7 +427,7 @@ app "Backupol" {
       used: "已占"
       free: f => "剩余 ${f}"
       create: "创建备份"
-      modeNew: "新文件存到 Download/sysbackups"
+      modeNew: "新文件存到私有存储"
       modeEtc: "连同 /etc：字体和语言"
       etc: "连同 /etc：字体和语言"
       starting: "启动中…"
@@ -761,7 +761,6 @@ resolve() {
   # search in requested dir, then private default, then legacy
   local dirs=("$dir")
   [ "$dir" = "$DEFAULT_DIR" ] || dirs+=("$DEFAULT_DIR")
-  [ "$dir" = "$LEGACY_DIR" ] || dirs+=("$LEGACY_DIR")
   local d
   for d in "${dirs[@]}"; do
     [ -d "$d" ] || continue
@@ -909,11 +908,7 @@ ALLOWED_HOME_TOP = {
     '.config','.bashrc','.bash_profile','.bash_login','.profile','.bash_logout',
     '.inputrc','.gitconfig','.tmux.conf','.wget-hsts','.ssh','AGENTS.md','CLAUDE.md'
 }
-ALLOWED_TOOL_PATHS = {
-    'usr/local/bin/sysbackup',
-    'usr/local/bin/sysbackup-ui',
-    'usr/local/bin/backupol',
-}
+ALLOWED_TOOL_PATHS = set()
 ALLOWED_ETC = {
     'locale.conf','locale.gen','vconsole.conf','hostname','hosts','pacman.conf',
     'pacman.d','fonts','fonts/conf.d','fonts/local.conf'
@@ -1306,7 +1301,7 @@ def copy_file_safe(src, dst):
     # preserve mode bits (but not owner - no-same-owner semantics)
     try:
         mode = stat.S_IMODE(os.lstat(src).st_mode)
-        os.chmod(tmp, mode)
+        os.chmod(tmp, mode & 0o755)
     except Exception:
         pass
     os.replace(tmp, dst)
@@ -1475,14 +1470,6 @@ cmd_create() {
       fi
     done
   fi
-  # keep the tool itself in its own backup, so a new phone gets it back too
-  local self helper short
-  self=$(command -v sysbackup 2>/dev/null || true)
-  if [ -n "$self" ] && [ -f "$self" ]; then entries+=("${self#/}"); fi
-  helper=$(command -v sysbackup-ui 2>/dev/null || true)
-  if [ -n "$helper" ] && [ -f "$helper" ]; then entries+=("${helper#/}"); fi
-  short=$(command -v backupol 2>/dev/null || true)
-  if [ -n "$short" ] && [ -f "$short" ]; then entries+=("${short#/}"); fi
   # de-duplicate entries
   local -a uniq_entries=()
   declare -A seen_e=()
@@ -1539,7 +1526,7 @@ cmd_create() {
 # ---- list/info ----
 
 cmd_list() {
-  local dir="$DEFAULT_DIR" show_legacy=1
+  local dir="$DEFAULT_DIR" show_legacy=0
   while [ $# -gt 0 ]; do
     case "$1" in
       -o|--out) dir="${2:-}"; shift 2 ;;
@@ -1664,8 +1651,8 @@ cmd_restore() {
   init_storage
 
   local a; a=$(resolve "$name" "$dir")
-  # Stage A: integrity
-  verify_archive "$a" quiet
+  # Stage A: integrity; only archives with Backupol's own checksum record are restored
+  verify_archive "$a" quiet 1
 
   local j; j=$(manifest_of "$a")
   local created mode host size count has_etc_manifest config_mode
@@ -1736,7 +1723,7 @@ cmd_restore() {
     --exclude='packages-arch-all.txt' --exclude='launcher-version.txt'
   )
   if [ "$restore_etc" -eq 0 ]; then
-    tar_excludes+=(--exclude='etc' --exclude='etc/*')
+    tar_excludes+=(--anchored --exclude='etc' --exclude='etc/*')
   fi
   tar --zstd -xpf "$a" -C "$stage" --no-same-owner "${tar_excludes[@]}" \
     || { rm -rf "$stage"; die "не смог распаковать архив"; }
@@ -2177,7 +2164,7 @@ cmd_list() {
   tmp=$(mktemp "${TMPDIR:-/tmp}/sysbackup-ui-list.XXXXXX") || die "нет места во временной папке"
   local seen_names=" "
   local scan_dir
-  for scan_dir in "$dir" "$LEGACY_DIR"; do
+  for scan_dir in "$dir"; do
     [ -d "$scan_dir" ] || continue
     while IFS= read -r a; do
       [ -n "$a" ] || continue
@@ -2242,7 +2229,7 @@ cmd_run() {
   shift || true
   case "$kind" in
     create) name="" ;;
-    restore|verify|delete) name="${1:-}" ;;
+    restore|verify|delete|export) name="${1:-}" ;;
     prune) name="${1:-}" ;;
   esac
 
@@ -2380,7 +2367,7 @@ BACKUPOL_LAUNCHER
       echo "2.4+2.1" > "$V"
     fi
     ~/.local/bin/owl-backupol status
-  """) json every 2s
+  """) json every 5s
   source bk = cmd("""
     [ -x ~/.local/bin/owl-backupol ] && ~/.local/bin/owl-backupol list
   """) json every 15s
@@ -2454,7 +2441,7 @@ BACKUPOL_LAUNCHER
         gap: 6
         Text { text: bk == null ? "…" : str.free(fmtBytes(bk.free)); style: small; color: sub }
         Text { text: "·"; style: small; color: sub }
-        Text { text: "private: ~/.local/share/backupol/backups"; style: small; color: sub; font: mono; weight: 1; maxLines: 1 }
+        Text { text: "~/.local/share/backupol/backups"; style: small; color: sub; font: mono; weight: 1; maxLines: 1 }
       }
     }
 
