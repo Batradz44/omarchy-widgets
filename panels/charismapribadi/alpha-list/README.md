@@ -1,4 +1,4 @@
-# Niagara
+# alpha list
 
 An app drawer panel: every app in one list, one per row with its icon beside its name, grouped under big letters.
 

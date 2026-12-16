@@ -1,4 +1,4 @@
-panel "Niagara" {
+panel "alpha list" {
   // An app drawer: every app in one list, grouped under big letters, and an alphabet scrubber that
   // only appears while a thumb is on the right edge (the left one is left alone for the back gesture). While the thumb is held on a letter the list shows
   // just that letter's apps; letting go on the edge brings back the whole list, scrolled to that letter, so it can
@@ -6,7 +6,7 @@ panel "Niagara" {
   // slide inward onto an app, let go to open it. The drawer starts again from the top each time it opens.
   // Made for swipe-up, where the prompt bar types to filter and the keyboard comes up as the drawer opens. It also
   // works from the top (double-tap, swipe-down), which has no prompt bar and so no search.
-  meta { description: "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"; version: "1.1"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"; version: "1.1.1"; license: "MIT"; category: "drawer"; owl: 27 }
   strings {
     en {
       settings: "settings"; hideApp: "hide app"; unhideApp: "unhide app"; hiddenApps: "Hidden Apps"; noHidden: "No hidden apps yet. Long-press an app to hide it, or tap Select."; select: "Select"; selectApps: "Select Apps"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"
