@@ -4,8 +4,8 @@ widget "timer" {
 
   meta {
     owl: 23
-    description: "Countdown timer with minute/second entry, second ticks and an alarm buzz"
-    version: "1.0"
+    description: "Countdown timer with minute/second entry, a ten-second tick and an alarm buzz"
+    version: "1.0.1"
     license: "MIT"
     category: "time"
   }
@@ -45,10 +45,11 @@ widget "timer" {
     {name: "25m", secs: 1500}
   ]
 
-  // A soft beep each second while running (and this page is on screen),
-  // skipping the last second so it doesn't overlap the end buzz.
+  // A soft beep each of the last ten seconds while running (and this page is on
+  // screen), skipping the last second so it doesn't overlap the end buzz. Each
+  // sound starts a Linux process, so it doesn't tick through the whole timer.
   every 1s {
-    if running && left > 1 {
+    if running && left > 1 && left <= 10 {
       run("paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga")
     }
   }
