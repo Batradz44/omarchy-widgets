@@ -4508,10 +4508,10 @@
     },
     "mp5k/cube-timer": {
       "name": "魔方计时器",
-      "description": "魔方计时器:15 秒观察、3D 打乱图、统计与图表,还能练习十字、F2L、OLL 和 PLL,动画演示的公式可换成你自己的",
+      "description": "魔方计时器：15 秒观察、3D 打乱、统计、配色主题，以及十字、F2L、OLL 和 PLL 练习，带可替换的动画公式、随机训练和 PLL 识别测验",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5518,10 +5518,10 @@
     },
     "omm687/agent-workspace": {
       "name": "智能体工作区",
-      "description": "opencode 工作区：服务、会话、插件、智能体、技能、模型、用量和配置文件，含实时会话状态、服务启停、插件与技能管理及默认模型",
+      "description": "opencode 工作台：服务、会话、插件、智能体、技能、模型、用量和配置文件，可启动和停止服务、管理插件和技能，一键进入会话。",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
       }
     },
     "omnium8/voice-full": {
@@ -5860,6 +5860,14 @@
       "source": {
         "name": "logical",
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
+      }
+    },
+    "ombhortake/app-drawer-plus": {
+      "name": "应用抽屉 plus",
+      "description": "带通用搜索的应用抽屉：3 种布局、实时货币和单位换算、自动分类、PIN 保险箱、网格与尺寸设置",
+      "source": {
+        "name": "App Drawer Plus",
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

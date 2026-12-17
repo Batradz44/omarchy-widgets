@@ -4508,10 +4508,10 @@
     },
     "mp5k/cube-timer": {
       "name": "timer kubus",
-      "description": "Timer kubus Rubik dengan inspeksi 15 dtk, acakan dalam 3D, statistik dan grafik, serta latihan cross, F2L, OLL, dan PLL dengan algoritma beranimasi yang bisa diganti dengan milikmu",
+      "description": "Timer kubus Rubik: inspeksi 15 dtk, acakan 3D, statistik, tema warna, dan latihan cross, F2L, OLL, dan PLL dengan algoritma beranimasi yang bisa diganti, pelatih acak, dan kuis PLL",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5518,10 +5518,10 @@
     },
     "omm687/agent-workspace": {
       "name": "ruang kerja agen",
-      "description": "Ruang kerja opencode: layanan, sesi, plugin, agen, skill, model, penggunaan dan file konfigurasi, dengan status sesi langsung, mulai dan hentikan layanan, kelola plugin dan skill, model bawaan",
+      "description": "Ruang kerja opencode: layanan, sesi, plugin, agen, skill, model, pemakaian, dan file konfigurasi, dengan mulai dan henti layanan, kelola plugin dan skill, dan sesi sekali ketuk.",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
       }
     },
     "omnium8/voice-full": {
@@ -5860,6 +5860,14 @@
       "source": {
         "name": "logical",
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
+      }
+    },
+    "ombhortake/app-drawer-plus": {
+      "name": "laci aplikasi plus",
+      "description": "Laci aplikasi dengan pencarian universal: 3 tata letak, konverter mata uang & satuan langsung, kategori otomatis, brankas PIN, pengaturan grid & ukuran",
+      "source": {
+        "name": "App Drawer Plus",
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

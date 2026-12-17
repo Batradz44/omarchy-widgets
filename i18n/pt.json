@@ -4508,10 +4508,10 @@
     },
     "mp5k/cube-timer": {
       "name": "cronômetro de cubo",
-      "description": "Um cronômetro para o cubo mágico com inspeção de 15 s, embaralhamentos em 3D, estatísticas e gráficos, e prática de cruz, F2L, OLL e PLL com algoritmos animados que você pode trocar pelos seus",
+      "description": "Cronômetro para o cubo mágico: 15 s de inspeção, embaralhamentos em 3D, estatísticas, temas de cor e prática de cruz, F2L, OLL e PLL com algoritmos animados editáveis, treino aleatório e quiz de PLL",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer with a 15 s inspection, scrambles drawn in 3D, stats and charts, and a practice tab for cross, F2L, OLL and PLL with animated algorithms you can replace with your own"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5518,10 +5518,10 @@
     },
     "omm687/agent-workspace": {
       "name": "espaço de agentes",
-      "description": "Um espaço de trabalho do opencode: serviço, sessões, plugins, agentes, skills, modelos, uso e configuração, com status das sessões ao vivo, iniciar e parar o serviço e modelo padrão",
+      "description": "Espaço de trabalho do opencode: serviço, sessões, plugins, agentes, skills, modelos, uso e configuração, com iniciar e parar o serviço, gestão de plugins e skills, e uma sessão a um toque.",
       "source": {
         "name": "agent-workspace",
-        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with live session status, service start and stop, plugin and skill management, and a default model"
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
       }
     },
     "omnium8/voice-full": {
@@ -5860,6 +5860,14 @@
       "source": {
         "name": "logical",
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
+      }
+    },
+    "ombhortake/app-drawer-plus": {
+      "name": "gaveta de apps plus",
+      "description": "Gaveta de apps com busca universal: 3 layouts, conversor de moedas e unidades ao vivo, categorias automáticas, cofre com PIN, ajustes de grade e tamanho",
+      "source": {
+        "name": "App Drawer Plus",
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {
