@@ -1268,3 +1268,13 @@
 {"a": "ratefag/backupol", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 56, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "ratefag/backupol", "b": "phoenixbyrd/irc", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 56, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "ratefag/backupol", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 56, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "jeboaa/kitap-kurdu", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "brunocorisco86/docx-pdf", "b": "cuggewii2-88/kosakata", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "brunocorisco86/docx-pdf", "b": "kkoder-cyclone/oddframe-notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "liapunartem/agy-chat", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "placq/reader", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "phoenixbyrd/irc", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "simonschubert/notes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "brunocorisco86/docx-pdf", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "brunocorisco86/docx-pdf", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
