@@ -1,19 +1,20 @@
 # The store's panels, best first, with their Elo, as tools/rank.py --panels rates them; CI publishes
 # them in this order after order.txt's pins, and puts panels not in it yet in the middle.
 # Generated, don't edit.
-simonschubert/spectrum  # 1724
-simonschubert/day-ahead  # 1710
-phoenixbyrd/notification-center  # 1689
-simonschubert/sorted  # 1646
-simonschubert/bloom  # 1566
-bloknayrb/categorized-drawer  # 1545
-thefifedawg/reclight-index  # 1514
-phoenixbyrd/modern-drawer  # 1498
-thefifedawg/reclight-transport  # 1494
-simonschubert/riffle  # 1482
-simonschubert/fan  # 1443
-simonschubert/letters  # 1410
-dep/logical  # 1401
-thefifedawg/reclight-deck  # 1373
-simonschubert/hive  # 1331
-charismapribadi/alpha-list  # 1173
+simonschubert/spectrum  # 1729
+simonschubert/day-ahead  # 1724
+phoenixbyrd/notification-center  # 1699
+simonschubert/sorted  # 1638
+simonschubert/bloom  # 1574
+bloknayrb/categorized-drawer  # 1564
+phoenixbyrd/modern-drawer  # 1554
+thefifedawg/reclight-index  # 1519
+simonschubert/riffle  # 1502
+thefifedawg/reclight-transport  # 1500
+simonschubert/fan  # 1448
+simonschubert/letters  # 1422
+dep/logical  # 1413
+thefifedawg/reclight-deck  # 1379
+simonschubert/hive  # 1338
+ombhortake/app-drawer-plus  # 1249
+charismapribadi/alpha-list  # 1248
