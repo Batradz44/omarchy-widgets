@@ -1,9 +1,9 @@
 panel "App Drawer Plus" {
   meta {
     description: "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
-    version: "3.3"
+    version: "3.4"
     license: "MIT"
-    category: "system"
+    category: "drawer"
     owl: 29
   }
 
@@ -744,7 +744,8 @@ panel "App Drawer Plus" {
   component ContactRow(p) {
     let dialNum = len(p.source.dial ?? []) > 0 ? first(p.source.dial) : ""
     let waClean = replace(replace(replace(replace(replace(replace(dialNum, "+", ""), " ", ""), "-", ""), "(", ""), ")", ""), ".", "")
-    let waNum = len(waClean) == 10 ? "91" + waClean : waClean
+    let waIntl = startsWith(trim(dialNum), "+") || startsWith(waClean, "00")
+    let waNum = !waIntl ? "" : startsWith(waClean, "00") ? drop(waClean, 2) : waClean
     Row {
       fill: width; align: center; gap: 8; padding: [10, 8]; radius: 14 * corners; background: cardBg
       onTap: calls("contact", p.source)
@@ -797,7 +798,7 @@ panel "App Drawer Plus" {
         Column {
           weight: 1
           Text { text: "Customize Drawer"; style: title; bold: true; color: foreground }
-          Text { text: "v3.3 · Style, Grid, Search & Vault"; style: small; color: muted }
+          Text { text: "v3.4 · Style, Grid, Search & Vault"; style: small; color: muted }
         }
         Text {
           text: "Done"; style: small; bold: true; color: foreground; padding: [14, 8]; radius: 10 * corners
@@ -840,9 +841,9 @@ panel "App Drawer Plus" {
             gap: 8; padding: [12, 10]; radius: 14 * corners; background: cardBg; border: 1; borderColor: alpha(border, 0.75)
             Text { text: "DRAWER STYLE"; fontSize: 11; bold: true; color: muted }
             for st in [
-              {id: "pixel", name: "Pixel Vertical", desc: "Classic vertical grid with pinned row & sections"},
-              {id: "ios", name: "iOS App Library", desc: "2-column categorized folders with 3+4 icon layout"},
-              {id: "samsung", name: "Samsung One UI Paged", desc: "Paged horizontal grid with bottom page dots"}
+              {id: "pixel", name: "Vertical grid", desc: "Classic vertical grid with pinned row & sections"},
+              {id: "ios", name: "Library folders", desc: "2-column categorized folders with 3+4 icon layout"},
+              {id: "samsung", name: "Paged grid", desc: "Paged horizontal grid with bottom page dots"}
             ] key st.id {
               let on = drawerStyle == st.id
               Row {
@@ -1012,7 +1013,7 @@ panel "App Drawer Plus" {
                 {id: "pinned", label: "Pinned apps row", on: showPinned},
                 {id: "cats", label: "Auto categories", on: showCategories},
                 {id: "flat", label: "Flatten sections (A–Z)", on: flattenSections},
-                {id: "alpha", label: "Swipeable A–Z rail (Pixel)", on: showAlphaBar},
+                {id: "alpha", label: "Swipeable A–Z rail", on: showAlphaBar},
                 {id: "color", label: "Sort by icon color", on: sortByColor}
               ] key opt.id {
                 Text {
@@ -1303,7 +1304,8 @@ panel "App Drawer Plus" {
             }
           }
 
-          Row {
+          if vaultSettingsUnlocked {
+            Row {
             align: center; padding: [4, 2]
             Spacer { weight: 1 }
             Text {
@@ -1328,6 +1330,7 @@ panel "App Drawer Plus" {
                   appSearchRows = 2; contactLimit = 5; confirmReset = false; toast = "Drawer reset to defaults"
                 } else { confirmReset = true }
               }
+            }
             }
           }
         }
