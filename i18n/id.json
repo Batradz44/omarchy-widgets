@@ -1128,6 +1128,14 @@
         "description": "A live 3D globe of world news, conflicts and disasters, scored by threat level, with a classified feed, live channels, a daily brief, alerts and an AI analyst (TypeSafe, with your own key)."
       }
     },
+    "gkn06/timer": {
+      "name": "pengatur waktu",
+      "description": "Pengatur waktu mundur dengan isian menit dan detik, detak di sepuluh detik terakhir, dan bunyi alarm",
+      "source": {
+        "name": "timer",
+        "description": "Countdown timer with minute/second entry, a ten-second tick and an alarm buzz"
+      }
+    },
     "goroh88-ai/battery-temperature": {
       "name": "Suhu",
       "description": "Widget kecil suhu baterai, dengan pengaturan dalam bahasa Rusia",
@@ -4282,6 +4290,14 @@
         "description": "Cypherpunk retro party raffle with dot-matrix pyrotechnics — draws without repeating for year-end gatherings."
       }
     },
+    "brunocorisco86/docx-pdf": {
+      "name": "docx-pdf",
+      "description": "Ubah file .docx dan .doc ke PDF lewat LibreOffice, jelajahi folder Arch dan Android, lalu bagikan PDF.",
+      "source": {
+        "name": "docx-pdf",
+        "description": "Convert .docx and .doc files to PDF via LibreOffice, browse Arch and Android folders, and share PDFs."
+      }
+    },
     "brunozer0/cinearchive": {
       "name": "CineArchive",
       "description": "Perpustakaan film pribadimu dari feed RSS publik Letterboxd: film terbaru, rak, double feature, catatan harian, dan statistik.",
@@ -5254,10 +5270,10 @@
     },
     "hemendrasinghshekhawat/quick-draw": {
       "name": "akses cepat",
-      "description": "Wajah launcher terinspirasi KISS dengan pencarian berbasis riwayat, kalkulator langsung, sakelar sistem, pintasan aplikasi, tag yang bisa diedit, dan pencarian lintas sumber",
+      "description": "Cari aplikasi, kontak, acara, dan notifikasi dalam satu pencarian. Sematkan tag, hitung langsung, dan ubah pengaturan dari layar utama bergaya KISS.",
       "source": {
         "name": "quick draw",
-        "description": "A KISS-inspired launcher face with history-first search, inline calculator, system toggles, app shortcuts, editable tags and cross-source search"
+        "description": "Find apps, contacts, events and notifications in one search. Pin tags, calculate inline and toggle settings from a KISS-inspired home screen."
       }
     },
     "hermes-os/arcade": {
