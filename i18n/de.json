@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "black mage",
-      "description": "Ein Pixel-Rollenspiel (RPG) für den Startbildschirm: Magier, Bogenschützin, Druide oder Ritter ziehen durch drei Länder und Dungeons. Das Zuhause reagiert auf Wetter, Musik, Mails und Kalender.",
+      "description": "Pixel-RPG für den Startbildschirm: Magier, Bogenschützin, Druide oder Ritter ziehen durch vier Länder, Dungeons und Bosskämpfe bis auf die Spitze. Das Zuhause folgt Wetter, Musik, Mails, Kalender.",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "video-hintergründe",
+      "description": "Macht aus Videos auf deinem Handy animierte Hintergründe für Startbildschirm und Sperrbildschirm, zeigt die gewählten und lässt dich sie löschen",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {

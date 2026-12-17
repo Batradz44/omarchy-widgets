@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "kara büyücü",
-      "description": "Ana ekranın için piksel sanatlı bir RPG: bir büyücü, okçu, druid ya da şövalye üç diyarı gezer, zindanlara dalar ve boss'larla savaşır. Ev; hava durumuna, müziğine, e-postana ve takvimine tepki verir.",
+      "description": "Ana ekran için piksel sanatlı RPG: bir büyücü, okçu, druid ya da şövalye dört diyarı, zindanları ve boss'ları geçip Kule'ye tırmanır. Ev; havaya, müziğine, e-postana ve takvimine tepki verir.",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "video duvar kâğıtları",
+      "description": "Telefonundaki videoları ana ekran ve kilit ekranı için hareketli duvar kâğıtlarına dönüştürür, seçtiklerini gösterir ve silmene izin verir",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {

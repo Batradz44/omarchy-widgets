@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "black mage",
-      "description": "Gim RPG pixel art untuk layar utama: penyihir, pemanah, druid, atau ksatria menjelajahi tiga negeri, menyerbu dungeon, dan melawan bos. Rumah bereaksi pada cuaca, musik, email, dan kalendermu.",
+      "description": "Gim RPG pixel art untuk layar utama: penyihir, pemanah, druid, atau ksatria menjelajahi empat negeri, dungeon, dan bos, lalu mendaki Menara. Rumah bereaksi pada cuaca, musik, email, dan kalendermu.",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "wallpaper video",
+      "description": "Mengubah video dari ponselmu menjadi wallpaper animasi untuk layar utama dan layar kunci, menampilkan yang kamu pilih, dan bisa menghapusnya",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {

@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "black mage",
-      "description": "主屏幕上的像素风角色扮演游戏（RPG）：法师、弓箭手、德鲁伊或骑士走遍三片大陆，闯地牢、战首领。家园会随你的天气、音乐、邮件和日历变化。",
+      "description": "主屏幕上的像素风角色扮演游戏（RPG）：法师、弓箭手、德鲁伊或骑士走遍四片大陆，闯地牢、战首领、攀登尖塔。家园会随你的天气、音乐、邮件和日历变化。",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "视频壁纸",
+      "description": "把手机里的视频做成主屏幕和锁屏的动态壁纸，列出你选用的壁纸，也可以删除它们",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {

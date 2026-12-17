@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "mago negro",
-      "description": "Um RPG em pixel art para a tela inicial: um mago, arqueira, druida ou cavaleiro percorre três terras, invade masmorras e enfrenta chefes. A casa reage ao seu clima, música, e-mail e agenda.",
+      "description": "Um RPG em pixel art para a tela inicial: um mago, arqueira, druida ou cavaleiro percorre quatro terras, masmorras e chefes, e escala a Torre. A casa reage ao seu clima, música, e-mail e agenda.",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "papéis de parede de vídeo",
+      "description": "Transforma vídeos do seu celular em papéis de parede animados para a tela inicial e a de bloqueio, mostra os que você escolheu e permite apagá-los",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {

@@ -1922,10 +1922,10 @@
     },
     "madhermit/black-mage": {
       "name": "чёрный маг",
-      "description": "Пиксельная RPG для домашнего экрана: маг, лучница, друид или рыцарь странствует по трём землям, штурмует подземелья и бьётся с боссами. Дом реагирует на погоду, музыку, почту и календарь.",
+      "description": "Пиксельная RPG для домашнего экрана: маг, лучница, друид или рыцарь проходит четыре земли, подземелья и боссов и поднимается на Шпиль. Дом реагирует на погоду, музыку, почту и календарь.",
       "source": {
         "name": "black mage",
-        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks three lands, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
+        "description": "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -4216,6 +4216,14 @@
       "source": {
         "name": "rail rush",
         "description": "Rail Rush: full-screen 3D endless runner with original heroes, patrol drones, hoverboards, upgrades, and procedural synth music"
+      }
+    },
+    "alexanderalimp/video-wallpapers": {
+      "name": "видео-фоны",
+      "description": "Превращает видео с телефона в анимированные фоны для главного экрана и экрана блокировки, показывает выбранные и позволяет их удалить",
+      "source": {
+        "name": "video wallpapers",
+        "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
     "alqtest/miami-night-call": {
