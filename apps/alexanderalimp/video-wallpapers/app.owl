@@ -1,5 +1,5 @@
 app "video wallpapers" {
-  meta { owl: 32; description: "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"; version: "1.1.0"; license: "GPL-3.0-only"; category: "home" }
+  meta { owl: 32; description: "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"; version: "1.1.1"; license: "GPL-3.0-only"; category: "home" }
 
   requires { pacman: ["ffmpeg", "python"] }
 
@@ -641,7 +641,7 @@ echo ok
 """) every 5m timeout 30s
 
   // Videos found in the phone folders (omalauncher) and in Linux folders like ~/Downloads, as JSON.
-  source vids = cmd("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper list 2>/dev/null || echo null") every 30s json timeout 20s
+  source vids = cmd("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper list 2>/dev/null || echo null") every 5m json timeout 20s
   // Saved video wallpapers, and which ones home and lock use now: {items: [{file, title, meta, thumb, home, lock}], ...}
   source saved = cmd("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper wallpapers 2>/dev/null || echo null") every 30s json timeout 20s
   // The running/last conversion: {id, phase: starting/working/done/error, step, pct, ...result}
@@ -860,6 +860,7 @@ echo ok
                     onTap: {
                       useFile = ""
                       run("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper set ${sh(w.file)} home >/dev/null 2>&1")
+                      refresh()
                       haptic()
                     }
                   }
@@ -868,6 +869,7 @@ echo ok
                     onTap: {
                       useFile = ""
                       run("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper set ${sh(w.file)} lock >/dev/null 2>&1")
+                      refresh()
                       haptic()
                     }
                   }
@@ -876,6 +878,7 @@ echo ok
                     onTap: {
                       useFile = ""
                       run("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper set ${sh(w.file)} both >/dev/null 2>&1")
+                      refresh()
                       haptic()
                     }
                   }
@@ -898,6 +901,7 @@ echo ok
                       let f = w.file
                       delFile = ""
                       run("VW_LANG=${sh(lang())} ~/.local/bin/video-wallpaper delete ${sh(f)} >/dev/null 2>&1")
+                      refresh()
                       haptic()
                     }
                   }
