@@ -2,7 +2,7 @@ app "docx-pdf" {
   meta {
     owl: 17
     description: "Convert .docx and .doc files to PDF via LibreOffice, browse Arch and Android folders, and share PDFs."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "productivity"
   }
@@ -144,7 +144,7 @@ entries.sort(key=lambda x: (0 if x["isDir"] else (1 if x["ext"] == "docx" else 2
 print(json.dumps({"dir": cur, "home": home, "parent": os.path.dirname(cur), "entries": entries[:300]}))
 """
 
-  source listing = cmd("python3 -c ${sh(listingPy)} ${sh(currentDir)}") every 10s json
+  source listing = cmd("python3 -c ${sh(listingPy)} ${sh(currentDir)}") every 60s json
 
   source recentFiles = cmd("""python3 -c '
 import json, os
@@ -193,7 +193,7 @@ for base, label in roots:
             })
 items.sort(key=lambda x: (0 if x["ext"] == "docx" else 1, -x["mtime"]))
 print(json.dumps(items[:150]))
-'""") every 10s json
+'""") every 60s json
 
   let isAtRoot = currentDir == rootDir || (tab == "arch" && listing != null && currentDir == listing.home)
   let parentTarget = listing == null ? rootDir : (tab == "arch" && listing.parent == listing.home ? "~" : (listing.parent ?? rootDir))
@@ -255,6 +255,7 @@ print(json.dumps({"ok": True, "path": pdf, "dir": out, "name": os.path.basename(
         // Picker closed without selecting a file
       } else {
         lastPdf = r
+        refresh()
       }
     } else {
       lastPdf = {ok: false, errCode: "convert_failed"}
