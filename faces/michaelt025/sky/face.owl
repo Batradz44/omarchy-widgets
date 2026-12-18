@@ -2,12 +2,23 @@ face "sky" {
   // The real sky over you, right now: where every star, planet and the moon stands is worked out on the phone from the
   // time and your place. Tap a star for its name, a letter to turn around, drag the slider to move through the day.
   // Stars: the HYG database (astronexus, CC BY-SA 4.0). Planets: JPL's approximate elements, good to a fraction of a degree.
-  meta { owl: 23; description: "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"; version: "1.0.0"; license: "CC-BY-SA-4.0"; category: "fun" }
+  meta { owl: 23; description: "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"; version: "1.0.1"; license: "CC-BY-SA-4.0"; category: "fun" }
 
   source now = clock every 30s
   source modes = android.modes
   source here = android.location
   source wx = http("https://wttr.in/?format=j1") every 30m timeout 15s json
+
+  // Night colors of its own: the sky is dark in every theme, light ones too.
+  let ground = #0b1024
+  let ink = #e6e9f5
+  let faint = #8f99b8
+  let glow = #7aa2f7
+  let amber = #ff9e64
+  let rose = #bb9af7
+  let gold = #e0af68
+  let rust = #f7768e
+  let pale = #ffffff
 
   edge: true
   padding: 0
@@ -187,7 +198,7 @@ face "sky" {
   let named = names.filter(n => onScreen[n[0]] != null).map(n => {n: n[1], h: starsUp[n[0]], kind: "star", x: onScreen[n[0]][0], y: onScreen[n[0]][1], mag: S[n[0]][3]})
 
   let twinklers = named.filter(b => b.mag < 1.7 && b.x > 0 && b.x < W).map((b, i) => {x: b.x, y: b.y, k: 2.2 - b.mag, w: 2.1 + hash(i) * 2, p: i * 5})
-  let spark = alpha(white, 0.4 * dim)
+  let spark = alpha(pale, 0.4 * dim)
 
   // ---- what was tapped ----
   state pick = ""
@@ -198,8 +209,8 @@ face "sky" {
   let night = sun[2] < -0.3 ? "dark sky" : sun[2] < -0.015 ? "twilight" : "daylight"
   state lines = true persist
 
-  let paint = {sun: yellow, moon: white, mercury: mix(white, muted, 0.4), venus: mix(yellow, white, 0.7), mars: mix(red, orange, 0.4), jupiter: mix(orange, white, 0.55), saturn: mix(yellow, white, 0.35)}
-  let tints = [mix(#9db8ff, white, 0.35), mix(#fff4e6, white, 0.4), #ffc38f]
+  let paint = {sun: gold, moon: pale, mercury: mix(pale, faint, 0.4), venus: mix(gold, pale, 0.7), mars: mix(rust, amber, 0.4), jupiter: mix(amber, pale, 0.55), saturn: mix(gold, pale, 0.35)}
+  let tints = [mix(#9db8ff, pale, 0.35), mix(#fff4e6, pale, 0.4), #ffc38f]
 
   Box {
     fill: true
@@ -211,7 +222,7 @@ face "sky" {
       fallback: #05070f
       uniforms: {
         geo: [cx / W, cy / W, F / W], fwd: fwd, side: side, top: top, sun: sun, moon: [moon[0], moon[1], moon[2], lit], day: day,
-        place: [cL, sL, cP, sP], base: background, tint: accent, warm: orange, rose: magenta
+        place: [cL, sL, cP, sP], base: ground, tint: glow, warm: amber, rose: rose
       }
       code: """
         uniform float3 geo; uniform float3 fwd; uniform float3 side; uniform float3 top;
@@ -312,10 +323,10 @@ face "sky" {
           let a = onScreen[l[0]]
           let b = onScreen[l[1]]
           if a != null && b != null && max(a[0], b[0]) > 0 && min(a[0], b[0]) < W {
-            line(a[0], a[1], b[0], b[1], stroke: alpha(accent, 0.55 * dim), width: 1)
+            line(a[0], a[1], b[0], b[1], stroke: alpha(glow, 0.55 * dim), width: 1)
           }
         }
-        for f in figures.filter(b => b.n == pick) { text(f.n, f.x, f.y, size: 10, color: alpha(foreground, dim), align: center, letterSpacing: 1.5) }
+        for f in figures.filter(b => b.n == pick) { text(f.n, f.x, f.y, size: 10, color: alpha(ink, dim), align: center, letterSpacing: 1.5) }
       }
       for i in drawn {
         let s = S[i]
@@ -325,7 +336,7 @@ face "sky" {
         circle(at[0], at[1], r, fill: alpha(tints[s[4]], dim * clamp(1.15 - s[3] * 0.14, 0.45, 1)))
       }
       for s in named.filter(b => b.n == pick) {
-        text(s.n, s.x + 8, s.y + 9, size: 9, color: alpha(foreground, 0.75 * dim))
+        text(s.n, s.x + 8, s.y + 9, size: 9, color: alpha(ink, 0.75 * dim))
       }
     }
 
@@ -338,7 +349,7 @@ face "sky" {
         line(s.x, s.y - k, s.x, s.y + k, stroke: spark, width: 0.8)
       }
       if target0 != null {
-        circle(target0.x, target0.y, 17 + 1.5 * sin(time * 3), stroke: alpha(foreground, 0.8), width: 1.2)
+        circle(target0.x, target0.y, 17 + 1.5 * sin(time * 3), stroke: alpha(ink, 0.8), width: 1.2)
       }
     }
 
@@ -360,14 +371,14 @@ face "sky" {
           }
         } else if b.n == "sun" {
           circle(b.x, b.y, 60, fill: radial(b.x, b.y, 60, [alpha(c, 0.6), transparent]))
-          circle(b.x, b.y, 15, fill: mix(c, white, 0.6))
+          circle(b.x, b.y, 15, fill: mix(c, pale, 0.6))
         } else {
           let r = b.n == "venus" ? 4.6 : b.n == "jupiter" ? 4.2 : b.n == "mercury" ? 2.4 : 3.2
           circle(b.x, b.y, r * 4, fill: radial(b.x, b.y, r * 4, [alpha(c, 0.5 * dim), transparent]))
           circle(b.x, b.y, r, fill: alpha(c, 0.35 + 0.65 * dim))
           if b.n == "saturn" { rotate(-20, b.x, b.y) { line(b.x - 7.5, b.y, b.x + 7.5, b.y, stroke: alpha(c, 0.8), width: 1.3) } }
         }
-        if b.n == pick { text(b.n, b.x, b.y + (b.n == "moon" || b.n == "sun" ? 25 : 16), size: 11, color: mix(c, foreground, 0.3), align: center, bold: true) }
+        if b.n == pick { text(b.n, b.x, b.y + (b.n == "moon" || b.n == "sun" ? 25 : 16), size: 11, color: mix(c, ink, 0.3), align: center, bold: true) }
       }
     }
 
@@ -392,13 +403,13 @@ face "sky" {
         Column {
           weight: 1
           gap: 0
-          Text { spans: [fmtTime(t, "HH"), {text: ":", color: accent}, fmtTime(t, "mm")]; fontSize: 40; fontWeight: 200 }
-          Text { text: "${lower(fmtTime(t, "EEEE d MMMM"))} · ${place.name}"; style: small; color: alpha(foreground, 0.75); maxLines: 1 }
+          Text { spans: [fmtTime(t, "HH"), {text: ":", color: glow}, fmtTime(t, "mm")]; color: ink; fontSize: 40; fontWeight: 200 }
+          Text { text: "${lower(fmtTime(t, "EEEE d MMMM"))} · ${place.name}"; style: small; color: alpha(ink, 0.75); maxLines: 1 }
         }
-        Text { text: lines ? "lines on" : "lines off"; style: small; color: lines ? accent : alpha(foreground, 0.6); padding: [10, 8]; onTap: lines = !lines }
+        Text { text: lines ? "lines on" : "lines off"; style: small; color: lines ? glow : alpha(ink, 0.6); padding: [10, 8]; onTap: lines = !lines }
       }
       if here != null && !here.granted && found == null {
-        Text { text: "use my location"; style: small; color: accent; padding: [0, 8]; onTap: location("request") }
+        Text { text: "use my location"; style: small; color: glow; padding: [0, 8]; onTap: location("request") }
       }
 
       Spacer { weight: 1 }
@@ -408,16 +419,16 @@ face "sky" {
         gap: 2
         height: 46
         if target0 != null {
-          Text { text: target0.n; bold: true; fontSize: 17; maxLines: 1 }
+          Text { text: target0.n; color: ink; bold: true; fontSize: 17; maxLines: 1 }
           Text {
             text: "${target0.kind == "moon" ? "${phase}, ${round(lit * 100)}% lit" : target0.kind}${target0.mag != null ? " · magnitude ${fixed(target0.mag, 1)}" : ""} · ${round(deg(asin(target0.h[2])))}° up in the ${winds[int((deg(atan2(target0.h[0], target0.h[1])) + 382.5) % 360 / 45)]}"
-            style: small; color: alpha(foreground, 0.75); maxLines: 1
+            style: small; color: alpha(ink, 0.75); maxLines: 1
           }
         } else {
-          Text { text: "${night} · facing ${winds[int((heading + 22.5) % 360 / 45)]}"; style: small; color: alpha(foreground, 0.75); maxLines: 1 }
+          Text { text: "${night} · facing ${winds[int((heading + 22.5) % 360 / 45)]}"; style: small; color: alpha(ink, 0.75); maxLines: 1 }
           Row {
             gap: 14
-            if len(up) == 0 { Text { text: "no planets up, only stars"; style: small; color: muted } }
+            if len(up) == 0 { Text { text: "no planets up, only stars"; style: small; color: faint } }
             for b in up.filter(b => b.n != "sun" || day > 0.5).take(6) key b.n {
               Text { text: b.n; style: small; bold: true; color: get(paint, b.n); padding: [0, 3]; onTap: { target = (deg(atan2(b.h[0], b.h[1])) + 360) % 360; pick = b.n } }
             }
@@ -430,8 +441,8 @@ face "sky" {
         for w in [["N", 0], ["E", 90], ["S", 180], ["W", 270]] {
           Text {
             text: w[0]; align: center; weight: 1; padding: [0, 9]; bold: true
-            color: abs((target - w[1] + 540) % 360 - 180) < 30 ? background : foreground
-            background: abs((target - w[1] + 540) % 360 - 180) < 30 ? accent : alpha(foreground, 0.08)
+            color: abs((target - w[1] + 540) % 360 - 180) < 30 ? ground : ink
+            background: abs((target - w[1] + 540) % 360 - 180) < 30 ? glow : alpha(ink, 0.08)
             radius: 10 * corners
             onTap: { target = w[1]; pick = ""; haptic("light") }
           }
@@ -440,8 +451,8 @@ face "sky" {
       Row {
         align: center
         gap: 12
-        Slider { weight: 1; height: 34; min: -12; max: 12; step: 0.25; value: shift; live: true; color: accent; track: alpha(foreground, 0.15); onChange: shift = value }
-        Text { text: shift == 0 ? "now" : "${shift > 0 ? "+" : "-"}${fmtDuration(abs(shift) * 3600)}"; width: 62; align: end; style: small; color: shift == 0 ? muted : accent; padding: [0, 8]; onTap: shift = 0 }
+        Slider { weight: 1; height: 34; min: -12; max: 12; step: 0.25; value: shift; live: true; color: glow; track: alpha(ink, 0.15); onChange: shift = value }
+        Text { text: shift == 0 ? "now" : "${shift > 0 ? "+" : "-"}${fmtDuration(abs(shift) * 3600)}"; width: 62; align: end; style: small; color: shift == 0 ? faint : glow; padding: [0, 8]; onTap: shift = 0 }
       }
       Spacer { height: (screenInset ?? 24) + 6 }
     }
