@@ -1,7 +1,7 @@
 widget "brook trout" {
-  meta { owl: 23; description: "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"; version: "3.0"; license: "MIT"; category: "fun" }
-  // Smooth 30 fps during feeding rises; lively 24 fps (12 on battery saver) for the plunging stream.
-  fps: active ? 30 : modes.saver ? 12 : 24
+  meta { owl: 23; description: "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"; version: "3.0.1"; license: "MIT"; category: "fun" }
+  // 30 fps while the trout feed, 20 for the idle stream, 10 on battery saver.
+  fps: modes.saver ? 10 : active ? 30 : 20
   source modes = android.modes
   size: 6x3
   minSize: 2x2
