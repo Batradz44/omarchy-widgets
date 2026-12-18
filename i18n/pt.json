@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/sun": {
+      "name": "sol",
+      "description": "Atividade solar em pixel art: manchas solares, erupções, vento solar em direção à Terra e tempestades geomagnéticas",
+      "source": {
+        "name": "sun",
+        "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
+      }
+    },
     "aikudev/ask-chatgpt": {
       "name": "barra de perguntas",
       "description": "Uma barra elegante que envia sua pergunta digitada ou ditada ao ChatGPT (chatgpt.com) ou abre o app do ChatGPT, com ditado por voz que para sozinho",
@@ -4370,6 +4378,14 @@
         "description": "Carve down an endless pixel-art mountain. Race through slalom gates, catch air off ski jumps, and dodge a yeti, a brown bear, an avalanche, and a snowmobile chase."
       }
     },
+    "dgtwt/sudoku-for-kids": {
+      "name": "sudoku para crianças",
+      "description": "Um sudoku 4×4 para crianças com números, símbolos ou cores e três níveis de dificuldade.",
+      "source": {
+        "name": "Sudoku for kids",
+        "description": "A 4×4 Sudoku game for kids with numbers, symbols, or colors and three difficulty levels."
+      }
+    },
     "dgtwt/twinmark": {
       "name": "Twinmark",
       "description": "Um jogo de cartas na horizontal com símbolos originais. Encontre o único símbolo em comum entre as duas cartas e toque nele para pontuar e virar a carta.",
@@ -5522,6 +5538,14 @@
       "source": {
         "name": "Network",
         "description": "View IP addresses, VPN status, Wi-Fi, mobile data, and Bluetooth audio, and run ping checks. The public IP comes from ipify.org."
+      }
+    },
+    "michaelt025/sky": {
+      "name": "céu",
+      "description": "O céu real acima de você agora: estrelas, constelações, planetas, a lua e a Via Láctea",
+      "source": {
+        "name": "sky",
+        "description": "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"
       }
     },
     "monoidxs/ronin": {

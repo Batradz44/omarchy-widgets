@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/sun": {
+      "name": "güneş",
+      "description": "Piksel sanatıyla güneş etkinliği: güneş lekeleri, parlamalar, Dünya'ya doğru güneş rüzgârı ve jeomanyetik fırtınalar",
+      "source": {
+        "name": "sun",
+        "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
+      }
+    },
     "aikudev/ask-chatgpt": {
       "name": "soru çubuğu",
       "description": "Yazdığın ya da dikte ettiğin soruyu ChatGPT'ye (chatgpt.com) gönderen veya ChatGPT uygulamasını açan şık bir soru çubuğu; kendiliğinden duran sesli dikteyle",
@@ -4370,6 +4378,14 @@
         "description": "Carve down an endless pixel-art mountain. Race through slalom gates, catch air off ski jumps, and dodge a yeti, a brown bear, an avalanche, and a snowmobile chase."
       }
     },
+    "dgtwt/sudoku-for-kids": {
+      "name": "çocuklar için sudoku",
+      "description": "Çocuklar için sayılar, semboller veya renklerle oynanan, üç zorluk seviyeli 4×4 Sudoku oyunu.",
+      "source": {
+        "name": "Sudoku for kids",
+        "description": "A 4×4 Sudoku game for kids with numbers, symbols, or colors and three difficulty levels."
+      }
+    },
     "dgtwt/twinmark": {
       "name": "Twinmark",
       "description": "Özgün sembollerle yatay bir kart oyunu. İki kartta ortak olan tek sembolü bul, puan almak ve o kartı çevirmek için ona dokun.",
@@ -5522,6 +5538,14 @@
       "source": {
         "name": "Network",
         "description": "View IP addresses, VPN status, Wi-Fi, mobile data, and Bluetooth audio, and run ping checks. The public IP comes from ipify.org."
+      }
+    },
+    "michaelt025/sky": {
+      "name": "gökyüzü",
+      "description": "Şu anda üzerindeki gerçek gökyüzü: yıldızlar, takımyıldızlar, gezegenler, ay ve Samanyolu",
+      "source": {
+        "name": "sky",
+        "description": "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"
       }
     },
     "monoidxs/ronin": {
