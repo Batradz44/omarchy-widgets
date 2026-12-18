@@ -528,6 +528,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "cmw-max/brook-trout": {
+      "name": "溪鳟",
+      "description": "奔流的山间溪水，有像素风溪鳟、长满青苔的巨石和倒下的树枝。轻点投下一只蜉蝣，它们会浮上来吃",
+      "source": {
+        "name": "brook trout",
+        "description": "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "动漫清单",
       "description": "你的待看和在看动漫，带集数进度和封面，来自公开的 MyAnimeList 或 AniList 个人主页",

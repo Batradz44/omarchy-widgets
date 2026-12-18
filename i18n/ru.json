@@ -528,6 +528,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "cmw-max/brook-trout": {
+      "name": "ручьевая форель",
+      "description": "Бурный горный ручей с пиксельной форелью, замшелыми валунами и упавшей веткой. Коснитесь, чтобы бросить подёнку, и рыбы поднимутся за ней",
+      "source": {
+        "name": "brook trout",
+        "description": "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "список аниме",
       "description": "Аниме, которые вы хотите посмотреть и смотрите сейчас: прогресс по сериям и обложки из открытого профиля MyAnimeList или AniList",

@@ -528,6 +528,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "cmw-max/brook-trout": {
+      "name": "ikan trout sungai",
+      "description": "Sungai gunung yang deras dengan ikan trout pixel art, batu berlumut, dan dahan tumbang. Ketuk untuk menjatuhkan lalat capung yang akan mereka santap di permukaan",
+      "source": {
+        "name": "brook trout",
+        "description": "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "daftar anime",
       "description": "Daftar anime yang ingin dan sedang kamu tonton, dengan progres episode dan gambar sampul, dari profil publik MyAnimeList atau AniList",

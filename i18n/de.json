@@ -528,6 +528,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "cmw-max/brook-trout": {
+      "name": "bachsaibling",
+      "description": "Ein rauschender Gebirgsbach mit Pixel-Bachsaiblingen, moosigen Felsen und einem umgestürzten Ast. Tippen lässt eine Eintagsfliege fallen, nach der sie aufsteigen",
+      "source": {
+        "name": "brook trout",
+        "description": "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "anime-liste",
       "description": "Deine Anime-Merkliste und was du gerade schaust, mit Folgenfortschritt und Bildern, aus einem öffentlichen MyAnimeList- oder AniList-Profil",

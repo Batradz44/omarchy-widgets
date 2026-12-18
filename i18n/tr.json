@@ -528,6 +528,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "cmw-max/brook-trout": {
+      "name": "dere alabalığı",
+      "description": "Piksel alabalıklar, yosunlu kayalar ve devrilmiş bir dalla coşkun bir dağ deresi. Dokununca bir mayıs sineği düşer, balıklar yemek için yüzeye çıkar",
+      "source": {
+        "name": "brook trout",
+        "description": "A plunging mountain stream with pixel-art brook trout, mossy boulders, and a downed tree branch. Tap to drop a mayfly they rise to eat"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "anime listesi",
       "description": "İzlemek istediğin ve izlediğin animeler, bölüm ilerlemesi ve kapak görselleriyle, herkese açık bir MyAnimeList veya AniList profilinden",
