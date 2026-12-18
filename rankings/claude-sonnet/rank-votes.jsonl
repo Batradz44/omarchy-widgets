@@ -5777,3 +5777,13 @@
 {"a": "gkn06/timer", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 83, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "gkn06/timer", "b": "ghostonthe3rdfloor/folder", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 83, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "gkn06/timer", "b": "bauliere/surco", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 83, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cmw-max/brook-trout", "b": "reymarch995/cava-visualizer", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "cmw-max/brook-trout", "b": "mitm-zxc/pixel-8-ball", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "cmw-max/brook-trout", "b": "madmasx/duolingo", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "cmw-max/brook-trout", "b": "luhdrowsey/facts", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "cmw-max/brook-trout", "b": "aikudev/dev-pet", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "cmw-max/brook-trout", "b": "franixx88/black-hole", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 84, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cmw-max/brook-trout", "b": "bauliere/orbita", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 84, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cmw-max/brook-trout", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "cmw-max/brook-trout", "b": "madmasx/dino", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 84, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "cmw-max/brook-trout", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 84, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
