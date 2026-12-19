@@ -1,5 +1,5 @@
 widget "Weather companion" {
-  meta { owl: 23; description: "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."; version: "5.2.2"; license: "MIT"; category: "world" }
+  meta { owl: 23; description: "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."; version: "5.2.3"; license: "MIT"; category: "world" }
   requires { pacman: [] }
 
   strings {
@@ -673,7 +673,8 @@ widget "Weather companion" {
   let sky = description == null ? "#364861" : storm ? "#2D3049" : twilight ? (night ? "#594969" : "#A87479") : night ? "#192742" : snow || fog ? "#90ABB8" : rain || code == 3 ? "#647E93" : "#527EAB"
 
   let festival = (treeMonth == 1 && holidayDay == 1) || (treeMonth == 12 && (holidayDay == 25 || holidayDay == 31)) || (treeMonth == 10 && holidayDay == 31)
-  let tintTemp = temperature == null ? foreground : temperature < 5 ? "#9CD6FF" : temperature < 15 ? "#87DAD8" : temperature < 25 ? "#B8DF95" : temperature < 32 ? "#FFBE74" : "#FF887A"
+  // Mixed with the text color, so it reads on light themes too.
+  let tintTemp = temperature == null ? foreground : mix(temperature < 5 ? "#9CD6FF" : temperature < 15 ? "#87DAD8" : temperature < 25 ? "#B8DF95" : temperature < 32 ? "#FFBE74" : "#FF887A", foreground, 0.5)
   let duskAmount = solarHours ? clamp(1 - min(abs(solarClock - riseTime), abs(solarClock - setTime)) / 3600, 0, 1) : 0
   let horizon = mix(mix(sky, night ? "#68739A" : "#D0EBEE", storm ? 0.18 : 0.65), sunStep < 8 ? "#FFBE98" : "#FF9765", duskAmount)
   on code { if !modes.saver { oldSky = previousSky; fadeSky = 1 } }
