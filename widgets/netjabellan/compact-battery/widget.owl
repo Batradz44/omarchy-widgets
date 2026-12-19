@@ -1,7 +1,7 @@
 widget "Compact Battery" {
   meta {
     owl: 16
-    version: "1.0.0"
+    version: "1.0.1"
     license: "MIT"
     description: "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
     category: "system"
@@ -171,7 +171,7 @@ widget "Compact Battery" {
   let tempLabel = b.temp == null ? "—°C" : "${round(b.temp)}°C"
   let heat = b.temp == null ? muted : (b.temp < 15 ? #74bfff : (b.temp < 35 ? #63ffad : (b.temp < 40 ? #ffda65 : (b.temp < 45 ? #ff973f : #ff5055))))
   state alternate = false
-  every 5s { if cols == 1 && rows == 1 { alternate = !alternate } }
+  every 5s { if (tileWidth ?? 999) < 120 && (tileHeight ?? 999) < 150 { alternate = !alternate } }
   onTap: screen()
   Canvas {
     fill: width; weight: 1
@@ -351,7 +351,7 @@ widget "Compact Battery" {
       }
       Row {
         Text { text: str.temp; weight: 1 }
-        Text { text: b.temp == null ? "—" : "${b.temp} °C"; color: heat }
+        Text { text: b.temp == null ? "—" : "${b.temp} °C"; color: mix(heat, foreground, 0.5) }
       }
       Row {
         Text { text: str.amps; weight: 1 }
