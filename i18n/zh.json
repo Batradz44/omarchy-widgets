@@ -456,6 +456,14 @@
         "description": "Bluetooth earbuds & audio output hub with progressive device-specific battery gauges, LED dot-matrix media ticker, output switcher, and a full-screen volume studio."
       }
     },
+    "brunocorisco86/canary-mine": {
+      "name": "矿井金丝雀",
+      "description": "比特币预警：检查任意 BTC 地址的余额、转出记录以及公钥是否已暴露。",
+      "source": {
+        "name": "canary mine",
+        "description": "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
+      }
+    },
     "brunozer0/cinearchive-recently-watched": {
       "name": "CineArchive — 最近观看",
       "description": "你在 Letterboxd 上记录的最近三部电影，来自其公开 RSS 订阅。",
@@ -678,6 +686,14 @@
       "source": {
         "name": "Chroma Clock",
         "description": "Digits smoothly morph at each tick as gradients drift behind them. Outlines adapted from Adnan A M's TimelyTextView, inspired by Sriram Ramasubramanian's Number Tweening."
+      }
+    },
+    "dgtwt/giveaway-watch": {
+      "name": "免费游戏守望",
+      "description": "Epic Games 当前和已公布的限时免费游戏，附图片和领取截止时间。仅显示限时免费的游戏。",
+      "source": {
+        "name": "giveaway watch",
+        "description": "Current and announced Epic Games giveaways, with artwork and claim deadlines. Only temporarily free games."
       }
     },
     "dh6k/game-of-life": {
@@ -2296,6 +2312,14 @@
         "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
+    "netjabellan/compact-battery": {
+      "name": "紧凑电池",
+      "description": "小巧可调大小的像素风小部件，一眼查看电池电量、功率和温度。点按查看详细读数。",
+      "source": {
+        "name": "Compact Battery",
+        "description": "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
+      }
+    },
     "netjabellan/fusion-4096": {
       "name": "Fusion 4096",
       "description": "合并相同方块，冲击 4096。",
@@ -2306,10 +2330,10 @@
     },
     "netjabellan/weather-companion": {
       "name": "天气伙伴",
-      "description": "像素风小兵会根据当地天气换装。点按查看逐小时和每日预报。",
+      "description": "在一个地方查看所有天气信息，包括天气预报、空气质量和花粉浓度。像素小兵会根据天气换装，轻点他就会挥手。",
       "source": {
         "name": "Weather companion",
-        "description": "A pixel-art soldier dresses for your local weather. Tap for hourly and daily forecasts."
+        "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
     "nicomaure/chrome": {

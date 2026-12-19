@@ -456,6 +456,14 @@
         "description": "Bluetooth earbuds & audio output hub with progressive device-specific battery gauges, LED dot-matrix media ticker, output switcher, and a full-screen volume studio."
       }
     },
+    "brunocorisco86/canary-mine": {
+      "name": "madendeki kanarya",
+      "description": "Bitcoin için erken uyarı: herhangi bir BTC adresinin bakiyesini, çıkış işlemlerini ve açık anahtarının ifşa olup olmadığını denetler.",
+      "source": {
+        "name": "canary mine",
+        "description": "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
+      }
+    },
     "brunozer0/cinearchive-recently-watched": {
       "name": "CineArchive — son izlenenler",
       "description": "Letterboxd'a kaydettiğin son üç film, herkese açık RSS akışından.",
@@ -678,6 +686,14 @@
       "source": {
         "name": "Chroma Clock",
         "description": "Digits smoothly morph at each tick as gradients drift behind them. Outlines adapted from Adnan A M's TimelyTextView, inspired by Sriram Ramasubramanian's Number Tweening."
+      }
+    },
+    "dgtwt/giveaway-watch": {
+      "name": "bedava oyun nöbeti",
+      "description": "Epic Games’in şu anki ve duyurulan bedava oyunları, görselleri ve son alma tarihleriyle. Yalnızca geçici olarak ücretsiz oyunlar.",
+      "source": {
+        "name": "giveaway watch",
+        "description": "Current and announced Epic Games giveaways, with artwork and claim deadlines. Only temporarily free games."
       }
     },
     "dh6k/game-of-life": {
@@ -2296,6 +2312,14 @@
         "description": "Cyberpunk neon Snake game widget with animated shader grid, scanlines, gyroscope tilt, swipe and analog thumbstick controls, cryo slow-down bonus cores, and persistent high score"
       }
     },
+    "netjabellan/compact-battery": {
+      "name": "kompakt pil",
+      "description": "Pil şarjını, gücünü ve sıcaklığını kompakt, yeniden boyutlandırılabilir bir piksel sanatı widget ile bir bakışta gör. Ayrıntılı ölçümler için dokun.",
+      "source": {
+        "name": "Compact Battery",
+        "description": "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
+      }
+    },
     "netjabellan/fusion-4096": {
       "name": "Fusion 4096",
       "description": "Eşleşen taşları birleştir ve 4096'ya ulaş.",
@@ -2306,10 +2330,10 @@
     },
     "netjabellan/weather-companion": {
       "name": "Hava arkadaşı",
-      "description": "Piksel sanatı bir asker yerel havana göre giyinir. Saatlik ve günlük tahminler için dokun.",
+      "description": "Tüm hava durumu bilgileri tek yerde. Piksel asker havaya göre giyinir ve dokununca el sallar. Hava tahminini, hava kalitesini ve polen düzeyini kontrol et.",
       "source": {
         "name": "Weather companion",
-        "description": "A pixel-art soldier dresses for your local weather. Tap for hourly and daily forecasts."
+        "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
     "nicomaure/chrome": {
