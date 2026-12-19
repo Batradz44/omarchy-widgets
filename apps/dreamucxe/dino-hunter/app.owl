@@ -2,7 +2,7 @@ app "Dino Hunter" {
   meta {
     owl: 23
     description: "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
-    version: "0.5"
+    version: "0.5.1"
     license: "MIT"
     category: "games"
   }
@@ -14,7 +14,7 @@ app "Dino Hunter" {
   title: ""
   statusBar: false
   edge: true
-  fps: (mode == "play" || mode == "jet") && sheet == "" ? 60 : 30
+  fps: (mode == "play" || mode == "jet") && sheet == "" ? 60 : modes.saver ? 10 : 20
   back: mode == "play" || mode == "jet" || sheet != "" || mode == "armory" || mode == "dead" || mode == "clear"
   onBack: {
     if (mode == "play" || mode == "jet") && sheet == "" {
@@ -148,7 +148,7 @@ app "Dino Hunter" {
     "2": {name: "RAPTOR PACK", tag: "FLANKING PACK",rounds: 5, hp: 38, dmg: 9,  speed: 2.1,  r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 7, 2], gaps: [0.82, 0.70, 0.58, 0.48, 0.40], reward: 60, part: "fang",  boss: {name: "PACK LEADER", kind: "packleader", hp: 520, dmg: 20, speed: 1.95, r: 1.05, reach: 0.65, armour: 0.10}},
     "3": {name: "ANVIL RIDGE", tag: "ARMOURED HERD",rounds: 5, hp: 76, dmg: 14, speed: 1.70, r: 0.92, reach: 0.62, armour: 0.35, kind: "anky",   count: [3, 4, 4, 5, 2], gaps: [0.95, 0.84, 0.74, 0.64, 0.56], reward: 90, part: "plate", boss: {name: "ALPHA ANKYLOSAURUS", kind: "alpha", hp: 760, dmg: 26, speed: 1.50, r: 1.35, reach: 0.80, armour: 0.40}},
     "4": {name: "FOSSIL CREEK", tag: "RUINS & FALLEN TREES", rounds: 6, hp: 58, dmg: 12, speed: 1.90, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 7, 8, 0], gaps: [0.86, 0.74, 0.64, 0.55, 0.48, 0.42], reward: 130, part: "claw", boss: {name: "TYRANNOSAURUS REX", kind: "trex", hp: 1150, dmg: 34, speed: 1.70, r: 1.55, reach: 0.95, armour: 0.15}},
-    "5": {name: "TITAN VALLEY", tag: "THE SUPERSURSAURUS", rounds: 4, hp: 84, dmg: 16, speed: 1.95, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 0], gaps: [0.82, 0.70, 0.60, 0.50], reward: 190, part: "heart", boss: {name: "SUPERSURSAURUS", kind: "supersaurus", hp: 1600, dmg: 32, speed: 1.20, r: 2.20, reach: 1.10, armour: 0.20}},
+    "5": {name: "TITAN VALLEY", tag: "THE SUPERSAURUS", rounds: 4, hp: 84, dmg: 16, speed: 1.95, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 0], gaps: [0.82, 0.70, 0.60, 0.50], reward: 190, part: "heart", boss: {name: "SUPERSAURUS", kind: "supersaurus", hp: 1600, dmg: 32, speed: 1.20, r: 2.20, reach: 1.10, armour: 0.20}},
     "6": {name: "SURVIVAL",    tag: "ENDLESS HORDE", rounds: 999, hp: 70, dmg: 13, speed: 1.90, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4], gaps: [0.80], reward: 0, part: "", boss: null}
   }
   let KINDS = {
@@ -198,6 +198,7 @@ app "Dino Hunter" {
 
   // ------------------------------------------------------------- saved profile
   // Existing Milestone 2 fields keep their names, so coins and purchases survive.
+  source modes = android.modes
   state coins = 0 persist
   state ownedGuns = ["pistol"] persist
   state gun = "pistol" persist
@@ -503,7 +504,7 @@ app "Dino Hunter" {
         gap: 1
         Text {
           text: sk == null ? "SLOT " + (i + 1) : sk.name
-          fontSize: sk == null ? 8 : 7
+          fontSize: 9
           bold: true
           color: sk == null ? DIM : (rem > 0 ? DIM : LIME)
           align: center
@@ -534,7 +535,7 @@ app "Dino Hunter" {
         weight: 1
         gap: 1
         Text { text: label; fontSize: 9; bold: true; color: TEXT; letterSpacing: 1 }
-        Text { text: "LV " + level + "/3 · " + hint; fontSize: 7; color: level >= 3 ? LIME : DIM }
+        Text { text: "LV " + level + "/3 · " + hint; fontSize: 9; color: level >= 3 ? LIME : DIM }
       }
       if level < 3 {
         Text {
@@ -557,7 +558,7 @@ app "Dino Hunter" {
           }
         }
       } else {
-        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+        Text { text: "MAX"; fontSize: 9; bold: true; color: LIME }
       }
     }
   }
@@ -577,11 +578,11 @@ app "Dino Hunter" {
       Column {
         weight: 1
         gap: 1
-        Text { text: label; fontSize: 8; bold: true; color: TEXT; letterSpacing: 1 }
-        Text { text: "LV " + lv + "/3 · " + hint; fontSize: 7; color: lv >= 3 ? LIME : DIM }
+        Text { text: label; fontSize: 9; bold: true; color: TEXT; letterSpacing: 1 }
+        Text { text: "LV " + lv + "/3 · " + hint; fontSize: 9; color: lv >= 3 ? LIME : DIM }
       }
       if !own {
-        Text { text: "OWN SKILL"; fontSize: 7; bold: true; color: DIM }
+        Text { text: "OWN SKILL"; fontSize: 9; bold: true; color: DIM }
       } else if lv < 3 {
         Text {
           text: price + " C"
@@ -602,7 +603,7 @@ app "Dino Hunter" {
           }
         }
       } else {
-        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+        Text { text: "MAX"; fontSize: 9; bold: true; color: LIME }
       }
     }
   }
@@ -625,8 +626,8 @@ app "Dino Hunter" {
       Column {
         weight: 1
         gap: 1
-        Text { text: "LV " + level + "/" + maxLevel + " · " + val; fontSize: 8; color: level >= maxLevel ? LIME : DIM }
-        Text { text: hint; fontSize: 7; color: DIM }
+        Text { text: "LV " + level + "/" + maxLevel + " · " + val; fontSize: 9; color: level >= maxLevel ? LIME : DIM }
+        Text { text: hint; fontSize: 9; color: DIM }
       }
       if level < maxLevel {
         Text {
@@ -648,7 +649,7 @@ app "Dino Hunter" {
           }
         }
       } else {
-        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+        Text { text: "MAX"; fontSize: 9; bold: true; color: LIME }
       }
     }
   }
@@ -1340,7 +1341,7 @@ app "Dino Hunter" {
         meleeMode = false
         mounted = false
         haptic("strong")
-        cue = "SUPERSURSAURUS AT 40% · JET FINALE"
+        cue = "SUPERSAURUS AT 40% · JET FINALE"
         cueAt = gt
       }
     }
@@ -1953,11 +1954,11 @@ app "Dino Hunter" {
               align: center
               gap: 8
               Text { text: survivalOn ? "SURVIVAL · ROUND " + roundNo : "STAGE " + stage + " · ROUND " + roundNo + "/" + stageDef.rounds; fontSize: 9; bold: true; color: AMBER; letterSpacing: 0.8 }
-              Text { text: "KILLS " + kills; fontSize: 8; color: DIM }
+              Text { text: "KILLS " + kills; fontSize: 9; color: DIM }
               Text { text: "C " + fmtNum(coins); fontSize: 9; bold: true; color: GOLD }
             }
             if rageOn {
-              Text { text: "RAGE +" + str(round(rageBonus * 100)) + "% DAMAGE"; fontSize: 8; bold: true; color: RED; letterSpacing: 1 }
+              Text { text: "RAGE +" + str(round(rageBonus * 100)) + "% DAMAGE"; fontSize: 9; bold: true; color: RED; letterSpacing: 1 }
             }
           }
           Row {
@@ -1970,7 +1971,7 @@ app "Dino Hunter" {
               borderColor: BORDER
               align: center
               onTap: { sheet = "pause"; fingers = []; firing = false; haptic("light") }
-              Text { text: "II"; fontSize: 12; bold: true; color: TEXT; letterSpacing: 1 }
+              Text { text: "II"; fontSize: 12; bold: true; color: TEXT; letterSpacing: 1; align: center }
             }
             Box {
               size: 40
@@ -1980,7 +1981,7 @@ app "Dino Hunter" {
               borderColor: BORDER
               align: center
               onTap: { sheet = "inventory"; fingers = []; firing = false; haptic("light") }
-              Text { text: "INV"; fontSize: 8; bold: true; color: TEXT; letterSpacing: 1 }
+              Text { text: "INV"; fontSize: 9; bold: true; color: TEXT; letterSpacing: 1; align: center }
             }
           }
         }
@@ -1989,7 +1990,7 @@ app "Dino Hunter" {
             fill: width
             gap: 2
             padding: [0, 4, 0, 0]
-            Text { text: get(boss, "label", "BOSS") + " · " + str(ceil(boss.hp)) + " / " + str(boss.max); fontSize: 8; bold: true; color: RED; letterSpacing: 1.2 }
+            Text { text: get(boss, "label", "BOSS") + " · " + str(ceil(boss.hp)) + " / " + str(boss.max); fontSize: 9; bold: true; color: RED; letterSpacing: 1.2 }
             Progress { value: boss.hp; max: boss.max; color: RED; track: #2A1313; height: 6 }
           }
         }
@@ -2010,16 +2011,16 @@ app "Dino Hunter" {
           radius: 10
           Text { text: mounted ? "MOUNTED MG" : (meleeMode ? md.name : gd.name); fontSize: 11; bold: true; color: mounted ? CYAN : (meleeMode ? AMBER : TEXT); letterSpacing: 0.5 }
           if mounted {
-            Text { text: mgOver ? "OVERHEATED · COOLING" : "HEAT " + str(round(mgHeat * 100)) + "% · HOLD FIRE"; fontSize: 8; color: mgOver ? RED : (mgHeat > 0.65 ? AMBER : DIM) }
+            Text { text: mgOver ? "OVERHEATED · COOLING" : "HEAT " + str(round(mgHeat * 100)) + "% · HOLD FIRE"; fontSize: 9; color: mgOver ? RED : (mgHeat > 0.65 ? AMBER : DIM) }
             Progress { value: mgHeat; max: 1; color: mgOver ? RED : (mgHeat > 0.65 ? AMBER : CYAN); track: #1E3538 }
-            Text { text: "DMG " + ceil(10 * dmgBoost) + " · RNG 14T · NO AMMO · SHOP MG IS SEPARATE"; fontSize: 7; color: DIM }
+            Text { text: "DMG " + ceil(10 * dmgBoost) + " · RNG 14T · NO AMMO · SHOP MG IS SEPARATE"; fontSize: 9; color: DIM }
           } else if meleeMode {
-            Text { text: "AUTO-MELEE · REACH " + fixed(meleeReach, 1) + "T · " + (perkMelee ? "PERK ON" : "NO PERK"); fontSize: 7; color: DIM }
+            Text { text: "AUTO-MELEE · REACH " + fixed(meleeReach, 1) + "T · " + (perkMelee ? "PERK ON" : "NO PERK"); fontSize: 9; color: DIM }
             Progress { value: clamp((gt - swingStart) / (md.rate * 0.88), 0, 1); max: 1; color: AMBER; track: #3D5C35 }
           } else {
-            Text { text: (reloading ? "RELOADING " + fixed(reloadLeft, 1) + "s" : str(ammo) + " / " + gunMag) + " · " + fixed(1 / gd.rate, 1) + "/s" + (storm > 0.02 ? " · STORM " + str(round(storm * 100)) + "%" : ""); fontSize: 8; color: reloading ? AMBER : DIM }
+            Text { text: (reloading ? "RELOADING " + fixed(reloadLeft, 1) + "s" : str(ammo) + " / " + gunMag) + " · " + fixed(1 / gd.rate, 1) + "/s" + (storm > 0.02 ? " · STORM " + str(round(storm * 100)) + "%" : ""); fontSize: 9; color: reloading ? AMBER : DIM }
             Progress { value: reloading ? clamp(1 - reloadLeft / (gunReload / 1000), 0, 1) : 1; max: 1; color: reloading ? AMBER : LIME; track: #3D5C35 }
-            Text { text: "DMG " + gunDmg + " · RNG " + gd.range + "T · " + str(len(enemies) + toSpawn) + " DINOS" + (perkGun ? " · PERK" : ""); fontSize: 7; color: DIM }
+            Text { text: "DMG " + gunDmg + " · RNG " + gd.range + "T · " + str(len(enemies) + toSpawn) + " DINOS" + (perkGun ? " · PERK" : ""); fontSize: 9; color: DIM }
           }
         }
       }
@@ -2065,7 +2066,7 @@ app "Dino Hunter" {
                 }
                 haptic("medium")
               }
-              Text { text: mounted ? "LEAVE" : "MG"; fontSize: 11; bold: true; color: mounted ? CYAN : LIME; letterSpacing: 1 }
+              Text { text: mounted ? "LEAVE" : "MG"; fontSize: 11; bold: true; color: mounted ? CYAN : LIME; letterSpacing: 1; align: center }
             }
           }
           Box {
@@ -2094,8 +2095,8 @@ app "Dino Hunter" {
             }
             Column {
               align: center
-              Text { text: "+"; fontSize: 22; bold: true; color: medkits > 0 ? LIME : DIM }
-              Text { text: "x" + medkits; fontSize: 7; color: medkits > 0 ? LIME : DIM }
+              Text { text: "+"; fontSize: 22; bold: true; color: medkits > 0 ? LIME : DIM; align: center }
+              Text { text: "x" + medkits; fontSize: 9; color: medkits > 0 ? LIME : DIM; align: center }
             }
           }
           Box {
@@ -2107,13 +2108,13 @@ app "Dino Hunter" {
             align: center
             onPress: firing = true
             onRelease: firing = false
-            Text { text: meleeMode ? "MELEE" : "FIRE"; fontSize: 15; bold: true; color: meleeMode ? AMBER : #FFD5C4; letterSpacing: 1 }
+            Text { text: meleeMode ? "MELEE" : "FIRE"; fontSize: 15; bold: true; color: meleeMode ? AMBER : #FFD5C4; letterSpacing: 1; align: center }
           }
         }
       }
 
       if kills == 0 && len(enemies) > 0 {
-        Text { text: "LEFT THUMB MOVES · HOLD FIRE · MELEE DRAWS AT " + fixed(meleeReach, 1) + " TILES · RED RINGS BITE, AMBER RINGS SWEEP"; width: W - 40; align: center; fontSize: 8; color: alpha(DIM, 0.8); padding: [20, 0, 20, 0]; offset: [0, H * 0.28] }
+        Text { text: "LEFT THUMB MOVES · HOLD FIRE · MELEE DRAWS AT " + fixed(meleeReach, 1) + " TILES · RED RINGS BITE, AMBER RINGS SWEEP"; width: W - 40; align: center; fontSize: 9; color: alpha(DIM, 0.8); padding: [20, 0, 20, 0]; offset: [0, H * 0.28] }
       }
     }
 
@@ -2224,16 +2225,16 @@ app "Dino Hunter" {
             fill: width
             align: center
             Text { text: "JET FINALE"; fontSize: 11; bold: true; color: CYAN; letterSpacing: 2; weight: 1 }
-            Text { text: "SUPERSURSAURUS · " + str(ceil(max(0, jetBossHp))) + "%"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 0.8 }
+            Text { text: "SUPERSAURUS · " + str(ceil(max(0, jetBossHp))) + "%"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 0.8 }
             Text { text: "II"; fontSize: 9; bold: true; color: DIM; padding: [8, 2]; onTap: { jetLocking = false; jetMove = 0; fingers = []; firing = false; sheet = "pause"; haptic() } }
           }
           Progress { value: max(0, jetBossHp); max: jetBossMax; color: AMBER; track: #2A2A1C }
           Row {
             fill: width
             align: center
-            Text { text: "JET HULL"; fontSize: 8; bold: true; color: DIM; letterSpacing: 1 }
+            Text { text: "JET HULL"; fontSize: 9; bold: true; color: DIM; letterSpacing: 1 }
             Progress { value: max(0, jetHp); max: 100; color: jetHp > 50 ? LIME : RED; track: #2A1C1C; width: 300; height: 6 }
-            Text { text: str(ceil(max(0, jetHp))) + "%"; fontSize: 8; bold: true; color: jetHp > 50 ? LIME : RED }
+            Text { text: str(ceil(max(0, jetHp))) + "%"; fontSize: 9; bold: true; color: jetHp > 50 ? LIME : RED }
           }
           if cue != "" && gt - cueAt < 1.6 {
             Text { text: cue; fontSize: 10; bold: true; color: AMBER; align: center; letterSpacing: 1; fill: width }
@@ -2243,7 +2244,7 @@ app "Dino Hunter" {
             fill: width
             gap: 4
             align: center
-            Text { text: jetLocking ? "LOCKING " + str(round(jetLock * 100)) + "%" : "HOLD LOCK · MISSILES " + jetMissiles + "/3 · AIR STRIKE " + (jetAirstrike && !jetAirstrikeUsed ? "READY" : (jetAirstrike ? "USED" : "NOT OWNED")); fontSize: 8; bold: true; color: jetLocking ? CYAN : DIM; align: center; fill: width }
+            Text { text: jetLocking ? "LOCKING " + str(round(jetLock * 100)) + "%" : "HOLD LOCK · MISSILES " + jetMissiles + "/3 · AIR STRIKE " + (jetAirstrike && !jetAirstrikeUsed ? "READY" : (jetAirstrike ? "USED" : "NOT OWNED")); fontSize: 9; bold: true; color: jetLocking ? CYAN : DIM; align: center; fill: width }
             Row {
               gap: 10
               align: center
@@ -2361,7 +2362,7 @@ app "Dino Hunter" {
         padding: [20, TOP + 12, 20, BOT + 16]
         Text { text: "DINO"; fontSize: 52; bold: true; color: LIME; align: center; letterSpacing: 8 }
         Text { text: "HUNTER"; fontSize: 34; bold: true; color: TEXT; align: center; letterSpacing: 14 }
-        Text { text: "FIVE STAGES · JET FINALE · SURVIVAL · BOSS PARTS"; fontSize: 8; color: AMBER; align: center; letterSpacing: 1.2 }
+        Text { text: "FIVE STAGES · JET FINALE · SURVIVAL · BOSS PARTS"; fontSize: 9; color: AMBER; align: center; letterSpacing: 1.2 }
         Row {
           align: center
           gap: 12
@@ -2369,7 +2370,7 @@ app "Dino Hunter" {
           Text { text: "PARTS " + partTotal; fontSize: 11; bold: true; color: CYAN }
         }
         Spacer { height: 4 }
-        Text { text: "CHOOSE STAGE"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 2; align: start; fill: width; padding: [4, 2, 0, 0] }
+        Text { text: "CHOOSE STAGE"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 2; align: start; fill: width; padding: [4, 2, 0, 0] }
         Column {
           fill: width
           gap: 0
@@ -2406,18 +2407,18 @@ app "Dino Hunter" {
                 border: 1
                 borderColor: un ? (sel ? LIME : BORDER) : #2E352B
                 align: center
-                Text { text: str(i + 1); fontSize: 14; bold: true; color: un ? (sel ? #101A0C : TEXT) : DIM }
+                Text { text: str(i + 1); fontSize: 14; bold: true; color: un ? (sel ? #101A0C : TEXT) : DIM; align: center }
               }
               Column {
                 weight: 1
                 gap: 1
                 Text { text: sd.name; fontSize: 11; bold: true; color: un ? (sel ? LIME : TEXT) : DIM; letterSpacing: 0.5 }
-                Text { text: sd.tag + " · " + sd.rounds + " ROUNDS" + (cl ? " · CLEARED" : ""); fontSize: 7; color: cl ? CYAN : DIM }
+                Text { text: sd.tag + " · " + sd.rounds + " ROUNDS" + (cl ? " · CLEARED" : ""); fontSize: 9; color: cl ? CYAN : DIM }
               }
               if !un {
-                Text { text: "LOCKED"; fontSize: 7; bold: true; color: DIM; letterSpacing: 1 }
+                Text { text: "LOCKED"; fontSize: 9; bold: true; color: DIM; letterSpacing: 1 }
               } else {
-                Text { text: "BEST " + bestRounds[i] + "/" + sd.rounds; fontSize: 7; bold: true; color: sel ? LIME : DIM }
+                Text { text: "BEST " + bestRounds[i] + "/" + sd.rounds; fontSize: 9; bold: true; color: sel ? LIME : DIM }
               }
             }
           }
@@ -2443,29 +2444,29 @@ app "Dino Hunter" {
               border: 1
               borderColor: clears[4] > 0 ? (stage == 6 ? AMBER : BORDER) : #2E352B
               align: center
-              Text { text: "∞"; fontSize: 16; bold: true; color: clears[4] > 0 ? (stage == 6 ? #1A1207 : TEXT) : DIM }
+              Text { text: "∞"; fontSize: 16; bold: true; color: clears[4] > 0 ? (stage == 6 ? #1A1207 : TEXT) : DIM; align: center }
             }
             Column {
               weight: 1
               gap: 1
               Text { text: "SURVIVAL"; fontSize: 11; bold: true; color: clears[4] > 0 ? (stage == 6 ? AMBER : TEXT) : DIM; letterSpacing: 0.5 }
-              Text { text: clears[4] > 0 ? "ENDLESS · BOSS EVERY 5 ROUNDS" : "CLEAR STAGE 5 TO UNLOCK"; fontSize: 7; color: clears[4] > 0 ? AMBER : DIM }
+              Text { text: clears[4] > 0 ? "ENDLESS · BOSS EVERY 5 ROUNDS" : "CLEAR STAGE 5 TO UNLOCK"; fontSize: 9; color: clears[4] > 0 ? AMBER : DIM }
             }
-            Text { text: clears[4] > 0 ? "BEST " + bestSurvival : "LOCKED"; fontSize: 7; bold: true; color: clears[4] > 0 ? (stage == 6 ? AMBER : DIM) : DIM }
+            Text { text: clears[4] > 0 ? "BEST " + bestSurvival : "LOCKED"; fontSize: 9; bold: true; color: clears[4] > 0 ? (stage == 6 ? AMBER : DIM) : DIM }
           }
         }
         if clears[4] > 0 {
-          Text { text: "ALL STAGES CLEARED · SURVIVAL UNLOCKED"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "ALL STAGES CLEARED · SURVIVAL UNLOCKED"; fontSize: 9; color: CYAN; align: center }
         } else if clears[3] > 0 {
-          Text { text: "STAGE 5 UNLOCKED · TITAN HEART AWAITS"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "STAGE 5 UNLOCKED · TITAN HEART AWAITS"; fontSize: 9; color: CYAN; align: center }
         } else if clears[2] > 0 {
-          Text { text: "STAGE 4 UNLOCKED · TYRANT CLAW AWAITS"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "STAGE 4 UNLOCKED · TYRANT CLAW AWAITS"; fontSize: 9; color: CYAN; align: center }
         } else if clears[1] > 0 {
-          Text { text: "STAGE 3 UNLOCKED · SPEAR UNLOCKED"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "STAGE 3 UNLOCKED · SPEAR UNLOCKED"; fontSize: 9; color: CYAN; align: center }
         } else if clears[0] > 0 {
-          Text { text: "STAGE 2 UNLOCKED · PACK FANG AWAITS"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "STAGE 2 UNLOCKED · PACK FANG AWAITS"; fontSize: 9; color: CYAN; align: center }
         } else if bestRound >= 5 {
-          Text { text: "M2 BEST ROUND KEPT · CLEAR STAGE 1 TO UNLOCK STAGE 2"; fontSize: 7; color: CYAN; align: center }
+          Text { text: "M2 BEST ROUND KEPT · CLEAR STAGE 1 TO UNLOCK STAGE 2"; fontSize: 9; color: CYAN; align: center }
         }
         Spacer { height: 4 }
         Text {
@@ -2514,7 +2515,7 @@ app "Dino Hunter" {
             onTap: { runActive = false; sheet = "inventory"; fingers = []; firing = false; haptic() }
           }
         }
-        Text { text: "Move with the left half. Hold FIRE. Melee draws itself. Menus pause the stage."; fontSize: 7; color: DIM; align: center; maxLines: 2 }
+        Text { text: "Move with the left half. Hold FIRE. Melee draws itself. Menus pause the stage."; fontSize: 9; color: DIM; align: center; maxLines: 2 }
       }
     }
     // ----------------------------------------------------------------- armory
@@ -2534,7 +2535,7 @@ app "Dino Hunter" {
             align: end
             gap: 1
             Text { text: "C " + fmtNum(coins); fontSize: 11; bold: true; color: GOLD }
-            Text { text: "PARTS " + partTotal; fontSize: 8; bold: true; color: CYAN }
+            Text { text: "PARTS " + partTotal; fontSize: 9; bold: true; color: CYAN }
           }
         }
 
@@ -2544,7 +2545,7 @@ app "Dino Hunter" {
             scroll: true
             gap: 8
             padding: [12, 4, 12, 12]
-            Text { text: "GUNS · " + len(ownedGuns) + " OF 8 OWNED"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [4, 2, 0, 0] }
+            Text { text: "GUNS · " + len(ownedGuns) + " OF 8 OWNED"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 1.5; padding: [4, 2, 0, 0] }
             Column {
               fill: width
               gap: 0
@@ -2572,17 +2573,17 @@ app "Dino Hunter" {
                     weight: 1
                     gap: 2
                     Text { text: d.name + (hasPerk ? "  ·  PERK" : ""); fontSize: 11; bold: true; color: eq ? LIME : (own ? TEXT : DIM); letterSpacing: 0.5 }
-                    Text { text: d.cat + " · TIER " + d.tier + (own ? "" : " · " + d.price + " C"); fontSize: 7; color: DIM; letterSpacing: 0.5 }
-                    Text { text: "DMG " + ceil(d.dmg * (1 + 0.15 * u[2])) + " · " + fixed(1 / d.rate, 1) + "/S · MAG " + (d.mag + u[1] * ceil(d.mag * 0.25)) + " · " + d.range + "T"; fontSize: 7; color: DIM }
+                    Text { text: d.cat + " · TIER " + d.tier + (own ? "" : " · " + d.price + " C"); fontSize: 9; color: DIM; letterSpacing: 0.5 }
+                    Text { text: "DMG " + ceil(d.dmg * (1 + 0.15 * u[2])) + " · " + fixed(1 / d.rate, 1) + "/S · MAG " + (d.mag + u[1] * ceil(d.mag * 0.25)) + " · " + d.range + "T"; fontSize: 9; color: DIM }
                     if own {
-                      Text { text: "R " + u[0] + "/3 · M " + u[1] + "/3 · D " + u[2] + "/3" + (hasPerk ? " · PERK ON" : ""); fontSize: 7; color: u[0] + u[1] + u[2] > 0 || hasPerk ? AMBER : DIM }
+                      Text { text: "R " + u[0] + "/3 · M " + u[1] + "/3 · D " + u[2] + "/3" + (hasPerk ? " · PERK ON" : ""); fontSize: 9; color: u[0] + u[1] + u[2] > 0 || hasPerk ? AMBER : DIM }
                     }
                   }
                   if !own {
                     Text {
                       text: d.price + " C"
                       padding: [8, 7]
-                      fontSize: 8
+                      fontSize: 9
                       bold: true
                       color: #101A0C
                       background: coins >= d.price ? GOLD : #5A4C24
@@ -2598,12 +2599,12 @@ app "Dino Hunter" {
                       }
                     }
                   } else if eq {
-                    Text { text: "ON"; padding: [8, 7]; fontSize: 8; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
+                    Text { text: "ON"; padding: [8, 7]; fontSize: 9; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
                   } else {
                     Text {
                       text: "EQUIP"
                       padding: [8, 7]
-                      fontSize: 8
+                      fontSize: 9
                       bold: true
                       color: #101A0C
                       background: LIME
@@ -2623,7 +2624,7 @@ app "Dino Hunter" {
               }
             }
 
-            Text { text: "MELEE · ONE SLOT"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [8, 2, 0, 0] }
+            Text { text: "MELEE · ONE SLOT"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 1.5; padding: [8, 2, 0, 0] }
             Column {
               fill: width
               gap: 0
@@ -2650,18 +2651,18 @@ app "Dino Hunter" {
                     weight: 1
                     gap: 2
                     Text { text: m.name + (hasPerk ? "  ·  PERK" : ""); fontSize: 11; bold: true; color: eq ? LIME : (un ? TEXT : DIM); letterSpacing: 0.5 }
-                    Text { text: m.cat + " · DMG " + m.dmg + " · REACH " + fixed(m.reach, 1) + "T · " + fixed(1 / m.rate, 1) + "/S"; fontSize: 7; color: DIM }
-                    Text { text: un ? (hasPerk ? "PERK ON · TAP TO INSPECT" : "NO PERK · TAP TO INSPECT") : "CLEAR STAGE " + m.unlock + " TO UNLOCK"; fontSize: 7; color: un ? (hasPerk ? AMBER : DIM) : CYAN }
+                    Text { text: m.cat + " · DMG " + m.dmg + " · REACH " + fixed(m.reach, 1) + "T · " + fixed(1 / m.rate, 1) + "/S"; fontSize: 9; color: DIM }
+                    Text { text: un ? (hasPerk ? "PERK ON · TAP TO INSPECT" : "NO PERK · TAP TO INSPECT") : "CLEAR STAGE " + m.unlock + " TO UNLOCK"; fontSize: 9; color: un ? (hasPerk ? AMBER : DIM) : CYAN }
                   }
                   if !un {
-                    Text { text: "LOCKED"; padding: [8, 7]; fontSize: 7; bold: true; color: DIM; background: #1A1F18; radius: 7 }
+                    Text { text: "LOCKED"; padding: [8, 7]; fontSize: 9; bold: true; color: DIM; background: #1A1F18; radius: 7 }
                   } else if eq {
-                    Text { text: "ON"; padding: [8, 7]; fontSize: 8; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
+                    Text { text: "ON"; padding: [8, 7]; fontSize: 9; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
                   } else {
                     Text {
                       text: "EQUIP"
                       padding: [8, 7]
-                      fontSize: 8
+                      fontSize: 9
                       bold: true
                       color: #101A0C
                       background: LIME
@@ -2675,7 +2676,7 @@ app "Dino Hunter" {
                 }
               }
             }
-            Text { text: "Tap any weapon for upgrades and its perk. Perks cost coins plus one boss part."; fontSize: 7; color: DIM; padding: [4, 2, 0, 0] }
+            Text { text: "Tap any weapon for upgrades and its perk. Perks cost coins plus one boss part."; fontSize: 9; color: DIM; padding: [4, 2, 0, 0] }
           }
         }
 
@@ -2685,7 +2686,7 @@ app "Dino Hunter" {
             scroll: true
             gap: 8
             padding: [12, 4, 12, 12]
-            Text { text: "SKILLS · TWO HUD SLOTS · TAP TO TRAIN"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
+            Text { text: "SKILLS · TWO HUD SLOTS · TAP TO TRAIN"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
             Column {
               fill: width
               gap: 0
@@ -2714,14 +2715,14 @@ app "Dino Hunter" {
                     weight: 1
                     gap: 2
                     Text { text: s.name + " · " + s.cd + "s" + (in1 || in2 ? " · EQUIPPED" : ""); fontSize: 11; bold: true; color: in1 || in2 ? LIME : (own ? TEXT : DIM); letterSpacing: 0.5 }
-                    Text { text: s.desc; fontSize: 7; color: DIM; maxLines: 2 }
-                    Text { text: own ? "TREE " + spent + "/9 · " + get(COMBO, id, COMBO.dash).with + " LINK" : s.price + " COINS TO OWN"; fontSize: 7; color: own ? (spent > 0 ? AMBER : DIM) : GOLD }
+                    Text { text: s.desc; fontSize: 9; color: DIM; maxLines: 2 }
+                    Text { text: own ? "TREE " + spent + "/9 · " + get(COMBO, id, COMBO.dash).with + " LINK" : s.price + " COINS TO OWN"; fontSize: 9; color: own ? (spent > 0 ? AMBER : DIM) : GOLD }
                   }
                   if !own {
                     Text {
                       text: s.price + " C"
                       padding: [8, 7]
-                      fontSize: 8
+                      fontSize: 9
                       bold: true
                       color: #101A0C
                       background: coins >= s.price ? GOLD : #5A4C24
@@ -2790,7 +2791,7 @@ app "Dino Hunter" {
                 }
               }
             }
-            Text { text: "Branches: 10% cooldown, power, and a combo link. Total cooldown reduction is capped at 45%."; fontSize: 7; color: DIM; padding: [4, 2, 0, 0]; maxLines: 2 }
+            Text { text: "Branches: 10% cooldown, power, and a combo link. Total cooldown reduction is capped at 45%."; fontSize: 9; color: DIM; padding: [4, 2, 0, 0]; maxLines: 2 }
           }
         }
 
@@ -2800,7 +2801,7 @@ app "Dino Hunter" {
             scroll: true
             gap: 8
             padding: [12, 4, 12, 12]
-            Text { text: "FIGHTER JET · STAGE 5 FINALE"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
+            Text { text: "FIGHTER JET · STAGE 5 FINALE"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
             if !jetUnlocked {
               Column {
                 fill: width
@@ -2811,7 +2812,7 @@ app "Dino Hunter" {
                 borderColor: BORDER
                 radius: 12
                 Text { text: "LOCKED"; fontSize: 16; bold: true; color: DIM; align: center; letterSpacing: 2 }
-                Text { text: "Clear Stage 4 to unlock the jet and its upgrades."; fontSize: 8; color: DIM; align: center }
+                Text { text: "Clear Stage 4 to unlock the jet and its upgrades."; fontSize: 9; color: DIM; align: center }
               }
             } else {
               Column {
@@ -2826,7 +2827,7 @@ app "Dino Hunter" {
                   gap: 2
                   padding: [10, 10]
                   Text { text: "MISSILES"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
-                  Text { text: "MISSILE DMG " + (18 + 6 * jetMissiles) + " · LV " + jetMissiles + "/3"; fontSize: 8; color: jetMissiles >= 3 ? LIME : DIM }
+                  Text { text: "MISSILE DMG " + (18 + 6 * jetMissiles) + " · LV " + jetMissiles + "/3"; fontSize: 9; color: jetMissiles >= 3 ? LIME : DIM }
                   Row {
                     gap: 6
                     Text {
@@ -2854,7 +2855,7 @@ app "Dino Hunter" {
                   gap: 2
                   padding: [10, 10]
                   Text { text: "LOCK SPEED"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
-                  Text { text: "LOCK " + fixed(max(0.55, 1.25 - 0.16 * jetLockLv), 2) + "s · LV " + jetLockLv + "/3"; fontSize: 8; color: jetLockLv >= 3 ? LIME : DIM }
+                  Text { text: "LOCK " + fixed(max(0.55, 1.25 - 0.16 * jetLockLv), 2) + "s · LV " + jetLockLv + "/3"; fontSize: 9; color: jetLockLv >= 3 ? LIME : DIM }
                   Row {
                     gap: 6
                     Text {
@@ -2882,7 +2883,7 @@ app "Dino Hunter" {
                   gap: 2
                   padding: [10, 10]
                   Text { text: "AIR STRIKE"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
-                  Text { text: "ONE-CLICK BOMB RUN · CONSUMES A BOSS PART" + (jetAirstrike ? " · OWNED" : ""); fontSize: 8; color: jetAirstrike ? LIME : DIM }
+                  Text { text: "ONE-CLICK BOMB RUN · CONSUMES A BOSS PART" + (jetAirstrike ? " · OWNED" : ""); fontSize: 9; color: jetAirstrike ? LIME : DIM }
                   Row {
                     gap: 6
                     Text {
@@ -2911,7 +2912,7 @@ app "Dino Hunter" {
                   }
                 }
               }
-              Text { text: "Jet upgrades persist and only apply inside the Stage 5 finale. Ground stats, skills and auto-melee do not."; fontSize: 7; color: DIM; padding: [2, 2, 0, 0]; maxLines: 3 }
+              Text { text: "Jet upgrades persist and only apply inside the Stage 5 finale. Ground stats, skills and auto-melee do not."; fontSize: 9; color: DIM; padding: [2, 2, 0, 0]; maxLines: 3 }
             }
           }
         }
@@ -2930,12 +2931,12 @@ app "Dino Hunter" {
               border: 1
               borderColor: BORDER
               radius: 10
-              Text { text: "HUNTER " + str(round(hpMax)) + " HP · SPEED " + fixed(playerSpeed, 1) + "T/S · ARMOUR " + str(round(armourStat * 100)) + "%"; fontSize: 8; bold: true; color: TEXT }
-              Text { text: "DAMAGE +" + str(round((dmgStat - 1) * 100)) + "% · CRIT " + str(round(critChance * 100)) + "% · CRIT " + fixed(critMult, 1) + "x · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 7; color: DIM }
-              Text { text: "SKILL CDR -" + str(round(cdrTotal * 100)) + "% (45% CAP) · GUN RELOAD -" + str(round(reloadTotal * 100)) + "% (50% CAP)"; fontSize: 7; color: DIM; maxLines: 2 }
+              Text { text: "HUNTER " + str(round(hpMax)) + " HP · SPEED " + fixed(playerSpeed, 1) + "T/S · ARMOUR " + str(round(armourStat * 100)) + "%"; fontSize: 9; bold: true; color: TEXT }
+              Text { text: "DAMAGE +" + str(round((dmgStat - 1) * 100)) + "% · CRIT " + str(round(critChance * 100)) + "% · CRIT " + fixed(critMult, 1) + "x · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 9; color: DIM }
+              Text { text: "SKILL CDR -" + str(round(cdrTotal * 100)) + "% (45% CAP) · GUN RELOAD -" + str(round(reloadTotal * 100)) + "% (50% CAP)"; fontSize: 9; color: DIM; maxLines: 2 }
             }
             for g in ["SURVIVAL", "OFFENCE", "UTILITY"] {
-              Text { text: g; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [6, 2, 0, 0] }
+              Text { text: g; fontSize: 9; bold: true; color: AMBER; letterSpacing: 1.5; padding: [6, 2, 0, 0] }
               Column {
                 fill: width
                 gap: 0
@@ -2957,7 +2958,7 @@ app "Dino Hunter" {
                 }
               }
             }
-            Text { text: "Stat caps are fixed in the balance block. A full refund is never needed: every purchase is all-or-nothing."; fontSize: 7; color: DIM; padding: [2, 2, 0, 0]; maxLines: 2 }
+            Text { text: "Stat caps are fixed in the balance block. A full refund is never needed: every purchase is all-or-nothing."; fontSize: 9; color: DIM; padding: [2, 2, 0, 0]; maxLines: 2 }
           }
         }
 
@@ -3065,10 +3066,10 @@ app "Dino Hunter" {
             Column {
               align: end
               Text { text: "C " + fmtNum(coins); fontSize: 11; bold: true; color: GOLD }
-              Text { text: "PARTS " + partTotal + " · FANG " + get(bossParts, "fang", 0) + " · PLATE " + get(bossParts, "plate", 0) + " · CLAW " + get(bossParts, "claw", 0) + " · HEART " + get(bossParts, "heart", 0); fontSize: 7; color: CYAN }
+              Text { text: "PARTS " + partTotal + " · FANG " + get(bossParts, "fang", 0) + " · PLATE " + get(bossParts, "plate", 0) + " · CLAW " + get(bossParts, "claw", 0) + " · HEART " + get(bossParts, "heart", 0); fontSize: 9; color: CYAN }
             }
           }
-          Text { text: "LOADOUT · STAGE " + stage; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Text { text: "LOADOUT · STAGE " + stage; fontSize: 9; color: AMBER; letterSpacing: 2 }
           Column {
             fill: width
             padding: [10, 8]
@@ -3079,10 +3080,10 @@ app "Dino Hunter" {
             radius: 10
             onTap: { mode = "armory"; tab = "weapons"; sheet = ""; fingers = []; haptic() }
             Text { text: gd.name + " · " + (perkGun ? "PERK ON" : "NO PERK"); fontSize: 11; bold: true; color: TEXT }
-            Text { text: "DMG " + gunDmg + " · " + fixed(1 / gd.rate, 1) + "/S · MAG " + gunMag + " · RELOAD " + fixed(gunReload / 1000, 1) + "s"; fontSize: 8; color: DIM }
-            Text { text: "MELEE " + md.name + " · DMG " + meleeDmg + " · REACH " + fixed(meleeReach, 1) + "T" + (perkMelee ? " · PERK ON" : ""); fontSize: 8; color: DIM }
+            Text { text: "DMG " + gunDmg + " · " + fixed(1 / gd.rate, 1) + "/S · MAG " + gunMag + " · RELOAD " + fixed(gunReload / 1000, 1) + "s"; fontSize: 9; color: DIM }
+            Text { text: "MELEE " + md.name + " · DMG " + meleeDmg + " · REACH " + fixed(meleeReach, 1) + "T" + (perkMelee ? " · PERK ON" : ""); fontSize: 9; color: DIM }
           }
-          Text { text: "SKILLS"; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Text { text: "SKILLS"; fontSize: 9; color: AMBER; letterSpacing: 2 }
           Row {
             fill: width
             gap: 8
@@ -3095,9 +3096,9 @@ app "Dino Hunter" {
               borderColor: BORDER
               radius: 10
               onTap: { mode = "armory"; tab = "skills"; sheet = ""; fingers = []; haptic() }
-              Text { text: "SLOT 1"; fontSize: 7; color: DIM; letterSpacing: 1 }
+              Text { text: "SLOT 1"; fontSize: 9; color: DIM; letterSpacing: 1 }
               Text { text: sk0 == null ? "EMPTY" : sk0.name; fontSize: 11; bold: true; color: sk0 == null ? DIM : LIME }
-              Text { text: sk0 == null ? "-" : fixed(cd0max, 1) + "s COOLDOWN"; fontSize: 7; color: DIM }
+              Text { text: sk0 == null ? "-" : fixed(cd0max, 1) + "s COOLDOWN"; fontSize: 9; color: DIM }
             }
             Column {
               weight: 1
@@ -3108,12 +3109,12 @@ app "Dino Hunter" {
               borderColor: BORDER
               radius: 10
               onTap: { mode = "armory"; tab = "skills"; sheet = ""; fingers = []; haptic() }
-              Text { text: "SLOT 2"; fontSize: 7; color: DIM; letterSpacing: 1 }
+              Text { text: "SLOT 2"; fontSize: 9; color: DIM; letterSpacing: 1 }
               Text { text: sk1 == null ? "EMPTY" : sk1.name; fontSize: 11; bold: true; color: sk1 == null ? DIM : LIME }
-              Text { text: sk1 == null ? "-" : fixed(cd1max, 1) + "s COOLDOWN"; fontSize: 7; color: DIM }
+              Text { text: sk1 == null ? "-" : fixed(cd1max, 1) + "s COOLDOWN"; fontSize: 9; color: DIM }
             }
           }
-          Text { text: "HUNTER"; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Text { text: "HUNTER"; fontSize: 9; color: AMBER; letterSpacing: 2 }
           Column {
             fill: width
             padding: [10, 8]
@@ -3122,10 +3123,10 @@ app "Dino Hunter" {
             border: 1
             borderColor: BORDER
             radius: 10
-            Text { text: "HP " + str(ceil(hp)) + "/" + str(round(hpMax)) + " · MEDKITS " + medkits + " · SPEED " + fixed(playerSpeed, 1) + "T/S"; fontSize: 8; color: TEXT }
-            Text { text: "DMG +" + str(round((dmgStat - 1) * 100)) + "% · ARMOUR " + str(round(armourStat * 100)) + "% · CRIT " + str(round(critChance * 100)) + "%"; fontSize: 7; color: DIM }
-            Text { text: "CDR " + str(round(cdrStat * 100)) + "% · RELOAD -" + str(round(reloadStat * 100)) + "% · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 7; color: DIM }
-            Text { text: "DINO SPEED CAP " + fixed(PLAYER_SPEED * 0.90, 2) + "T/S (90% OF BASE)"; fontSize: 7; color: DIM }
+            Text { text: "HP " + str(ceil(hp)) + "/" + str(round(hpMax)) + " · MEDKITS " + medkits + " · SPEED " + fixed(playerSpeed, 1) + "T/S"; fontSize: 9; color: TEXT }
+            Text { text: "DMG +" + str(round((dmgStat - 1) * 100)) + "% · ARMOUR " + str(round(armourStat * 100)) + "% · CRIT " + str(round(critChance * 100)) + "%"; fontSize: 9; color: DIM }
+            Text { text: "CDR " + str(round(cdrStat * 100)) + "% · RELOAD -" + str(round(reloadStat * 100)) + "% · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 9; color: DIM }
+            Text { text: "DINO SPEED CAP " + fixed(PLAYER_SPEED * 0.90, 2) + "T/S (90% OF BASE)"; fontSize: 9; color: DIM }
           }
           Text { text: "CLOSE"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { sheet = ""; haptic("medium") } }
         }
@@ -3162,7 +3163,7 @@ app "Dino Hunter" {
             Text { text: sd.name; fontSize: 19; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
             Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
           }
-          Text { text: sd.cat + " · TIER " + sd.tier + " · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : sd.price + " COINS"); fontSize: 8; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
+          Text { text: sd.cat + " · TIER " + sd.tier + " · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : sd.price + " COINS"); fontSize: 9; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
           Column {
             fill: width
             padding: [9, 8]
@@ -3172,10 +3173,10 @@ app "Dino Hunter" {
             borderColor: BORDER
             radius: 10
             Text { text: "DAMAGE " + sDmg + "     FIRE " + fixed(1 / sd.rate, 1) + "/S     MAG " + sMag; fontSize: 9; color: TEXT }
-            Text { text: "RELOAD " + fixed(sRel / 1000, 1) + "s     RANGE " + sd.range + "T     SPREAD " + sd.spread + "°"; fontSize: 8; color: DIM }
-            Text { text: "PELLETS " + sd.pellets + "     PIERCE " + sd.pierce + "     KNOCKBACK " + sd.kb; fontSize: 8; color: DIM }
+            Text { text: "RELOAD " + fixed(sRel / 1000, 1) + "s     RANGE " + sd.range + "T     SPREAD " + sd.spread + "°"; fontSize: 9; color: DIM }
+            Text { text: "PELLETS " + sd.pellets + "     PIERCE " + sd.pierce + "     KNOCKBACK " + sd.kb; fontSize: 9; color: DIM }
           }
-          Text { text: "UPGRADES"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 2; padding: [2, 4, 0, 0] }
+          Text { text: "UPGRADES"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 2; padding: [2, 4, 0, 0] }
           UpgradeRow { label: "RELOAD"; hint: "-12% PER LEVEL"; level: su[0]; price: su[0] < 3 ? sp.r[su[0]] : 0; idx: 0; owned: sOwn }
           UpgradeRow { label: "MAGAZINE"; hint: "+25% OF BASE"; level: su[1]; price: su[1] < 3 ? sp.m[su[1]] : 0; idx: 1; owned: sOwn }
           UpgradeRow { label: "DAMAGE"; hint: "+15% OF BASE"; level: su[2]; price: su[2] < 3 ? sp.d[su[2]] : 0; idx: 2; owned: sOwn }
@@ -3188,20 +3189,20 @@ app "Dino Hunter" {
             borderColor: hasPerk ? alpha(CYAN, 0.55) : BORDER
             radius: 10
             Text { text: "PERK · " + pk.name; fontSize: 9; bold: true; color: hasPerk ? CYAN : TEXT; letterSpacing: 0.8 }
-            Text { text: pk.desc; fontSize: 7; color: DIM; maxLines: 2 }
+            Text { text: pk.desc; fontSize: 9; color: DIM; maxLines: 2 }
             if hasPerk {
-              Text { text: "ACTIVE"; fontSize: 8; bold: true; color: LIME; letterSpacing: 1 }
+              Text { text: "ACTIVE"; fontSize: 9; bold: true; color: LIME; letterSpacing: 1 }
             } else if !sOwn {
-              Text { text: "OWN THE GUN FIRST"; fontSize: 7; bold: true; color: DIM; letterSpacing: 1 }
+              Text { text: "OWN THE GUN FIRST"; fontSize: 9; bold: true; color: DIM; letterSpacing: 1 }
             } else {
               Row {
                 fill: width
                 align: center
-                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 8; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
+                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 9; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
                 Text {
                   text: "BUY"
                   padding: [9, 6]
-                  fontSize: 8
+                  fontSize: 9
                   bold: true
                   color: canPerk ? #101A0C : DIM
                   background: canPerk ? CYAN : #2B3A3A
@@ -3234,7 +3235,7 @@ app "Dino Hunter" {
             }
           }
           if sheetMsg != "" {
-            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
+            Text { text: sheetMsg; fontSize: 9; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
           }
           if !sOwn {
             Text { text: "BUY FOR " + sd.price + " C"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: #101A0C; background: coins >= sd.price ? GOLD : #5A4C24; radius: 11; onTap: {
@@ -3286,7 +3287,7 @@ app "Dino Hunter" {
             Text { text: sm.name; fontSize: 20; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
             Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
           }
-          Text { text: sm.cat + " · MELEE SLOT · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : "CLEAR STAGE " + sm.unlock); fontSize: 8; color: sOwn ? LIME : CYAN; letterSpacing: 0.5 }
+          Text { text: sm.cat + " · MELEE SLOT · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : "CLEAR STAGE " + sm.unlock); fontSize: 9; color: sOwn ? LIME : CYAN; letterSpacing: 0.5 }
           Column {
             fill: width
             padding: [10, 8]
@@ -3296,7 +3297,7 @@ app "Dino Hunter" {
             borderColor: BORDER
             radius: 10
             Text { text: "DAMAGE " + sDmg + "     REACH " + fixed(sm.reach, 1) + "T     SWINGS " + fixed(1 / sm.rate, 1) + "/S"; fontSize: 9; color: TEXT }
-            Text { text: "ARC " + sm.arc + "°     AUTO-MELEE     " + (hasPerk ? "PERK ON" : "NO PERK"); fontSize: 8; color: DIM }
+            Text { text: "ARC " + sm.arc + "°     AUTO-MELEE     " + (hasPerk ? "PERK ON" : "NO PERK"); fontSize: 9; color: DIM }
           }
           Column {
             fill: width
@@ -3307,18 +3308,18 @@ app "Dino Hunter" {
             borderColor: hasPerk ? alpha(CYAN, 0.55) : BORDER
             radius: 10
             Text { text: "PERK · " + pk.name; fontSize: 9; bold: true; color: hasPerk ? CYAN : TEXT; letterSpacing: 0.8 }
-            Text { text: pk.desc; fontSize: 7; color: DIM; maxLines: 2 }
+            Text { text: pk.desc; fontSize: 9; color: DIM; maxLines: 2 }
             if hasPerk {
-              Text { text: "ACTIVE"; fontSize: 8; bold: true; color: LIME; letterSpacing: 1 }
+              Text { text: "ACTIVE"; fontSize: 9; bold: true; color: LIME; letterSpacing: 1 }
             } else if sOwn {
               Row {
                 fill: width
                 align: center
-                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 8; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
+                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 9; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
                 Text {
                   text: "BUY"
                   padding: [9, 6]
-                  fontSize: 8
+                  fontSize: 9
                   bold: true
                   color: canPerk ? #101A0C : DIM
                   background: canPerk ? CYAN : #2B3A3A
@@ -3351,7 +3352,7 @@ app "Dino Hunter" {
             }
           }
           if sheetMsg != "" {
-            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
+            Text { text: sheetMsg; fontSize: 9; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
           }
           if !sOwn {
             Text { text: "CLEAR STAGE " + sm.unlock + " TO UNLOCK"; fill: width; align: center; padding: [12, 9]; fontSize: 11; bold: true; color: CYAN; background: alpha(CYAN, 0.08); border: 1; borderColor: alpha(CYAN, 0.45); radius: 11 }
@@ -3390,8 +3391,8 @@ app "Dino Hunter" {
             Text { text: ss.name; fontSize: 18; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
             Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
           }
-          Text { text: fixed(sCd, 1) + "s COOLDOWN · " + (sOwn ? "OWNED" : ss.price + " COINS") + " · TREE " + (tr[0] + tr[1] + tr[2]) + "/9"; fontSize: 8; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
-          Text { text: ss.desc; fontSize: 7; color: DIM; maxLines: 1 }
+          Text { text: fixed(sCd, 1) + "s COOLDOWN · " + (sOwn ? "OWNED" : ss.price + " COINS") + " · TREE " + (tr[0] + tr[1] + tr[2]) + "/9"; fontSize: 9; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
+          Text { text: ss.desc; fontSize: 9; color: DIM; maxLines: 1 }
           if !sOwn {
             Text { text: "BUY FOR " + ss.price + " C"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: #101A0C; background: coins >= ss.price ? GOLD : #5A4C24; radius: 11; onTap: {
               if !sOwn && coins >= ss.price {
@@ -3411,7 +3412,7 @@ app "Dino Hunter" {
                 weight: 1
                 align: center
                 padding: [8, 6]
-                fontSize: 8
+                fontSize: 9
                 bold: true
                 color: in1 ? #101A0C : TEXT
                 background: in1 ? LIME : PANEL2
@@ -3434,7 +3435,7 @@ app "Dino Hunter" {
                 weight: 1
                 align: center
                 padding: [8, 6]
-                fontSize: 8
+                fontSize: 9
                 bold: true
                 color: in2 ? #101A0C : TEXT
                 background: in2 ? LIME : PANEL2
@@ -3454,7 +3455,7 @@ app "Dino Hunter" {
               }
             }
           }
-          Text { text: "BRANCHES · 3 LEVELS EACH"; fontSize: 7; bold: true; color: AMBER; letterSpacing: 2; padding: [1, 2, 0, 0] }
+          Text { text: "BRANCHES · 3 LEVELS EACH"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 2; padding: [1, 2, 0, 0] }
           BranchRow { sid: sheetData; idx: 0; label: "COOLDOWN"; hint: "-10% EACH · NOW " + fixed(sCd, 1) + "s"; own: sOwn }
           BranchRow { sid: sheetData; idx: 1; label: "POWER"; hint: ss.pname + " · " + powerText; own: sOwn }
           BranchRow { sid: sheetData; idx: 2; label: "COMBO"; hint: get(COMBO, sheetData, COMBO.dash).with + " · " + (linked ? "LINKED" : "LV 1 + PARTNER"); own: sOwn }
@@ -3466,11 +3467,11 @@ app "Dino Hunter" {
             border: 1
             borderColor: linked ? alpha(CYAN, 0.5) : BORDER
             radius: 9
-            Text { text: "COMBO · " + get(COMBO, sheetData, COMBO.dash).with; fontSize: 8; bold: true; color: linked ? CYAN : TEXT; letterSpacing: 0.8 }
-            Text { text: get(COMBO, sheetData, COMBO.dash).text; fontSize: 7; color: DIM; maxLines: 2 }
+            Text { text: "COMBO · " + get(COMBO, sheetData, COMBO.dash).with; fontSize: 9; bold: true; color: linked ? CYAN : TEXT; letterSpacing: 0.8 }
+            Text { text: get(COMBO, sheetData, COMBO.dash).text; fontSize: 9; color: DIM; maxLines: 2 }
           }
           if sheetMsg != "" {
-            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center }
+            Text { text: sheetMsg; fontSize: 9; bold: true; color: AMBER; align: center }
           }
         }
       }
@@ -3491,7 +3492,7 @@ app "Dino Hunter" {
           Text { text: "YOU DIED"; fontSize: 28; bold: true; color: RED; align: center; letterSpacing: 3 }
           Text { text: "STAGE " + stage + " · " + stageDef.name + " · " + (survivalOn ? "ROUND " + roundNo : "ROUND " + roundNo + "/" + stageDef.rounds); fontSize: 9; color: DIM; align: center; letterSpacing: 1 }
           Text { text: "C " + fmtNum(coins) + " KEPT · PARTS " + partTotal + (survivalOn ? " · BEST ROUND " + bestSurvival : ""); fontSize: 18; bold: true; color: GOLD; align: center }
-          Text { text: "Coins and boss parts stay banked when the stage restarts."; fontSize: 8; color: DIM; align: center }
+          Text { text: "Coins and boss parts stay banked when the stage restarts."; fontSize: 9; color: DIM; align: center }
           Text { text: survivalOn ? "RETRY SURVIVAL" : "RETRY STAGE " + stage; fill: width; align: center; padding: [14, 11]; fontSize: 16; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { startSignal = 1 } }
           Text { text: "ARMORY"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { mode = "armory"; tab = "weapons"; sheet = ""; runActive = false; haptic() } }
           Text { text: "TITLE"; fill: width; align: center; padding: [10, 9]; fontSize: 10; color: DIM; onTap: { mode = "title"; sheet = ""; haptic() } }
