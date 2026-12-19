@@ -248,6 +248,14 @@
         "description": "Live NWS national radar on a night map as your wallpaper, centered on you. Runs a background loop; about 4 MB every 15 min."
       }
     },
+    "artourkin/random-photos": {
+      "name": "fotos al azar",
+      "description": "Muestra una foto al azar de tu carpeta Cámara cada 15 minutos. Toca para ver otra.",
+      "source": {
+        "name": "Random photos",
+        "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
+      }
+    },
     "asphyksia/companion": {
       "name": "compañero",
       "description": "Un núcleo de agente con su propio genoma: una semilla derivada define su forma y color, el uso lo moldea y las tiradas raras dan aurora, eclipse o un shiny de uno entre 4096.",
@@ -3568,6 +3576,14 @@
         "description": "Live football scores, standings and fixtures for your favourite clubs and national teams — matchday browsing, rivals, Europe tabs, Top-5 leagues and match reminders (ESPN)."
       }
     },
+    "ter224/hosts": {
+      "name": "hosts",
+      "description": "Vigila con ping la disponibilidad y el tiempo de respuesta de tus hosts",
+      "source": {
+        "name": "Hosts",
+        "description": "Monitor host availability and response times with ping"
+      }
+    },
     "thaf-cgn/app-startfeld": {
       "name": "plataforma de apps",
       "description": "Plataforma de lanzamiento de tus apps de Android como siluetas en el color de acento, elegidas y ordenadas por ti",
@@ -3910,6 +3926,14 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vberson/radio-player": {
+      "name": "reproductor de radio",
+      "description": "Radio por internet de Radio Browser, con un gato pixelado con auriculares que baila según el género de la emisora",
+      "source": {
+        "name": "radio player",
+        "description": "Internet radio from Radio Browser, with a pixel cat in headphones that dances to the station's genre"
       }
     },
     "vermouth-sh/harga-emas": {
@@ -4394,6 +4418,14 @@
         "description": "A landscape card game with original symbols. Find the one symbol shared by both cards and tap it to score and flip that card."
       }
     },
+    "dreamucxe/dino-hunter": {
+      "name": "cazador de dinos",
+      "description": "Shooter cenital de supervivencia con dinos: cinco fases y modo supervivencia, ruinas, T. rex, Supersaurus, final en caza, jefes, ocho armas, cuerpo a cuerpo, ventajas y habilidades. Sin conexión.",
+      "source": {
+        "name": "Dino Hunter",
+        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+      }
+    },
     "ghostonthe3rdfloor/bismuth": {
       "name": "bismuto",
       "description": "Busca paquetes de Arch y AUR, revisa el estado del mantenedor y los huecos del historial de versiones, repasa los paquetes instalados e instálalos, actualízalos o quítalos en la terminal.",
@@ -4624,6 +4656,14 @@
       "source": {
         "name": "Backupol",
         "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
+    "ratefag/iss-live": {
+      "name": "iss en vivo",
+      "description": "Muestra la posición de la ISS en tiempo real en un mapamundi y los pases visibles para la ciudad que elijas",
+      "source": {
+        "name": "ISS Live",
+        "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
       }
     },
     "serkonnet/full-screen-clock": {

@@ -248,6 +248,14 @@
         "description": "Live NWS national radar on a night map as your wallpaper, centered on you. Runs a background loop; about 4 MB every 15 min."
       }
     },
+    "artourkin/random-photos": {
+      "name": "rastgele fotoğraflar",
+      "description": "Kamera klasöründen her 15 dakikada bir rastgele bir fotoğraf gösterir. Başka biri için dokun.",
+      "source": {
+        "name": "Random photos",
+        "description": "Show a random photo from your Camera folder every 15 minutes. Tap for another."
+      }
+    },
     "asphyksia/companion": {
       "name": "yoldaş",
       "description": "Kendi genomu olan bir ajan çekirdeği: türetilmiş bir tohum biçimini ve rengini belirler, kullanım onu büker; nadir zarlar aurora, tutulma ya da 4096'da bir parlak verir.",
@@ -3568,6 +3576,14 @@
         "description": "Live football scores, standings and fixtures for your favourite clubs and national teams — matchday browsing, rivals, Europe tabs, Top-5 leagues and match reminders (ESPN)."
       }
     },
+    "ter224/hosts": {
+      "name": "sunucular",
+      "description": "Sunucuların erişilebilirliğini ve yanıt sürelerini ping ile izler",
+      "source": {
+        "name": "Hosts",
+        "description": "Monitor host availability and response times with ping"
+      }
+    },
     "thaf-cgn/app-startfeld": {
       "name": "uygulama rampası",
       "description": "Seçip sıraladığın Android uygulamaların, vurgu renginde siluetler olarak bir başlatma alanında",
@@ -3910,6 +3926,14 @@
       "source": {
         "name": "sea battle",
         "description": "Classic 10x10 sea battle against a local bot with an animated idle battle scene, ranks, and skins."
+      }
+    },
+    "vberson/radio-player": {
+      "name": "radyo çalar",
+      "description": "Radio Browser'dan internet radyosu; kulaklıklı piksel kedi istasyonun türüne göre dans eder",
+      "source": {
+        "name": "radio player",
+        "description": "Internet radio from Radio Browser, with a pixel cat in headphones that dances to the station's genre"
       }
     },
     "vermouth-sh/harga-emas": {
@@ -4394,6 +4418,14 @@
         "description": "A landscape card game with original symbols. Find the one symbol shared by both cards and tap it to score and flip that card."
       }
     },
+    "dreamucxe/dino-hunter": {
+      "name": "dino avcısı",
+      "description": "Tepeden görünüşlü dino hayatta kalma oyunu: beş bölüm ve hayatta kalma modu, harabeler, T. rex, Supersaurus, jet finali, boss'lar, sekiz silah, yakın dövüş ve yetenekler. Tamamen çevrimdışı.",
+      "source": {
+        "name": "Dino Hunter",
+        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+      }
+    },
     "ghostonthe3rdfloor/bismuth": {
       "name": "bizmut",
       "description": "Arch ve AUR paketlerini ara, bakımcı durumunu ve sürüm geçmişindeki boşlukları incele, kurulu paketleri gözden geçir, terminalde kur, güncelle ya da kaldır.",
@@ -4624,6 +4656,14 @@
       "source": {
         "name": "Backupol",
         "description": "Backupol: secure local backup and restore of Linux settings, with private storage and path checks"
+      }
+    },
+    "ratefag/iss-live": {
+      "name": "iss canlı",
+      "description": "ISS'in konumunu dünya haritasında gerçek zamanlı, seçtiğin şehir için de görünür geçişlerini gösterir",
+      "source": {
+        "name": "ISS Live",
+        "description": "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
       }
     },
     "serkonnet/full-screen-clock": {
