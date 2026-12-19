@@ -46,7 +46,7 @@ Packages declared in `requires`: `util-linux` provides `setsid` and `flock`;
 
 ## Omarchy 4.0 or 4.6
 
-The app's version choice (persisted, default 4.6) decides which install the
+The app's version choice (persisted; until you pick, 4.6 if it's installed, otherwise 4.0) decides which install the
 launch and screensaver buttons use, by setting `OMARCHY_REAL_PREFIX` for
 `session.sh` and `screensaver.sh` (the nested Hyprland, its config loader and
 `input-refresh.sh` follow the same variable):

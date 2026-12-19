@@ -1,5 +1,5 @@
 app "Omarchy Real" {
-  meta { owl: 16; description: "Sets up and controls a nested Omarchy session: installs its own scripts, then launches and stops only that session"; version: "1.5.0"; license: "MIT"; category: "system" }
+  meta { owl: 16; description: "Sets up and controls a nested Omarchy session: installs its own scripts, then launches and stops only that session"; version: "1.5.1"; license: "MIT"; category: "system" }
   title: str.appTitle
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
     <rect width="256" height="256" rx="56" fill="#1A1B26"/>
@@ -447,10 +447,12 @@ OMARCHY_REAL_HYPR_EOF
     A="$HOME/.local/share/omarchy-real"
     [ -x "$A/session.sh" ] && [ -x "$A/screensaver.sh" ] && printf yes || printf no
   """) every 10s
-  state omarchyVersion = "4.6" persist
+  // "" until the user picks: then whichever version is installed.
+  state pickedVersion = "" persist
 
   source compositor46 = cmd("[ -x /opt/omarchy-real/bin/Hyprland ] && printf yes || printf no") every 10s
   source compositor40 = cmd("[ -x \"$HOME/.local/share/omarchy-real/bin/Hyprland\" ] && printf yes || printf no") every 10s
+  let omarchyVersion = pickedVersion != "" ? pickedVersion : compositor46 == "yes" ? "4.6" : "4.0"
   let compositor = omarchyVersion == "4.6" ? compositor46 : compositor40
 
   state confirm = ""
@@ -511,7 +513,7 @@ OMARCHY_REAL_HYPR_EOF
             radius: 6 * corners
             background: omarchyVersion == "4.6" ? accent : alpha(border, 0.5)
             weight: 1
-            onTap: omarchyVersion = "4.6"
+            onTap: pickedVersion = "4.6"
             Text { text: "Omarchy 4.6"; fontSize: 13; fontWeight: 600; color: omarchyVersion == "4.6" ? background : foreground }
           }
           Box {
@@ -519,7 +521,7 @@ OMARCHY_REAL_HYPR_EOF
             radius: 6 * corners
             background: omarchyVersion == "4.0" ? accent : alpha(border, 0.5)
             weight: 1
-            onTap: omarchyVersion = "4.0"
+            onTap: pickedVersion = "4.0"
             Text { text: "Omarchy 4.0"; fontSize: 13; fontWeight: 600; color: omarchyVersion == "4.0" ? background : foreground }
           }
         }
