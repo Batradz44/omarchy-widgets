@@ -5,7 +5,7 @@ widget "canary mine" {
   meta {
     owl: 29
     description: "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "finance"
   }
@@ -16,6 +16,9 @@ widget "canary mine" {
     en {
       title: "canary mine"
       loading: "checking…"
+      noAddr: "NO ADDRESS"
+      noAddrSub: "Add the Bitcoin address to watch below."
+      addAddr: "tap to add an address"
       offline: "offline"
       apiErr: "api error"
       intact: "INTACT"
@@ -57,7 +60,7 @@ widget "canary mine" {
       changeAddr: "Change address"
       addrPlaceholder: "Paste BTC address (bc1…, 1…, 3…)"
       save: "Save"
-      reset: "Default"
+      reset: "Clear"
       copy: "Copy"
       copied: "Copied"
       showAddr: "Show"
@@ -85,6 +88,9 @@ widget "canary mine" {
     pt {
       title: "canary mine"
       loading: "verificando…"
+      noAddr: "SEM ENDEREÇO"
+      noAddrSub: "Adicione abaixo o endereço Bitcoin a monitorar."
+      addAddr: "toque para adicionar um endereço"
       offline: "sem conexão"
       apiErr: "erro na api"
       intact: "INTACTO"
@@ -126,7 +132,7 @@ widget "canary mine" {
       changeAddr: "Trocar endereço"
       addrPlaceholder: "Cole o endereço BTC (bc1…, 1…, 3…)"
       save: "Salvar"
-      reset: "Padrão"
+      reset: "Limpar"
       copy: "Copiar"
       copied: "Copiado"
       showAddr: "Mostrar"
@@ -153,9 +159,8 @@ widget "canary mine" {
     }
   }
 
-  let defaultAddr = "bc1qpmu46kfxt64h99wddglpj9r7km4l4fayr2tqyf"
-
-  state addr = "bc1qpmu46kfxt64h99wddglpj9r7km4l4fayr2tqyf" persist
+  state addr = "" persist
+  let noAddr = addr == ""
   state addrInput = ""
   state addrErr = ""
   state copiedFlag = false
@@ -170,10 +175,10 @@ widget "canary mine" {
   // - price (~80 B): every 6h (only 4 req/day)
   // - clock: every 1h (no per-minute wakeups, no Canvas animation loop)
   source now = clock every 1h
-  source info = http("https://mempool.space/api/address/${enc(addr)}") every 1h json status
+  source info = http(noAddr ? null : "https://mempool.space/api/address/${enc(addr)}") every 1h json status
   let txSig = (info != null && info.ok) ? "${info.out.chain_stats.tx_count ?? 0}-${info.out.mempool_stats.tx_count ?? 0}" : null
-  source txs = http(txSig == null ? null : "https://mempool.space/api/address/${enc(addr)}/txs?v=${enc(txSig)}") every 24h json status
-  source price = http("https://mempool.space/api/v1/prices") every 6h json status
+  source txs = http(noAddr || txSig == null ? null : "https://mempool.space/api/address/${enc(addr)}/txs?v=${enc(txSig)}") every 24h json status
+  source price = http(noAddr ? null : "https://mempool.space/api/v1/prices") every 6h json status
 
   on info first {
     if value != null && value.ok {
@@ -181,7 +186,7 @@ widget "canary mine" {
     }
   }
 
-  let isLoading = info == null
+  let isLoading = noAddr || info == null
   let hasError = info != null && !info.ok
   let chain = info.ok ? info.out.chain_stats : null
   let memp = info.ok ? info.out.mempool_stats : null
@@ -224,8 +229,8 @@ widget "canary mine" {
   let isAlert = chain != null && (!hasFunds || outRecent)
   let isCaution = chain != null && hasFunds && !outRecent && pubkeyExposed
   let statusColor = isLoading ? muted : hasError ? red : isAlert ? red : isCaution ? yellow : green
-  let statusText = isLoading ? str.checking : hasError ? str.apiErr : isAlert ? str.alert : isCaution ? str.exposed : str.intact
-  let statusSub = isLoading ? str.loading
+  let statusText = noAddr ? str.noAddr : isLoading ? str.checking : hasError ? str.apiErr : isAlert ? str.alert : isCaution ? str.exposed : str.intact
+  let statusSub = noAddr ? str.noAddrSub : isLoading ? str.loading
     : hasError ? (info.err ?? str.offline)
     : (pendOutCount > 0 || lastOutPending) ? str.alertPendingSub
     : !hasFunds ? str.alertEmptySub
@@ -778,6 +783,9 @@ widget "canary mine" {
       }
     }
 
+    if noAddr {
+      Text { text: str.addAddr; style: muted; fontSize: 11; align: center; maxLines: 2 }
+    } else {
     // Minimalist state dots: Funds · Pubkey · Outgoing
     Row {
       align: center
@@ -786,6 +794,7 @@ widget "canary mine" {
       Box { size: 8; radius: 4; background: fundsCol }
       Box { size: 8; radius: 4; background: pubCol }
       Box { size: 8; radius: 4; background: moveCol }
+    }
     }
   }
 
@@ -824,6 +833,7 @@ widget "canary mine" {
         }
       }
 
+      if !noAddr {
       // Balance Card
       Column {
         fill: width
@@ -913,6 +923,8 @@ widget "canary mine" {
         detail: chain == null ? str.loading : moveDetail
       }
 
+      }
+
       // Address Editor Card
       Column {
         fill: width
@@ -923,6 +935,7 @@ widget "canary mine" {
         borderColor: border
         radius: 8 * corners
         Text { text: str.changeAddr; style: muted; fontSize: 11; bold: true }
+        if !noAddr {
         Text { text: revealAddr ? addr : maskedAddr; font: mono; fontSize: 11; color: foreground; maxLines: 2 }
         Row {
           fill: width
@@ -952,6 +965,7 @@ widget "canary mine" {
             bold: true
             onTap: url("https://mempool.space/address/${enc(addr)}")
           }
+        }
         }
         Input {
           fill: width
@@ -1002,7 +1016,8 @@ widget "canary mine" {
             text: str.reset
             weight: 1
             onTap: {
-              addr = defaultAddr
+              addr = ""
+              lastChecked = 0
               addrInput = ""
               addrErr = ""
               copiedFlag = false
@@ -1091,6 +1106,7 @@ widget "canary mine" {
         }
       }
 
+      if !noAddr {
       // Recent Transactions
       Column {
         fill: width
@@ -1163,6 +1179,8 @@ widget "canary mine" {
             }
           }
         }
+      }
+
       }
 
       // Footer
