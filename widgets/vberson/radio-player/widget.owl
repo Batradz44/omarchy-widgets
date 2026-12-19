@@ -7,7 +7,7 @@ widget "radio player" {
   // genre (its tags and name): party (dance, house, pop…) jumps with paws up and sunglasses on,
   // rock headbangs with horns, chill (lofi, jazz, ambient…) sways with eyes shut, anything else
   // grooves. Paused it sits and looks; stopped it sleeps. It only moves while music plays.
-  meta { owl: 24; description: "Internet radio from Radio Browser, with a pixel cat in headphones that dances to the station's genre"; version: "1.0"; license: "MIT"; category: "media" }
+  meta { owl: 24; description: "Internet radio from Radio Browser, with a pixel cat in headphones that dances to the station's genre"; version: "1.0.1"; license: "MIT"; category: "media" }
   size: 5x2
   minSize: 4x2
   padding: [8, 8]
@@ -39,17 +39,19 @@ widget "radio player" {
   asset icVol = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgOS41aDMuNUwxMSA1LjV2MTNsLTQuNS00SDN6IiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTE0LjUgOC41YTUgNSAwIDAgMSAwIDdNMTcuNSA1LjVhOS41IDkuNSAwIDAgMSAwIDEzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"
 
   // The engine, run by the Terminal below: mpv waits for stations on a socket, and mpv's own
-  // property events are written to status.json for this tile. If mpv ends while playing (the tile
-  // was edited, the launcher restarted), it comes back and plays the station again.
+  // property events are written to status.json for this tile. If mpv ends while playing, it comes back
+  // and plays the station again; a fresh start (the phone or launcher restarted) stays quiet.
   let engine = """
     D="$HOME/.cache/radio-player"; S="$D/mpv.sock"; mkdir -p "$D"
     ipc() { printf '%s\n' "$1" | socat -t 2 - "UNIX-CONNECT:$S" 2>/dev/null; }
     alive() { [ -S "$S" ] && ipc '{"command":["get_property","idle-active"]}' | grep -q '"error":"success"'; }
     while alive; do echo "radio: another engine is playing; waiting"; sleep 10; done
+    again=
     while :; do
       rm -f "$S"
       vol=$(jq -r '.volume // 70' "$D/status.json" 2>/dev/null); [ -z "$vol" ] && vol=70
-      resume=$(jq -r '.idle == false and .pause != true' "$D/status.json" 2>/dev/null)
+      resume=false; [ -n "$again" ] && resume=$(jq -r '.idle == false and .pause != true' "$D/status.json" 2>/dev/null)
+      again=1
       (
         for _ in $(seq 40); do sleep 0.5; alive && break; done
         url=$(jq -r '.url // empty' "$D/station.json" 2>/dev/null)
