@@ -1,9 +1,7 @@
 widget "Hosts" {
-  page: 1
-  order: 10
   size: 3x4
   minSize: 3x3
-  meta { owl: 29; description: "Monitor host availability and response times with ping"; version: "1.0"; license: "MIT"; category: "system" }
+  meta { owl: 29; description: "Monitor host availability and response times with ping"; version: "1.0.1"; license: "MIT"; category: "system" }
   requires { pacman: ["iputils"] }
 
   strings {
@@ -116,10 +114,10 @@ widget "Hosts" {
   state cycleMode = "button" persist
   state pageInterval = 5 persist
   state page = 0
-  state nextPageAt = 0
+  state waited = 0
 
-  source now = clock every 1s
-  source pings = stream("mapfile -t hosts < <(printf '%s' ${sh(join(hosts.map(h => h.address), "\n"))}); " + 'while true; do t=$(mktemp -d); for i in "${!hosts[@]}"; do (out=$(ping -n -c 1 -W 1 "${hosts[$i]}" 2>/dev/null); if [ $? -eq 0 ]; then ms=$(printf "%s\\n" "$out" | sed -n "s/.*time=\\([0-9.]*\\).*/\\1/p" | head -1); printf "%s 1 %s" "$i" "${ms:-0}" > "$t/$i"; else printf "%s 0 0" "$i" > "$t/$i"; fi) & done; wait; for i in "${!hosts[@]}"; do cat "$t/$i"; printf " "; done; printf "\\n"; rm "$t"/*; rmdir "$t"; sleep ' + "${int(interval)}" + '; done')
+  source modes = android.modes
+  source pings = stream("mapfile -t hosts < <(printf '%s' ${sh(join(hosts.map(h => h.address), "\n"))}); " + 'while true; do t=$(mktemp -d); for i in "${!hosts[@]}"; do (out=$(ping -n -c 1 -W 1 "${hosts[$i]}" 2>/dev/null); if [ $? -eq 0 ]; then ms=$(printf "%s\\n" "$out" | sed -n "s/.*time=\\([0-9.]*\\).*/\\1/p" | head -1); printf "%s 1 %s" "$i" "${ms:-0}" > "$t/$i"; else printf "%s 0 0" "$i" > "$t/$i"; fi) & done; wait; for i in "${!hosts[@]}"; do cat "$t/$i"; printf " "; done; printf "\\n"; rm "$t"/*; rmdir "$t"; sleep ' + "${int(modes.saver ? max(interval, 60) : interval)}" + '; done')
 
   let checks = chunk(words(pings ?? ""), 3).map(c => {index: int(num(c[0])), ok: c[1] == "1", ms: num(c[2])})
   let oldPings = prev(pings)
@@ -146,9 +144,12 @@ widget "Hosts" {
   }
 
   every 1s {
-    if cycleMode == "auto" && pageCount > 1 && now >= nextPageAt {
-      page = nextPageAt == 0 ? 0 : (pageNow + 1) % pageCount
-      nextPageAt = now + pageInterval
+    if cycleMode == "auto" && pageCount > 1 {
+      waited = waited + 1
+      if waited >= pageInterval {
+        waited = 0
+        page = (pageNow + 1) % pageCount
+      }
     }
   }
 
@@ -320,17 +321,17 @@ widget "Hosts" {
         Button {
           text: str.cycleButton
           color: cycleMode == "button" ? accent : muted
-          onTap: { cycleMode = "button"; page = 0; nextPageAt = 0 }
+          onTap: { cycleMode = "button"; page = 0; waited = 0 }
         }
         Button {
           text: str.cycleAuto
           color: cycleMode == "auto" ? accent : muted
-          onTap: { cycleMode = "auto"; page = 0; nextPageAt = 0 }
+          onTap: { cycleMode = "auto"; page = 0; waited = 0 }
         }
         Button {
           text: str.cycleOff
           color: cycleMode == "off" ? accent : muted
-          onTap: { cycleMode = "off"; page = 0; nextPageAt = 0 }
+          onTap: { cycleMode = "off"; page = 0; waited = 0 }
         }
       }
       if cycleMode == "auto" {
