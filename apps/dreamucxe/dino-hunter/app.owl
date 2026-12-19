@@ -1,0 +1,3548 @@
+app "Dino Hunter" {
+  meta {
+    owl: 23
+    description: "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+    version: "0.5"
+    license: "MIT"
+    category: "games"
+  }
+
+  // Milestone 3: Stages 2 and 3, pack flanking, armoured ankylosaurus and boss
+  // parts; weapon perks; skill trees and combos; nine capped hunter stats.
+  // Milestones 4 and 5: ruins and the mounted gun, T. rex, Supersaurus, the
+  // fighter-jet finale and survival mode.
+  title: ""
+  statusBar: false
+  edge: true
+  fps: (mode == "play" || mode == "jet") && sheet == "" ? 60 : 30
+  back: mode == "play" || mode == "jet" || sheet != "" || mode == "armory" || mode == "dead" || mode == "clear"
+  onBack: {
+    if (mode == "play" || mode == "jet") && sheet == "" {
+      sheet = "pause"
+      fingers = []
+      firing = false
+    } else if sheet != "" {
+      sheet = ""
+      sheetMsg = ""
+      fingers = []
+      firing = false
+    } else if mode == "armory" {
+      mode = runActive ? "play" : "title"
+      sheet = runActive ? "pause" : ""
+      fingers = []
+      firing = false
+    } else if mode == "dead" || mode == "clear" {
+      mode = "title"
+      fingers = []
+      firing = false
+    }
+  }
+
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#0b140d"/>
+    <circle cx="128" cy="132" r="72" fill="none" stroke="#c7f464" stroke-width="6" stroke-opacity="0.35"/>
+    <path d="M128 44v30M128 190v30M40 132h30M186 132h30" stroke="#c7f464" stroke-width="6" stroke-linecap="round" stroke-opacity="0.7"/>
+    <path d="M74 108c0-26 24-44 54-44s54 18 54 44c0 16-8 26-20 34 6 10 8 22 4 34-8 24-30 38-58 36-28-2-46-20-46-48 0-22 10-38 26-46z" fill="#7fae4e"/>
+    <path d="M72 104l-16-14 8 26-14 12 24 2zM184 104l16-14-8 26 14 12-24 2z" fill="#557a36"/>
+    <circle cx="104" cy="104" r="9" fill="#0b140d"/><circle cx="104" cy="104" r="3" fill="#ff5a4e"/>
+    <path d="M90 146c12 10 26 14 40 14s28-4 40-14" stroke="#0b140d" stroke-width="5" fill="none"/>
+    <path d="M100 160l-5 12M118 166l-3 14M138 166l3 14M156 160l5 12" stroke="#e8f0df" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="128" cy="132" r="88" fill="none" stroke="#c7f464" stroke-width="3" stroke-dasharray="4 14" stroke-opacity="0.55"/>
+  </svg>"""
+
+  // ------------------------------------------------------------------ balance
+  // Guns: base stats and the three Milestone 2 upgrade tracks.
+  let GUNS = {
+    pistol:       {name: "PISTOL",       cat: "SIDEARM",     tier: 1, dmg: 15,  rate: 0.300, mag: 12, reload: 1100, speed: 920,  range: 12,   spread: 2.0,  pellets: 1, kb: 22, pierce: 0, price: 0},
+    smg:          {name: "SMG",          cat: "RAPID FIRE",  tier: 1, dmg: 7,   rate: 0.085, mag: 30, reload: 1350, speed: 900,  range: 9,    spread: 7.0,  pellets: 1, kb: 10, pierce: 0, price: 120},
+    shotgun:      {name: "SHOTGUN",      cat: "SPREAD",      tier: 2, dmg: 9,   rate: 0.800, mag: 6,  reload: 1700, speed: 820,  range: 6.5,  spread: 12.0, pellets: 6, kb: 55, pierce: 0, price: 180},
+    rifle:        {name: "RIFLE",        cat: "ALL-ROUNDER", tier: 2, dmg: 24,  rate: 0.180, mag: 20, reload: 1500, speed: 1050, range: 14,   spread: 3.0,  pellets: 1, kb: 26, pierce: 0, price: 230},
+    crossbow:     {name: "CROSSBOW",     cat: "BOLT",        tier: 3, dmg: 65,  rate: 0.750, mag: 1,  reload: 1200, speed: 780,  range: 11,   spread: 0.5,  pellets: 1, kb: 45, pierce: 1, price: 280},
+    sniper:       {name: "SNIPER",       cat: "LONG RANGE",  tier: 3, dmg: 110, rate: 1.200, mag: 5,  reload: 2100, speed: 1600, range: 20,   spread: 0.0,  pellets: 1, kb: 70, pierce: 2, price: 340},
+    flamethrower: {name: "FLAMETHROWER", cat: "FUEL",        tier: 4, dmg: 4,   rate: 0.070, mag: 60, reload: 1800, speed: 320,  range: 3.5,  spread: 18.0, pellets: 2, kb: 4,  pierce: 0, price: 380},
+    machinegun:   {name: "MACHINE GUN",  cat: "SUSTAINED",   tier: 4, dmg: 11,  rate: 0.070, mag: 80, reload: 2600, speed: 1000, range: 12,   spread: 5.0,  pellets: 1, kb: 14, pierce: 0, price: 450}
+  }
+  let GUPR = {
+    pistol:       {r: [40, 70, 110],  m: [50, 80, 120],  d: [60, 90, 130]},
+    smg:          {r: [45, 75, 115],  m: [55, 85, 125],  d: [65, 95, 135]},
+    shotgun:      {r: [55, 90, 140],  m: [65, 100, 150], d: [75, 110, 160]},
+    rifle:        {r: [60, 100, 150], m: [70, 110, 160], d: [85, 125, 180]},
+    crossbow:     {r: [65, 105, 155], m: [75, 115, 170], d: [90, 130, 185]},
+    sniper:       {r: [75, 120, 175], m: [85, 130, 190], d: [100, 145, 210]},
+    flamethrower: {r: [80, 125, 180], m: [90, 140, 200], d: [105, 155, 225]},
+    machinegun:   {r: [90, 140, 200], m: [100, 155, 220], d: [115, 170, 240]}
+  }
+  let GUN_IDS = ["pistol", "smg", "shotgun", "rifle", "crossbow", "sniper", "flamethrower", "machinegun"]
+
+  // Melee: a separate slot. Knife is always there; the spear and axe unlock
+  // by clearing Stage 2 and Stage 3. Each has one buyable perk.
+  let MELEE = {
+    knife: {name: "KNIFE", cat: "QUICK",  dmg: 11, rate: 0.50, reach: 2.1, arc: 110, unlock: 0},
+    spear: {name: "SPEAR", cat: "REACH",  dmg: 20, rate: 0.72, reach: 3.0, arc: 55,  unlock: 2},
+    axe:   {name: "AXE",   cat: "CLEAVE", dmg: 30, rate: 0.90, reach: 2.2, arc: 150, unlock: 3}
+  }
+  let MELEE_IDS = ["knife", "spear", "axe"]
+
+  // One perk per weapon, bought with coins plus one boss part.
+  let PERKS = {
+    pistol:       {name: "DUAL PISTOLS",   desc: "Every shot fires a second pistol.", price: 260},
+    smg:          {name: "BULLET STORM",   desc: "Holding fire spins the rate up by 45%.", price: 300},
+    shotgun:      {name: "KNOCKBACK BLAST",desc: "Pellets shove dinos back three times as hard.", price: 320},
+    rifle:        {name: "PIERCING ROUNDS",desc: "Rifle shots pass through two more dinos.", price: 340},
+    crossbow:     {name: "EXPLOSIVE BOLTS",desc: "Bolts burst for splash damage on impact.", price: 380},
+    sniper:       {name: "ARMOUR BREAKER", desc: "Sniper shots ignore dino armour.", price: 400},
+    flamethrower: {name: "LINGERING FIRE", desc: "Flame leaves burning ground for 3 seconds.", price: 420},
+    machinegun:   {name: "EXPLOSIVE ROUNDS",desc: "Every round bursts for splash damage.", price: 450},
+    knife:        {name: "BLEED",          desc: "Knife cuts bleed for 3 seconds.", price: 220},
+    spear:        {name: "CHARGE ATTACK",  desc: "Every third thrust lunges for 1.8x damage.", price: 360},
+    axe:          {name: "SPIN HIT",       desc: "Every third swing spins for full-circle damage.", price: 400}
+  }
+
+  // Seven skills, two slots. Each skill has three branches of three levels.
+  let SKILLS = {
+    dash:    {name: "DASH",       cd: 6,  price: 120, desc: "Short burst forward. No damage taken while dashing.", pname: "LONGER BURST"},
+    grenade: {name: "GRENADE",    cd: 10, price: 160, desc: "Lobbed at the nearest dino. Explodes for area damage.", pname: "BIGGER BLAST"},
+    freeze:  {name: "FREEZE",     cd: 15, price: 200, desc: "Stops nearby dinos in place for 2 seconds.", pname: "LONGER FREEZE"},
+    shield:  {name: "SHIELD",     cd: 18, price: 240, desc: "Blocks all damage for 3 seconds.", pname: "LONGER SHIELD"},
+    turret:  {name: "TURRET",     cd: 20, price: 280, desc: "Deploy a turret that fires at nearby dinos for 6 seconds.", pname: "STRONGER TURRET"},
+    rage:    {name: "RAGE",       cd: 22, price: 300, desc: "+40% damage for 4 seconds.", pname: "LONGER RAGE"},
+    heal:    {name: "HEAL PULSE", cd: 18, price: 260, desc: "Restore health instantly.", pname: "MORE HEALING"}
+  }
+  let SKILL_IDS = ["dash", "grenade", "freeze", "shield", "turret", "rage", "heal"]
+  let COMBO = {
+    dash:    {with: "GRENADE",          text: "Dashing drops a small bomb."},
+    grenade: {with: "FREEZE + DASH",    text: "Frozen dinos shatter; dashes drop bombs."},
+    freeze:  {with: "GRENADE + TURRET", text: "Grenades shatter; turrets hit frozen dinos harder."},
+    shield:  {with: "HEAL PULSE",       text: "Heal Pulse refills an active shield."},
+    turret:  {with: "FREEZE",           text: "Turret does extra damage to frozen dinos."},
+    rage:    {with: "DASH",             text: "A kill while raging resets Dash."},
+    heal:    {with: "SHIELD",           text: "Healing while shielded refills the shield."}
+  }
+  let TREE_PRICES = [70, 110, 160]
+
+  // Nine hunter stats. Per-level values and caps live here only.
+  let STATS = {
+    health:   {name: "HEALTH",        group: "SURVIVAL", per: 0.10, cap: 1.00, max: 10, price: 70,  hint: "+10% MAX HP"},
+    speed:    {name: "MOVE SPEED",    group: "SURVIVAL", per: 0.03, cap: 0.15, max: 5,  price: 80,  hint: "+3% SPEED"},
+    damage:   {name: "DAMAGE",        group: "OFFENCE",  per: 0.05, cap: 0.50, max: 10, price: 110, hint: "+5% ALL DAMAGE"},
+    armour:   {name: "ARMOUR",        group: "SURVIVAL", per: 0.04, cap: 0.40, max: 10, price: 100, hint: "-4% DAMAGE TAKEN"},
+    crit:     {name: "CRIT CHANCE",   group: "OFFENCE",  per: 0.03, cap: 0.30, max: 10, price: 90,  hint: "+3% CRIT"},
+    critdmg:  {name: "CRIT DAMAGE",   group: "OFFENCE",  per: 0.10, cap: 1.00, max: 10, price: 90,  hint: "+0.1x CRIT"},
+    cdr:      {name: "SKILL COOLDOWN",group: "UTILITY",  per: 0.03, cap: 0.15, max: 5,  price: 120, hint: "-3% COOLDOWN"},
+    reload:   {name: "RELOAD SPEED",  group: "UTILITY",  per: 0.03, cap: 0.15, max: 5,  price: 100, hint: "-3% RELOAD"},
+    coins:    {name: "COIN GAIN",     group: "UTILITY",  per: 0.05, cap: 0.50, max: 10, price: 80,  hint: "+5% COINS"}
+  }
+  let STAT_IDS = ["health", "speed", "damage", "armour", "crit", "critdmg", "cdr", "reload", "coins"]
+  // Hard limits that apply across stats, skill trees and gun upgrades.
+  let CRIT_BASE = 0.10
+  let CRIT_CAP = 0.40
+  let CDR_CAP = 0.45
+  let RELOAD_CAP = 0.50
+  let TREE_CD_STEP = 0.10
+  let GUN_RELOAD_STEP = 0.12
+
+  // Five stages, then survival. A round is one wave; the T. rex and
+  // Supersaurus arrive on their own final round. Stage 6 is endless.
+  let STAGES = {
+    "1": {name: "THE NEST",    tag: "RAPTOR NEST",  rounds: 5, hp: 32, dmg: 8,  speed: 2.0,  r: 0.55, reach: 0.42, armour: 0.00, kind: "raptor", count: [3, 4, 5, 6, 7], gaps: [0.90, 0.76, 0.62, 0.52, 0.44], reward: 40, part: "",      boss: null},
+    "2": {name: "RAPTOR PACK", tag: "FLANKING PACK",rounds: 5, hp: 38, dmg: 9,  speed: 2.1,  r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 7, 2], gaps: [0.82, 0.70, 0.58, 0.48, 0.40], reward: 60, part: "fang",  boss: {name: "PACK LEADER", kind: "packleader", hp: 520, dmg: 20, speed: 1.95, r: 1.05, reach: 0.65, armour: 0.10}},
+    "3": {name: "ANVIL RIDGE", tag: "ARMOURED HERD",rounds: 5, hp: 76, dmg: 14, speed: 1.70, r: 0.92, reach: 0.62, armour: 0.35, kind: "anky",   count: [3, 4, 4, 5, 2], gaps: [0.95, 0.84, 0.74, 0.64, 0.56], reward: 90, part: "plate", boss: {name: "ALPHA ANKYLOSAURUS", kind: "alpha", hp: 760, dmg: 26, speed: 1.50, r: 1.35, reach: 0.80, armour: 0.40}},
+    "4": {name: "FOSSIL CREEK", tag: "RUINS & FALLEN TREES", rounds: 6, hp: 58, dmg: 12, speed: 1.90, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 7, 8, 0], gaps: [0.86, 0.74, 0.64, 0.55, 0.48, 0.42], reward: 130, part: "claw", boss: {name: "TYRANNOSAURUS REX", kind: "trex", hp: 1150, dmg: 34, speed: 1.70, r: 1.55, reach: 0.95, armour: 0.15}},
+    "5": {name: "TITAN VALLEY", tag: "THE SUPERSURSAURUS", rounds: 4, hp: 84, dmg: 16, speed: 1.95, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4, 5, 6, 0], gaps: [0.82, 0.70, 0.60, 0.50], reward: 190, part: "heart", boss: {name: "SUPERSURSAURUS", kind: "supersaurus", hp: 1600, dmg: 32, speed: 1.20, r: 2.20, reach: 1.10, armour: 0.20}},
+    "6": {name: "SURVIVAL",    tag: "ENDLESS HORDE", rounds: 999, hp: 70, dmg: 13, speed: 1.90, r: 0.55, reach: 0.45, armour: 0.00, kind: "raptor", count: [4], gaps: [0.80], reward: 0, part: "", boss: null}
+  }
+  let KINDS = {
+    raptor:     {windup: 0.52, recover: 0.38, cool: 0.95, tailRange: 0,   tailWind: 0,    tailCool: 0,   orbit: true},
+    anky:       {windup: 0.62, recover: 0.55, cool: 1.25, tailRange: 3.2, tailWind: 0.95, tailCool: 3.0, orbit: false},
+    packleader: {windup: 0.65, recover: 0.45, cool: 0.85, tailRange: 0,   tailWind: 0,    tailCool: 0,   orbit: true},
+    alpha:      {windup: 0.75, recover: 0.60, cool: 1.30, tailRange: 3.8, tailWind: 1.05, tailCool: 3.2, orbit: false},
+    trex:       {windup: 0.00, recover: 0.00, cool: 0.00, tailRange: 0,   tailWind: 0,    tailCool: 0,   orbit: false},
+    supersaurus:{windup: 0.00, recover: 0.00, cool: 0.00, tailRange: 5.6, tailWind: 1.05, tailCool: 0,   orbit: false}
+  }
+  let PART_NAMES = {fang: "PACK FANG", plate: "ANVIL PLATE", claw: "TYRANT CLAW", heart: "TITAN HEART"}
+  let JET_PRICES = {missiles: [220, 340, 480], lock: [240, 360, 500], airstrike: 650}
+
+  // Arena, movement and palette. Stage 4 and 5 maps are larger.
+  let TILE = 24
+  let ARW = stage == 4 || stage == 5 ? 1080 : (stage == 6 ? 900 : 720)
+  let ARH = stage == 4 || stage == 5 ? 1560 : (stage == 6 ? 1400 : 1120)
+  let OBSTACLES4 = [
+    {x: 250, y: 360, r: 36, kind: "ruin"},
+    {x: 820, y: 420, r: 42, kind: "ruin"},
+    {x: 520, y: 700, r: 34, kind: "tree"},
+    {x: 180, y: 1040, r: 30, kind: "tree"},
+    {x: 910, y: 980, r: 38, kind: "ruin"},
+    {x: 540, y: 1290, r: 32, kind: "tree"},
+    {x: 760, y: 1370, r: 34, kind: "ruin"}
+  ]
+  let obstacles = stage == 4 ? OBSTACLES4 : []
+  let MGX = ARW / 2
+  let MGY = ARH * 0.58
+  let PLAYER_SPEED = 2.6
+  let BG = #0B140D
+  let PANEL = #121C13
+  let PANEL2 = #1B281B
+  let LIME = #C7F464
+  let AMBER = #FFB454
+  let RED = #FF5A4E
+  let TEXT = #E8F0DF
+  let DIM = #90A287
+  let BORDER = #33502F
+  let GOLD = #FFD34E
+  let CYAN = #79C8E8
+
+  let W = screenWidth ?? 400
+  let H = screenHeight ?? 800
+  let TOP = max(screenTop ?? 0, 10)
+  let BOT = screenInset ?? 0
+
+  // ------------------------------------------------------------- saved profile
+  // Existing Milestone 2 fields keep their names, so coins and purchases survive.
+  state coins = 0 persist
+  state ownedGuns = ["pistol"] persist
+  state gun = "pistol" persist
+  state upgrades = {} persist
+  state ownedSkills = [] persist
+  state slots = ["", ""] persist
+  state bestRound = 0 persist
+  // Milestone 3 additions.
+  state melee = "knife" persist
+  state perks = [] persist
+  state trees = {} persist
+  state stats = {} persist
+  state bossParts = {} persist
+  state clears = [0, 0, 0, 0, 0, 0] persist
+  state bestRounds = [0, 0, 0, 0, 0, 0] persist
+  // Milestone 4/5 additions.
+  state bestSurvival = 0 persist
+  state jetUp = {} persist
+
+  // ---------------------------------------------------------------- run state
+  state mode = "title"
+  state sheet = ""
+  state sheetData = ""
+  state sheetMsg = ""
+  state tab = "weapons"
+  state stage = 1
+  state runActive = false
+  state startSignal = 0
+  state gt = 0
+  state px = 360
+  state py = 700
+  state facing = -1.5708
+  state hp = 100
+  state medkits = 2
+  state invulnUntil = 0
+  state shieldUntil = 0
+  state slowUntil = 0
+  state dashUntil = 0
+  state dashDx = 0
+  state dashDy = 0
+  state rageUntil = 0
+  state roundNo = 1
+  state kills = 0
+  state toSpawn = 0
+  state spawnAt = 0
+  state spawnCount = 0
+  state interAt = -1
+  state nextId = 1
+  state enemies = []
+  state bullets = []
+  state drops = []
+  state floats = []
+  state parts = []
+  state grenades = []
+  state bombs = []
+  state fires = []
+  state turrets = []
+  state beams = []
+  state shocks = []
+  state meleeMode = false
+  state swingStart = -10
+  state swingFacing = 0
+  state swingHit = true
+  state swingReady = 0
+  state swingCount = 0
+  state fireAt = 0
+  state ammo = 12
+  state reloading = false
+  state reloadUntil = 0
+  state storm = 0
+  state mounted = false
+  state mgHeat = 0
+  state mgOver = false
+  state banner = ""
+  state bannerAt = -10
+  state cue = ""
+  state cueAt = -10
+  state cds = [0, 0]
+  state fingers = []
+  state firing = false
+  state hurtUntil = 0
+  state muzzleUntil = 0
+  state shake = 0
+  state clearReward = 0
+  state partEarned = ""
+  state dashTrail = []
+  state hitAt = -10
+  // Fighter-jet finale. Failing only resets these fields.
+  state jetStarted = false
+  state jetHp = 100
+  state jetBossHp = 100
+  state jetBossMax = 100
+  state jetX = 0.5
+  state jetLock = 0
+  state jetLocking = false
+  state jetMove = 0
+  state jetState = "idle"
+  state jetUntil = 0
+  state jetNext = 0
+  state jetKind = 0
+  state jetTx = 0.5
+  state jetFailed = false
+  state jetAirstrikeUsed = false
+  state jetFlash = 0
+  state jetBoom = -10
+
+  // --------------------------------------------------------------- derived
+  let stHealth = get(stats, "health", 0)
+  let stSpeed = get(stats, "speed", 0)
+  let stDamage = get(stats, "damage", 0)
+  let stArmour = get(stats, "armour", 0)
+  let stCrit = get(stats, "crit", 0)
+  let stCritDmg = get(stats, "critdmg", 0)
+  let stCdr = get(stats, "cdr", 0)
+  let stReload = get(stats, "reload", 0)
+  let stCoins = get(stats, "coins", 0)
+  let hpMax = 100 * (1 + min(STATS.health.cap, STATS.health.per * stHealth))
+  let playerSpeed = PLAYER_SPEED * (1 + min(STATS.speed.cap, STATS.speed.per * stSpeed))
+  let dmgStat = 1 + min(STATS.damage.cap, STATS.damage.per * stDamage)
+  let armourStat = min(STATS.armour.cap, STATS.armour.per * stArmour)
+  let critChance = min(CRIT_CAP, CRIT_BASE + min(STATS.crit.cap, STATS.crit.per * stCrit))
+  let critMult = 2 + min(STATS.critdmg.cap, STATS.critdmg.per * stCritDmg)
+  let cdrStat = min(STATS.cdr.cap, STATS.cdr.per * stCdr)
+  let reloadStat = min(STATS.reload.cap, STATS.reload.per * stReload)
+  let coinMult = 1 + min(STATS.coins.cap, STATS.coins.per * stCoins)
+
+  let partTotal = get(bossParts, "fang", 0) + get(bossParts, "plate", 0) + get(bossParts, "claw", 0) + get(bossParts, "heart", 0)
+  let stageDef = get(STAGES, str(stage), STAGES["1"])
+  let survivalOn = stage == 6
+  let clearedStage = clears[stage - 1] > 0
+  let stageOpen = stage == 6 ? clears[4] > 0 : (stage == 1 || clears[stage - 2] > 0)
+  let jetUnlocked = clears[3] > 0
+  let jetMissiles = get(jetUp, "missiles", 0)
+  let jetLockLv = get(jetUp, "lock", 0)
+  let jetAirstrike = get(jetUp, "airstrike", 0) > 0
+  let nearMG = stage == 4 && dist([px, py], [MGX, MGY]) < 1.9 * TILE
+  let slowFactor = gt < slowUntil ? 0.55 : 1
+
+  // Current gun and its saved upgrades.
+  let gd = get(GUNS, gun, GUNS.pistol)
+  let ul = get(upgrades, gun, [0, 0, 0])
+  let gunMag = gd.mag + ul[1] * ceil(gd.mag * 0.25)
+  let reloadRed = min(RELOAD_CAP, reloadStat + GUN_RELOAD_STEP * ul[0])
+  let gunReload = gd.reload * (1 - reloadRed)
+  let gunRangePx = gd.range * TILE
+  let perkGun = indexOf(perks, gun) >= 0
+  let gunDmgBase = ceil(gd.dmg * (1 + 0.15 * ul[2]))
+  let gunPellets = gd.pellets + (perkGun && gun == "pistol" ? 1 : 0)
+  let gunPierce = gd.pierce + (perkGun && gun == "rifle" ? 2 : 0)
+
+  // Melee slot.
+  let md = get(MELEE, melee, MELEE.knife)
+  let perkMelee = indexOf(perks, melee) >= 0
+  let meleeDmgBase = md.dmg
+  let meleeArc = md.arc
+  let meleeReach = md.reach
+
+  // Skill trees and combo links.
+  let trDash = get(trees, "dash", [0, 0, 0])
+  let trGrenade = get(trees, "grenade", [0, 0, 0])
+  let trFreeze = get(trees, "freeze", [0, 0, 0])
+  let trShield = get(trees, "shield", [0, 0, 0])
+  let trTurret = get(trees, "turret", [0, 0, 0])
+  let trRage = get(trees, "rage", [0, 0, 0])
+  let trHeal = get(trees, "heal", [0, 0, 0])
+  let lvFG = max(trFreeze[2], trGrenade[2])
+  let lvDG = max(trDash[2], trGrenade[2])
+  let lvSH = max(trShield[2], trHeal[2])
+  let lvTF = max(trTurret[2], trFreeze[2])
+  let lvRD = max(trRage[2], trDash[2])
+  let onFG = lvFG > 0 && (slots[0] == "freeze" || slots[1] == "freeze") && (slots[0] == "grenade" || slots[1] == "grenade")
+  let onDG = lvDG > 0 && (slots[0] == "dash" || slots[1] == "dash") && (slots[0] == "grenade" || slots[1] == "grenade")
+  let onSH = lvSH > 0 && (slots[0] == "shield" || slots[1] == "shield") && (slots[0] == "heal" || slots[1] == "heal")
+  let onTF = lvTF > 0 && (slots[0] == "turret" || slots[1] == "turret") && (slots[0] == "freeze" || slots[1] == "freeze")
+  let onRD = lvRD > 0 && (slots[0] == "rage" || slots[1] == "rage") && (slots[0] == "dash" || slots[1] == "dash")
+
+  // Equipped skills and effective cooldowns.
+  let sk0 = slots[0] == "" ? null : get(SKILLS, slots[0], null)
+  let sk1 = slots[1] == "" ? null : get(SKILLS, slots[1], null)
+  let tr0 = sk0 == null ? [0, 0, 0] : get(trees, slots[0], [0, 0, 0])
+  let tr1 = sk1 == null ? [0, 0, 0] : get(trees, slots[1], [0, 0, 0])
+  let cd0max = sk0 == null ? 0 : sk0.cd * (1 - min(CDR_CAP, cdrStat + TREE_CD_STEP * tr0[0]))
+  let cd1max = sk1 == null ? 0 : sk1.cd * (1 - min(CDR_CAP, cdrStat + TREE_CD_STEP * tr1[0]))
+  let cd0 = sk0 == null ? 0 : max(0, cds[0] - gt)
+  let cd1 = sk1 == null ? 0 : max(0, cds[1] - gt)
+  let reloadLeft = reloading ? max(0, reloadUntil - gt) : 0
+  // Effective totals for the readouts; the same caps bound every use.
+  let cdrTotal = min(CDR_CAP, cdrStat + max(sk0 == null ? 0 : TREE_CD_STEP * tr0[0], sk1 == null ? 0 : TREE_CD_STEP * tr1[0]))
+  let reloadTotal = min(RELOAD_CAP, reloadStat + GUN_RELOAD_STEP * ul[0])
+
+  // Rage damage bonus.
+  let rageOn = gt < rageUntil
+  let rageBonus = 0.40 + 0.05 * trRage[1]
+  let dmgBoost = dmgStat * (1 + (rageOn ? rageBonus : 0))
+  let gunDmg = ceil(gunDmgBase * dmgBoost)
+  let meleeDmg = ceil(meleeDmgBase * dmgBoost)
+
+  // A finger held on the fire disc also fires, in case the node press is missed.
+  let heldFire = firing || any(fingers, f => f.startX > W * 0.56 && dist([f.x, f.y], [W - 58, H - BOT - 58]) < 86)
+
+  // A thumb on the left half is the joystick.
+  let stick = first(fingers.filter(f => f.startX < W * 0.56 && f.startY > TOP + 90 && f.startY < H - BOT - 4))
+  let reach = stick == null ? 0 : dist([stick.x - stick.startX, stick.y - stick.startY])
+  let push = reach < 8 ? 0 : min(1, (reach - 8) / 44)
+  let sdx = push == 0 ? 0 : (stick.x - stick.startX) / reach * push
+  let sdy = push == 0 ? 0 : (stick.y - stick.startY) / reach * push
+
+  // Nearest dino by body edge for the automatic melee.
+  let nearest = len(enemies) == 0 ? null : sortBy(enemies.map(e => merge(e, {edge: dist([px, py], [e.x, e.y]) / TILE - e.r})), e => e.edge)[0]
+  let nearestEdge = nearest == null ? 99 : nearest.edge
+
+  // Auto-aim: the closest dino inside the gun's range.
+  let aim = len(enemies) == 0 ? null : sortBy(enemies.filter(e => dist([px, py], [e.x, e.y]) <= gunRangePx).map(e => merge(e, {d: dist([px, py], [e.x, e.y])})), e => e.d)[0]
+  let aimAngle = aim == null ? facing : atan2(aim.y - py, aim.x - px)
+
+  let boss = len(enemies.filter(e => e.boss)) == 0 ? null : first(enemies.filter(e => e.boss))
+  let camX = clamp(px - W / 2, 0, max(0, ARW - W))
+  let camY = clamp(py - H / 2, 0, max(0, ARH - H))
+  let shx = sin(gt * 91) * shake
+  let shy = cos(gt * 113) * shake * 0.7
+  let bannerAge = gt - bannerAt
+
+  // --------------------------------------------------------------- components
+  // A reusable skill pad: both slots run the same code with their own index.
+  component SkillPad(i) {
+    let sk = slots[i] == "" ? null : get(SKILLS, slots[i], null)
+    let tr = get(trees, slots[i], [0, 0, 0])
+    let cdMax = sk == null ? 0 : sk.cd * (1 - min(CDR_CAP, cdrStat + TREE_CD_STEP * tr[0]))
+    let rem = sk == null ? 0 : max(0, cds[i] - gt)
+    Box {
+      size: 58
+      radius: 29
+      background: alpha(sk == null ? #101A12 : (rem <= 0 ? #16301C : #1A1F18), sk == null ? 0.55 : 0.94)
+      border: 2
+      borderColor: sk == null ? #5D6A58 : (rem <= 0 ? LIME : #7E8B74)
+      align: center
+      onTap: {
+        if sk == null {
+          cue = "EQUIP A SKILL IN THE ARMORY"
+          cueAt = gt
+          haptic("light")
+        } else if gt >= cds[i] {
+          if slots[i] == "dash" {
+            if mounted {
+              mounted = false
+              mgOver = false
+              cue = "DISMOUNTED · EQUIPPED GUN"
+              cueAt = gt
+            }
+            dashDx = push > 0 ? sdx : cos(facing)
+            dashDy = push > 0 ? sdy : sin(facing)
+            dashUntil = gt + 0.18 + 0.04 * tr[1]
+            if onDG {
+              bombs = drop(bombs + [{x: px, y: py, until: gt + 0.45, radius: 1.5 * TILE, dmg: ceil(28 * dmgBoost), born: gt}], max(0, len(bombs) - 6))
+            }
+            haptic("medium")
+          }
+          if slots[i] == "grenade" {
+            let t = len(enemies) == 0 ? null : sortBy(enemies.filter(e => dist([px, py], [e.x, e.y]) <= 8 * TILE).map(e => merge(e, {d: dist([px, py], [e.x, e.y])})), e => e.d)[0]
+            let tx = t == null ? px + cos(facing) * 8 * TILE : t.x
+            let ty = t == null ? py + sin(facing) * 8 * TILE : t.y
+            grenades = grenades + [{sx: px, sy: py, tx: tx, ty: ty, until: gt + 0.42, fuse: 0.42, dmg: ceil((55 + 15 * tr[1]) * dmgBoost), shatter: onFG ? lvFG : 0}]
+            haptic("medium")
+          }
+          if slots[i] == "freeze" {
+            let fDur = 2.0 + 0.4 * tr[1]
+            enemies = enemies.map(e => dist([px, py], [e.x, e.y]) <= 3.5 * TILE ? merge(e, {frozenUntil: gt + fDur * (e.boss ? 0.5 : 1)}) : e)
+            shake = max(shake, 2)
+            haptic("medium")
+          }
+          if slots[i] == "shield" {
+            shieldUntil = gt + 3.0 + 0.4 * tr[1]
+            haptic("medium")
+          }
+          if slots[i] == "turret" {
+            let tRange = 6 * TILE
+            turrets = drop(turrets + [{x: px, y: py, until: gt + 6 + 0.5 * tr[1], next: gt + 0.15, dmg: ceil((9 + 2 * tr[1]) * dmgBoost), range: tRange, id: nextId, aim: 0}], max(0, len(turrets) - 2))
+            nextId = nextId + 1
+            haptic("medium")
+          }
+          if slots[i] == "rage" {
+            rageUntil = gt + 4.0 + 0.3 * tr[1]
+            haptic("strong")
+          }
+          if slots[i] == "heal" {
+            let amount = 25 + 8 * tr[1]
+            hp = min(hpMax, hp + amount)
+            if onSH && gt < shieldUntil {
+              shieldUntil = shieldUntil + 1.0 + 0.5 * (lvSH - 1)
+            }
+            floats = drop(floats + [{x: px, y: py - 26, text: "+" + amount, color: LIME, born: gt, life: 0.8, size: 12}], max(0, len(floats) - 40))
+            haptic("medium")
+          }
+          cds = set(cds, i, gt + cdMax)
+          cue = sk.name + " ACTIVE"
+          cueAt = gt
+        } else {
+          haptic("light")
+        }
+      }
+      Column {
+        align: center
+        gap: 1
+        Text {
+          text: sk == null ? "SLOT " + (i + 1) : sk.name
+          fontSize: sk == null ? 8 : 7
+          bold: true
+          color: sk == null ? DIM : (rem > 0 ? DIM : LIME)
+          align: center
+          letterSpacing: 0.5
+        }
+        Text {
+          text: sk == null ? "+" : (rem > 0 ? fixed(rem, 1) : "READY")
+          fontSize: sk == null ? 18 : (rem > 0 ? 12 : 9)
+          bold: true
+          color: sk == null ? DIM : (rem > 0 ? AMBER : LIME)
+          align: center
+          letterSpacing: 0.5
+        }
+      }
+    }
+  }
+
+  // One upgrade track in a gun's detail sheet.
+  component UpgradeRow(label, hint, level, price, idx, owned) {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      padding: [9, 7]
+      background: PANEL2
+      radius: 9
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: label; fontSize: 9; bold: true; color: TEXT; letterSpacing: 1 }
+        Text { text: "LV " + level + "/3 · " + hint; fontSize: 7; color: level >= 3 ? LIME : DIM }
+      }
+      if level < 3 {
+        Text {
+          text: price + " C"
+          padding: [8, 6]
+          fontSize: 9
+          bold: true
+          color: owned && coins >= price ? #101A0C : DIM
+          background: owned && coins >= price ? GOLD : #3A3621
+          radius: 7
+          onTap: {
+            if owned && level < 3 && coins >= price {
+              let cur = get(upgrades, sheetData, [0, 0, 0])
+              coins = coins - price
+              upgrades = set(upgrades, sheetData, set(cur, idx, cur[idx] + 1))
+              haptic("medium")
+            } else {
+              haptic("light")
+            }
+          }
+        }
+      } else {
+        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+      }
+    }
+  }
+
+  // One skill-tree branch: cooldown, power or combo.
+  component BranchRow(sid, idx, label, hint, own) {
+    let cur = get(trees, sid, [0, 0, 0])
+    let lv = cur[idx]
+    let price = lv < 3 ? TREE_PRICES[lv] : 0
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      padding: [7, 6]
+      background: PANEL2
+      radius: 9
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: label; fontSize: 8; bold: true; color: TEXT; letterSpacing: 1 }
+        Text { text: "LV " + lv + "/3 · " + hint; fontSize: 7; color: lv >= 3 ? LIME : DIM }
+      }
+      if !own {
+        Text { text: "OWN SKILL"; fontSize: 7; bold: true; color: DIM }
+      } else if lv < 3 {
+        Text {
+          text: price + " C"
+          padding: [8, 6]
+          fontSize: 9
+          bold: true
+          color: coins >= price ? #101A0C : DIM
+          background: coins >= price ? GOLD : #3A3621
+          radius: 7
+          onTap: {
+            if own && coins >= price && lv < 3 {
+              coins = coins - price
+              trees = set(trees, sid, set(cur, idx, lv + 1))
+              haptic("medium")
+            } else {
+              haptic("light")
+            }
+          }
+        }
+      } else {
+        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+      }
+    }
+  }
+
+  // One hunter stat row.
+  component StatRow(sid, label, hint, val, level, maxLevel, price) {
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      padding: [9, 8]
+      Text {
+        text: label
+        width: 104
+        fontSize: 9
+        bold: true
+        color: TEXT
+        letterSpacing: 0.5
+      }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: "LV " + level + "/" + maxLevel + " · " + val; fontSize: 8; color: level >= maxLevel ? LIME : DIM }
+        Text { text: hint; fontSize: 7; color: DIM }
+      }
+      if level < maxLevel {
+        Text {
+          text: price + " C"
+          padding: [8, 6]
+          fontSize: 9
+          bold: true
+          color: coins >= price ? #101A0C : DIM
+          background: coins >= price ? GOLD : #3A3621
+          radius: 7
+          onTap: {
+            if level < maxLevel && coins >= price {
+              coins = coins - price
+              stats = set(stats, sid, level + 1)
+              haptic("medium")
+            } else {
+              haptic("light")
+            }
+          }
+        }
+      } else {
+        Text { text: "MAX"; fontSize: 8; bold: true; color: LIME }
+      }
+    }
+  }
+
+  // Milestone 2 saves carried a global best round, not per-stage clears.
+  // M3/M4 saves may have shorter arrays; extend them without losing old clears.
+  when len(clears) < 6 {
+    clears = clears + range(6 - len(clears)).map(i => 0)
+  }
+  when len(bestRounds) < 6 {
+    bestRounds = bestRounds + range(6 - len(bestRounds)).map(i => 0)
+  }
+  when bestRound > 0 {
+    if bestRounds[0] == 0 {
+      bestRounds = set(bestRounds, 0, bestRound)
+    }
+  }
+
+  // Start or restart the run from one place.
+  when startSignal > 0 {
+    startSignal = 0
+    let s = get(STAGES, str(stage), STAGES["1"])
+    mode = "play"
+    sheet = ""
+    sheetMsg = ""
+    runActive = true
+    gt = 0
+    px = ARW / 2
+    py = ARH - 420
+    facing = -1.5708
+    hp = hpMax
+    medkits = 2
+    invulnUntil = 0
+    shieldUntil = 0
+    slowUntil = 0
+    dashUntil = 0
+    rageUntil = 0
+    roundNo = 1
+    kills = 0
+    toSpawn = survivalOn ? 4 : s.count[0]
+    spawnAt = 0.95
+    spawnCount = 0
+    interAt = -1
+    nextId = 1
+    enemies = []
+    bullets = []
+    drops = []
+    floats = []
+    parts = []
+    grenades = []
+    bombs = []
+    fires = []
+    turrets = []
+    beams = []
+    shocks = []
+    dashTrail = []
+    ammo = gunMag
+    reloading = false
+    reloadUntil = 0
+    storm = 0
+    mounted = false
+    mgHeat = 0
+    mgOver = false
+    jetStarted = false
+    jetFailed = false
+    jetState = "idle"
+    jetLocking = false
+    jetLock = 0
+    jetMove = 0
+    fireAt = 0
+    swingStart = -10
+    swingHit = true
+    swingReady = 0
+    swingCount = 0
+    meleeMode = false
+    cds = [0, 0]
+    fingers = []
+    firing = false
+    hurtUntil = 0
+    muzzleUntil = 0
+    shake = 0
+    partEarned = ""
+    banner = survivalOn ? "SURVIVAL · ROUND 1" : "ROUND 1 / " + s.rounds
+    bannerAt = 0
+    cue = ""
+    cueAt = -10
+    if survivalOn {
+      bestSurvival = max(bestSurvival, 1)
+    } else {
+      bestRounds = set(bestRounds, stage - 1, max(bestRounds[stage - 1], 1))
+    }
+    haptic("medium")
+  }
+  // ---------------------------------------------------------------- simulation
+  every frame {
+    if mode == "play" && sheet == "" {
+      gt = gt + dt
+      shake = shake * pow(0.02, dt)
+
+      // Bullet storm builds while the trigger is held, then cools off.
+      let storming = perkGun && gun == "smg" && heldFire && !reloading
+      storm = clamp(storm + (storming ? dt * 0.90 : -dt * 1.60), 0, 1)
+
+      if reloading && gt >= reloadUntil {
+        reloading = false
+        ammo = gunMag
+      }
+      if !reloading && ammo <= 0 {
+        reloading = true
+        reloadUntil = gt + gunReload / 1000
+      }
+
+      // Movement, or the dash burst. Ruins and fallen trees block both.
+      if !mounted {
+        if gt < dashUntil {
+          let ndx = clamp(px + dashDx * 9.5 * TILE * dt, TILE, ARW - TILE)
+          let ndy = clamp(py + dashDy * 9.5 * TILE * dt, TILE, ARH - TILE)
+          if !any(obstacles, o => dist([ndx, py], [o.x, o.y]) < o.r + 11) { px = ndx }
+          if !any(obstacles, o => dist([px, ndy], [o.x, o.y]) < o.r + 11) { py = ndy }
+          dashTrail = drop(dashTrail + [{x: px, y: py, born: gt}], max(0, len(dashTrail) - 18))
+          facing = atan2(dashDy, dashDx)
+        } else if push > 0 {
+          let spd = playerSpeed * slowFactor
+          let ndx = clamp(px + sdx * spd * TILE * dt, TILE, ARW - TILE)
+          let ndy = clamp(py + sdy * spd * TILE * dt, TILE, ARH - TILE)
+          if !any(obstacles, o => dist([ndx, py], [o.x, o.y]) < o.r + 11) { px = ndx }
+          if !any(obstacles, o => dist([px, ndy], [o.x, o.y]) < o.r + 11) { py = ndy }
+          if aim == null { facing = atan2(sdy, sdx) }
+        }
+      }
+
+      // Melee hysteresis: out at the weapon's reach, gun back a tile beyond.
+      // The mounted gun takes over the trigger and disables auto-melee.
+      if !mounted {
+      if !meleeMode && nearestEdge <= meleeReach {
+        meleeMode = true
+        cue = md.name + " DRAWN"
+        cueAt = gt
+        haptic()
+      }
+      if meleeMode && nearestEdge > meleeReach + 1 && gt - swingStart > md.rate {
+        meleeMode = false
+        cue = gd.name + " READY"
+        cueAt = gt
+        haptic()
+      }
+
+      if meleeMode {
+        if nearestEdge <= meleeReach + 0.05 && gt >= swingReady {
+          swingStart = gt
+          swingFacing = nearest == null ? facing : atan2(nearest.y - py, nearest.x - px)
+          swingHit = false
+          swingReady = gt + md.rate
+          swingCount = swingCount + 1
+          let chargeSwing = perkMelee && melee == "spear" && swingCount % 3 == 0
+          if chargeSwing {
+            px = clamp(px + cos(swingFacing) * 0.6 * TILE, TILE, ARW - TILE)
+            py = clamp(py + sin(swingFacing) * 0.6 * TILE, TILE, ARH - TILE)
+            cue = "SPEAR CHARGE"
+            cueAt = gt
+          }
+          haptic("light")
+        }
+        if !swingHit && gt - swingStart >= md.rate * 0.37 {
+          swingHit = true
+          let chargeSwing = perkMelee && melee == "spear" && swingCount % 3 == 0
+          let spinSwing = perkMelee && melee == "axe" && swingCount % 3 == 0
+          let reachNow = meleeReach + (chargeSwing ? 1.1 : 0)
+          let arcNow = spinSwing ? 360 : (chargeSwing ? 70 : meleeArc)
+          let dmgNow = ceil(meleeDmg * (chargeSwing ? 1.8 : 1) * (spinSwing ? 1.3 : 1))
+          let crit = random() < critChance
+          let swingDmg = crit ? ceil(dmgNow * critMult) : dmgNow
+          let inArc = enemies.filter(e => e.hp > 0 && dist([px, py], [e.x, e.y]) / TILE - e.r <= reachNow && (arcNow >= 360 || abs(atan2(sin(atan2(e.y - py, e.x - px) - swingFacing), cos(atan2(e.y - py, e.x - px) - swingFacing))) <= rad(arcNow / 2)))
+          if len(inArc) > 0 {
+            let ids = inArc.map(e => e.id)
+            let bleed = perkMelee && melee == "knife"
+            enemies = enemies.map(e => indexOf(ids, e.id) < 0 ? e : merge(e, {
+              hp: e.hp - swingDmg,
+              hitAt: gt,
+              kx: (e.x - px) / max(0.01, dist([px, py], [e.x, e.y])) * (spinSwing ? 150 : 115),
+              ky: (e.y - py) / max(0.01, dist([px, py], [e.x, e.y])) * (spinSwing ? 150 : 115),
+              bleedUntil: bleed ? gt + 3.0 : e.bleedUntil,
+              bleedDps: bleed ? 4 : e.bleedDps
+            }))
+            floats = drop(floats + inArc.map(e => ({x: e.x, y: e.y - 14, text: str(swingDmg), color: crit ? GOLD : TEXT, born: gt, life: 0.72, size: crit ? 13 : 11})), max(0, len(floats) - 40))
+            parts = drop(parts + flatten(inArc.map(e => range(5).map(i => [random() * 6.283].map(a => {
+              x: e.x, y: e.y, vx: cos(a) * 70, vy: sin(a) * 70, born: gt, life: 0.38, color: bleed ? RED : #B7D96A, size: 1.8
+            })[0]))), max(0, len(parts) - 220))
+            shake = max(shake, spinSwing ? 3.2 : 1.8)
+            haptic("light")
+          }
+        }
+      } else {
+        if aim != null { facing = aimAngle }
+        if heldFire && gt >= fireAt {
+          if ammo > 0 {
+            let rateNow = gd.rate * (1 - 0.45 * storm)
+            fireAt = gt + rateNow
+            let crit = random() < critChance
+            let shotDmg = crit ? ceil(gunDmg * critMult) : gunDmg
+            let muzzleX = px + cos(aimAngle) * 18
+            let muzzleY = py + sin(aimAngle) * 18
+            let life = gd.range * TILE / gd.speed + 0.10
+            let boomR = perkGun && gun == "crossbow" ? 1.4 * TILE : (perkGun && gun == "machinegun" ? 1.0 * TILE : 0)
+            let boomDmg = boomR > 0 ? ceil(shotDmg * 0.55) : 0
+            let breakArmour = perkGun && gun == "sniper"
+            let linger = perkGun && gun == "flamethrower"
+            let kick = gd.kb * (perkGun && gun == "shotgun" ? 3 : 1)
+            let shots = range(gunPellets).map(i => [aimAngle + (random() - 0.5) * 2 * rad(gd.spread)].map(a => {
+              id: nextId + i, x: muzzleX, y: muzzleY, vx: cos(a) * gd.speed, vy: sin(a) * gd.speed, dmg: shotDmg, crit: crit, life: life, pierce: gunPierce, hits: [], flame: gun == "flamethrower", boom: boomR, boomDmg: boomDmg, breakArmour: breakArmour, linger: linger, kick: kick
+            })[0])
+            bullets = drop(bullets + shots, max(0, len(bullets) - 160))
+            nextId = nextId + len(shots)
+            ammo = ammo - 1
+            muzzleUntil = gt + 0.06
+            shake = max(shake, 0.8)
+          } else if !reloading {
+            reloading = true
+            reloadUntil = gt + gunReload / 1000
+          }
+        }
+      }
+      }
+
+      // The mounted gun cools whether or not the hunter is on it.
+      if !mounted {
+        mgHeat = clamp(mgHeat - 0.22 * dt, 0, 1)
+        if mgOver && mgHeat <= 0.30 { mgOver = false }
+      }
+      // Mounted machine gun: heat builds per shot; overheat forces a cooldown.
+      if mounted {
+        if aim != null { facing = aimAngle }
+        if !heldFire || mgOver {
+          mgHeat = clamp(mgHeat - 0.22 * dt, 0, 1)
+        }
+        if mgOver && mgHeat <= 0.30 {
+          mgOver = false
+          cue = "MOUNTED MG READY"
+          cueAt = gt
+        }
+        if heldFire && !mgOver && gt >= fireAt {
+          fireAt = gt + 0.075
+          let crit = random() < critChance
+          let mgDmg = ceil(10 * dmgBoost)
+          let shotDmg = crit ? ceil(mgDmg * critMult) : mgDmg
+          let a = aimAngle + (random() - 0.5) * 2 * rad(4)
+          bullets = drop(bullets + [{id: nextId, x: MGX + cos(a) * 22, y: MGY + sin(a) * 22, vx: cos(a) * 1000, vy: sin(a) * 1000, dmg: shotDmg, crit: crit, life: 14 * TILE / 1000 + 0.10, pierce: 0, hits: [], flame: false, boom: 0, boomDmg: 0, breakArmour: false, linger: false, kick: 10}], max(0, len(bullets) - 160))
+          nextId = nextId + 1
+          mgHeat = min(1, mgHeat + 0.034)
+          muzzleUntil = gt + 0.05
+          if mgHeat >= 1 {
+            mgOver = true
+            cue = "MG OVERHEATED · COOLING"
+            cueAt = gt
+            haptic("strong")
+          }
+        }
+      }
+
+      // Bite wind-ups, tail sweeps, stomps, neck slams and charges land now.
+      let biteHits = enemies.filter(e => e.hp > 0 && (e.state == "windup" || e.state == "bitewind") && gt >= e.until && gt >= e.frozenUntil && dist([px, py], [e.x, e.y]) / TILE - e.r <= (e.kind == "trex" ? 1.25 : 0.95))
+      let tailHits = enemies.filter(e => e.hp > 0 && e.state == "tailwind" && gt >= e.until && gt >= e.frozenUntil && dist([px, py], [e.x, e.y]) / TILE <= get(KINDS, e.kind, KINDS.anky).tailRange)
+      let stompHits = enemies.filter(e => e.hp > 0 && e.state == "stompwind" && gt >= e.until && gt >= e.frozenUntil && dist([px, py], [e.x, e.y]) / TILE <= 5.2)
+      let slamHits = enemies.filter(e => e.hp > 0 && e.state == "slamwind" && gt >= e.until && gt >= e.frozenUntil && dist([px, py], [e.tx, e.ty]) <= 2.4 * TILE)
+      let chargeHits = enemies.filter(e => e.hp > 0 && e.state == "charge" && gt >= e.until - 0.65 && gt <= e.until - 0.20 && gt >= e.frozenUntil && dist([px, py], [e.x, e.y]) <= e.r * TILE + 18)
+      let attackers = biteHits + tailHits + stompHits + slamHits + chargeHits
+      if len(attackers) > 0 && gt >= invulnUntil && gt >= shieldUntil && gt >= dashUntil {
+        let raw = max(attackers.map(e => e.dmg))
+        let taken = max(1, ceil(raw * (1 - armourStat)))
+        hp = max(0, hp - taken)
+        invulnUntil = gt + 0.68
+        hurtUntil = gt + 0.19
+        shake = max(shake, 4.5)
+        haptic("strong")
+        floats = drop(floats + [{x: px, y: py - 24, text: "-" + taken, color: RED, born: gt, life: 0.8, size: 12}], max(0, len(floats) - 40))
+        parts = drop(parts + range(8).map(i => [random() * 6.283].map(a => {
+          x: px, y: py, vx: cos(a) * 70, vy: sin(a) * 70, born: gt, life: 0.4, color: RED, size: 2
+        })[0]), max(0, len(parts) - 220))
+        if len(tailHits) + len(stompHits) + len(chargeHits) > 0 {
+          let tail = len(tailHits) > 0 ? tailHits[0] : (len(chargeHits) > 0 ? chargeHits[0] : stompHits[0])
+          let td = max(0.01, dist([px, py], [tail.x, tail.y]))
+          px = clamp(px + (px - tail.x) / td * (len(chargeHits) > 0 ? 30 : 18), TILE, ARW - TILE)
+          py = clamp(py + (py - tail.y) / td * (len(chargeHits) > 0 ? 30 : 18), TILE, ARH - TILE)
+          shake = max(shake, 6.5)
+        }
+        if hp <= 0 {
+          mode = "dead"
+          runActive = false
+          firing = false
+          fingers = []
+          if survivalOn {
+            bestSurvival = max(bestSurvival, roundNo)
+          } else {
+            bestRounds = set(bestRounds, stage - 1, max(bestRounds[stage - 1], roundNo))
+            bestRound = max(bestRound, roundNo)
+          }
+          banner = ""
+        }
+      }
+
+      // T. rex roar: slow the hunter and call two raptors.
+      let roarNow = enemies.filter(e => e.hp > 0 && e.kind == "trex" && e.state == "roarwind" && gt >= e.until && gt >= e.frozenUntil && gt >= e.stunUntil)
+      if len(roarNow) > 0 {
+        let roarIds = roarNow.map(e => e.id)
+        slowUntil = max(slowUntil, gt + 3.0)
+        let rHp = ceil(stageDef.hp * (1 + 0.12 * (roundNo - 1)))
+        let rDmg = ceil(stageDef.dmg * (1 + 0.08 * (roundNo - 1)))
+        let rSpd = min(PLAYER_SPEED * 0.90, stageDef.speed * (1 + 0.05 * (roundNo - 1))) * TILE
+        enemies = enemies + flatten(roarNow.map(b => range(2).map(i => [random() * 6.283].map(a => {
+          id: nextId + i, kind: "raptor", x: clamp(b.x + cos(a) * 2.2 * TILE, TILE * 1.5, ARW - TILE * 1.5), y: clamp(b.y + sin(a) * 2.2 * TILE, TILE * 1.5, ARH - TILE * 1.5), hp: rHp, max: rHp, dmg: rDmg, speed: rSpd, r: 0.55, reach: 0.45, armour: 0, state: "chase", until: 0, cool: gt + 0.8, tailCool: 0, hitAt: -10, frozenUntil: 0, stunUntil: 0, kx: 0, ky: 0, facing: 0, orbit: a, boss: false, bleedUntil: 0, bleedDps: 0
+        })[0])))
+        nextId = nextId + 2 * len(roarNow)
+        enemies = enemies.map(e => indexOf(roarIds, e.id) >= 0 ? merge(e, {state: "roar", until: gt + 0.35}) : e)
+        shake = max(shake, 7)
+        cue = "ROAR · SLOWED · TWO RAPTORS"
+        cueAt = gt
+        haptic("strong")
+      }
+      if len(stompHits) > 0 || len(slamHits) > 0 {
+        shocks = drop(shocks + stompHits.map(e => ({x: e.x, y: e.y, born: gt, kind: "stomp"})) + slamHits.map(e => ({x: e.tx, y: e.ty, born: gt, kind: "slam"})), 6)
+      }
+
+      // Dinos burn, bleed, chase or flank, then wind up or sweep.
+      let stepped = enemies.map(e => merge(e, {
+        dx: px - e.x,
+        dy: py - e.y,
+        d: max(0.01, dist([px, py], [e.x, e.y])),
+        edge: dist([px, py], [e.x, e.y]) / TILE - e.r,
+        frozen: gt < e.frozenUntil,
+        stunned: gt < e.stunUntil,
+        hp: e.hp - (gt < e.bleedUntil ? e.bleedDps * dt : 0) - sum(fires.filter(f => gt < f.until && dist([f.x, f.y], [e.x, e.y]) <= 1.2 * TILE).map(f => f.dps)) * dt
+      }))
+      let packNow = stepped.filter(e => e.kind != "trex" && e.kind != "supersaurus")
+      let bossNow = stepped.filter(e => e.kind == "trex" || e.kind == "supersaurus")
+      let steering = packNow.map(e => merge(e, {
+        tx: (e.kind == "raptor" || e.kind == "packleader") && e.edge > 2.2 && e.state == "chase" ? px + cos(e.orbit) * 2.2 * TILE : px,
+        ty: (e.kind == "raptor" || e.kind == "packleader") && e.edge > 2.2 && e.state == "chase" ? py + sin(e.orbit) * 2.2 * TILE : py
+      }))
+      let steered = steering.map(e => merge(e, {
+        sx: e.tx - e.x,
+        sy: e.ty - e.y,
+        sd: max(0.01, dist([e.tx, e.ty], [e.x, e.y]))
+      }))
+      let packStaged = steered.map(e => merge(e, {
+        cur: e.frozen || e.stunned ? "hold" : (e.state == "windup" ? (gt >= e.until ? "recover" : "windup") : (e.state == "tailwind" ? (gt >= e.until ? "recover" : "tailwind") : (e.state == "hold" ? "chase" : (e.state == "recover" ? (gt >= e.until ? "chase" : "recover") : ((e.kind == "anky" || e.kind == "alpha") && e.d / TILE <= get(KINDS, e.kind, KINDS.anky).tailRange && gt >= e.tailCool ? "tailwind" : (e.edge <= e.reach && gt >= e.cool ? "windup" : "chase"))))))
+      }))
+      let packMoved = packStaged.map(e => merge(e, {
+        x: any(obstacles, o => dist([clamp(e.x + (e.kx + (e.cur == "chase" ? e.sx / e.sd * e.speed : 0)) * dt, TILE, ARW - TILE), e.y], [o.x, o.y]) < o.r + e.r * TILE * 0.8) ? e.x : clamp(e.x + (e.kx + (e.cur == "chase" ? e.sx / e.sd * e.speed : 0)) * dt, TILE, ARW - TILE),
+        y: any(obstacles, o => dist([e.x, clamp(e.y + (e.ky + (e.cur == "chase" ? e.sy / e.sd * e.speed : 0)) * dt, TILE, ARH - TILE)], [o.x, o.y]) < o.r + e.r * TILE * 0.8) ? e.y : clamp(e.y + (e.ky + (e.cur == "chase" ? e.sy / e.sd * e.speed : 0)) * dt, TILE, ARH - TILE),
+        kx: e.kx * pow(0.0001, dt),
+        ky: e.ky * pow(0.0001, dt),
+        state: e.cur,
+        until: e.cur == "windup" && e.state != "windup" ? gt + get(KINDS, e.kind, KINDS.raptor).windup : (e.cur == "tailwind" && e.state != "tailwind" ? gt + get(KINDS, e.kind, KINDS.raptor).tailWind : (e.cur == "recover" && e.state != "recover" ? gt + get(KINDS, e.kind, KINDS.raptor).recover : e.until)),
+        cool: e.cur == "recover" && e.state == "windup" ? gt + get(KINDS, e.kind, KINDS.raptor).cool : e.cool,
+        tailCool: e.cur == "recover" && e.state == "tailwind" ? gt + get(KINDS, e.kind, KINDS.raptor).tailCool : e.tailCool,
+        facing: atan2(e.dy, e.dx)
+      }))
+
+      // T. rex: bite at close range, telegraphed charge, and a roar that
+      // slows the hunter and calls two raptors. Below 50% it is faster and
+      // charges twice. A charge into a ruin stuns it for three seconds.
+      let trexMarked = bossNow.filter(e => e.kind == "trex").map(e => merge(e, {
+        phase2: e.hp < e.max * 0.5,
+        want: e.stunUntil > gt ? "stunned" : (e.frozen ? "hold" : (e.state == "hold" ? "chase" : (e.state == "stunned" ? "chase" : (
+          e.state == "bitewind" ? (gt >= e.until ? "recover" : "bitewind") :
+          e.state == "chargewind" ? (gt >= e.until ? "charge" : "chargewind") :
+          e.state == "charge" ? (gt >= e.until ? (e.chargeL > 1 && e.hp < e.max * 0.5 ? "chargewind" : "recover") : "charge") :
+          e.state == "roarwind" ? (gt >= e.until ? "roar" : "roarwind") :
+          e.state == "roar" ? "recover" :
+          e.state == "recover" ? (gt >= e.until ? "chase" : "recover") :
+          (e.edge <= 2.4 && gt >= e.cool ? "bitewind" :
+            (gt >= e.roarCool && e.d > 4.0 * TILE ? "roarwind" :
+              (gt >= e.cool ? "chargewind" : "chase")))
+        ))))
+      }))
+      let trexNext = trexMarked.map(e => merge(e, {
+        state: e.want,
+        until: e.want == e.state ? e.until :
+          (e.want == "bitewind" ? gt + (e.phase2 ? 0.42 : 0.55) :
+          (e.want == "chargewind" ? gt + (e.phase2 ? 0.58 : 0.75) :
+          (e.want == "charge" ? gt + 0.85 :
+          (e.want == "roarwind" ? gt + 0.70 :
+          (e.want == "roar" ? gt + 0.35 :
+          (e.want == "recover" ? gt + (e.phase2 ? 0.52 : 0.82) : e.until)))))),
+        cool: e.want == "bitewind" ? gt + (e.phase2 ? 1.5 : 2.1) :
+          (e.want == "chargewind" && e.state != "chargewind" ? gt + (e.phase2 ? 1.4 : 2.0) : e.cool),
+        roarCool: e.want == "roarwind" ? gt + (e.phase2 ? 6.5 : 9.5) : e.roarCool,
+        chargeA: e.want == "chargewind" && e.state != "chargewind" ? atan2(py - e.y, px - e.x) : e.chargeA,
+        chargeL: e.want == "chargewind" ? (e.state == "charge" ? e.chargeL - 1 : (e.phase2 ? 2 : 1)) : e.chargeL,
+        lx: e.want == "chargewind" && e.state != "chargewind" ? e.x : e.lx,
+        ly: e.want == "chargewind" && e.state != "chargewind" ? e.y : e.ly
+      }))
+      let trexMoved = trexNext.map(e => merge(e, {
+        x: e.state == "charge" ? clamp(e.x + cos(e.chargeA) * e.speed * 2.7 * dt, TILE, ARW - TILE) : (e.state == "chase" ? clamp(e.x + (e.dx / e.d) * e.speed * dt, TILE, ARW - TILE) : e.x),
+        y: e.state == "charge" ? clamp(e.y + sin(e.chargeA) * e.speed * 2.7 * dt, TILE, ARH - TILE) : (e.state == "chase" ? clamp(e.y + (e.dy / e.d) * e.speed * dt, TILE, ARH - TILE) : e.y),
+        facing: e.state == "charge" ? e.chargeA : atan2(e.dy, e.dx)
+      }))
+      let trexStunned = trexMoved.filter(e => e.state == "charge" && any(obstacles, o => dist([e.x, e.y], [o.x, o.y]) < o.r + e.r * TILE * 0.55))
+      let stunIds = trexStunned.map(e => e.id)
+      if len(trexStunned) > 0 {
+        cue = "T. REX HIT COVER · STUNNED 3s"
+        cueAt = gt
+        shake = max(shake, 8)
+        haptic("strong")
+      }
+      let trexFinal = trexMoved.map(e => indexOf(stunIds, e.id) >= 0 ? merge(e, {state: "stunned", stunUntil: gt + 3.0, until: gt + 3.0, chargeL: 0, cool: gt + 3.4, x: e.lx, y: e.ly}) : e)
+
+      // Supersaurus: three telegraphed attacks. It stops at 40% health and
+      // hands the fight to the jet finale.
+      let superMarked = bossNow.filter(e => e.kind == "supersaurus").map(e => merge(e, {
+        want: e.stunUntil > gt ? "stunned" : (e.frozen ? "hold" : (
+          e.state == "hold" ? "chase" :
+          e.state == "stunned" ? "chase" :
+          e.state == "tailwind" ? (gt >= e.until ? "recover" : "tailwind") :
+          e.state == "stompwind" ? (gt >= e.until ? "stomp" : "stompwind") :
+          e.state == "slamwind" ? (gt >= e.until ? "slam" : "slamwind") :
+          e.state == "stomp" ? "recover" :
+          e.state == "slam" ? "recover" :
+          e.state == "recover" ? (gt >= e.until ? "chase" : "recover") :
+          (gt >= e.cool ? (e.atk == 0 ? "tailwind" : (e.atk == 1 ? "stompwind" : "slamwind")) : "chase")
+        ))
+      }))
+      let superNext = superMarked.map(e => merge(e, {
+        state: e.want,
+        until: e.want == e.state ? e.until :
+          (e.want == "tailwind" ? gt + 1.05 :
+          (e.want == "stompwind" ? gt + 1.10 :
+          (e.want == "slamwind" ? gt + 0.90 :
+          (e.want == "stomp" ? gt + 0.25 :
+          (e.want == "slam" ? gt + 0.25 :
+          (e.want == "recover" ? gt + 1.20 : e.until)))))),
+        cool: e.want == "recover" && (e.state == "tailwind" || e.state == "stomp" || e.state == "slam") ? gt + (e.hp < e.max * 0.7 ? 0.8 : 1.3) : e.cool,
+        atk: e.want == "recover" && (e.state == "tailwind" || e.state == "stomp" || e.state == "slam") ? (e.atk + 1) % 3 : e.atk,
+        tx: e.want == "slamwind" && e.state != "slamwind" ? px : e.tx,
+        ty: e.want == "slamwind" && e.state != "slamwind" ? py : e.ty
+      }))
+      let superMoved = superNext.map(e => merge(e, {
+        x: e.state == "chase" ? clamp(e.x + (e.dx / e.d) * e.speed * dt, TILE, ARW - TILE) : e.x,
+        y: e.state == "chase" ? clamp(e.y + (e.dy / e.d) * e.speed * dt, TILE, ARH - TILE) : e.y,
+        facing: atan2(e.dy, e.dx)
+      }))
+
+      enemies = packMoved + trexFinal + superMoved
+
+      // Bullets move, hit, pierce, burst and leave fire.
+      let moved = bullets.map(b => merge(b, {x: b.x + b.vx * dt, y: b.y + b.vy * dt, life: b.life - dt}))
+      let events = moved.map(b => merge(b, {hit: enemies.find(e => e.hp > 0 && indexOf(b.hits, e.id) < 0 && dist([b.x - b.vx * dt * 0.5, b.y - b.vy * dt * 0.5], [e.x, e.y]) < e.r * TILE + 7)}))
+      let struck = events.filter(b => b.hit != null)
+      if len(struck) > 0 {
+        let hitIds = unique(struck.map(b => b.hit.id))
+        let blasts = struck.filter(b => b.boom > 0)
+        enemies = enemies.map(e => merge(e, {
+          hp: e.hp - sum(struck.filter(b => b.hit.id == e.id).map(b => max(1, ceil(b.dmg * (b.breakArmour ? 1 : (1 - e.armour)))))) - sum(blasts.filter(b => dist([b.hit.x, b.hit.y], [e.x, e.y]) <= b.boom).map(b => max(1, ceil(b.boomDmg * (1 - e.armour))))),
+          hitAt: indexOf(hitIds, e.id) >= 0 || any(blasts, b => dist([b.hit.x, b.hit.y], [e.x, e.y]) <= b.boom) ? gt : e.hitAt,
+          kx: e.kx + (indexOf(hitIds, e.id) >= 0 || any(blasts, b => dist([b.hit.x, b.hit.y], [e.x, e.y]) <= b.boom) ? (e.x - px) / max(0.01, dist([px, py], [e.x, e.y])) * (sum(struck.filter(b => b.hit.id == e.id).map(b => b.kick)) + 30) : 0),
+          ky: e.ky + (indexOf(hitIds, e.id) >= 0 || any(blasts, b => dist([b.hit.x, b.hit.y], [e.x, e.y]) <= b.boom) ? (e.y - py) / max(0.01, dist([px, py], [e.x, e.y])) * (sum(struck.filter(b => b.hit.id == e.id).map(b => b.kick)) + 30) : 0)
+        }))
+        floats = drop(floats + struck.map(b => ({x: b.hit.x, y: b.hit.y - 16, text: str(b.dmg), color: b.crit ? GOLD : TEXT, born: gt, life: 0.72, size: b.crit ? 13 : 10})), max(0, len(floats) - 40))
+        parts = drop(parts + flatten(struck.map(b => range(4).map(i => [random() * 6.283].map(a => {
+          x: b.hit.x, y: b.hit.y, vx: cos(a) * 50, vy: sin(a) * 50, born: gt, life: 0.35, color: b.linger ? AMBER : (b.boom > 0 ? #FF8A3D : #B7D96A), size: b.boom > 0 ? 2.6 : 1.6
+        })[0]))), max(0, len(parts) - 220))
+        if len(blasts) > 0 {
+          parts = drop(parts + flatten(blasts.map(b => range(10).map(i => [random() * 6.283].map(a => {
+            x: b.hit.x, y: b.hit.y, vx: cos(a) * (50 + random() * 60), vy: sin(a) * (50 + random() * 60), born: gt, life: 0.45, color: i % 2 == 0 ? AMBER : #FF6B3D, size: 2.2
+          })[0]))), max(0, len(parts) - 220))
+          shake = max(shake, 2.2)
+        }
+        if any(struck, b => b.linger) {
+          fires = drop(fires + struck.filter(b => b.linger).map(b => ({x: b.hit.x, y: b.hit.y, until: gt + 3.0, dps: max(2, ceil(b.dmg * 0.45)), born: gt})), max(0, len(fires) - 16))
+        }
+        bullets = events.filter(b => b.hit == null || b.pierce > 0).map(b => b.hit == null ? b : merge(b, {hits: b.hits + [b.hit.id], pierce: b.pierce - 1}))
+        shake = max(shake, 1.2)
+      } else {
+        bullets = events
+      }
+      bullets = bullets.filter(b => b.life > 0 && b.x > -40 && b.y > -40 && b.x < ARW + 40 && b.y < ARH + 40)
+
+      // Deaths, coin drops and the rage/dash kill link.
+      let dead = enemies.filter(e => e.hp <= 0 && e.kind != "supersaurus")
+      if len(dead) > 0 {
+        enemies = enemies.filter(e => e.hp > 0 || e.kind == "supersaurus")
+        drops = drops + dead.map((e, i) => ({id: nextId + i, x: e.x, y: e.y, value: 5 + stage * 2 + floor(random() * 5), born: gt}))
+        nextId = nextId + len(dead)
+        kills = kills + len(dead)
+        if onRD && gt < rageUntil {
+          let dashIdx = indexOf(slots, "dash")
+          if dashIdx >= 0 {
+            cds = set(cds, dashIdx, 0)
+            cue = "RAGE RESET · DASH READY"
+            cueAt = gt
+          }
+        }
+        shake = max(shake, 1.8)
+        haptic("medium")
+        parts = drop(parts + flatten(dead.map(e => range(10).map(i => [random() * 6.283].map(a => {
+          x: e.x, y: e.y, vx: cos(a) * (e.boss ? 120 : 80), vy: sin(a) * (e.boss ? 120 : 80), born: gt, life: e.boss ? 0.8 : 0.55, color: e.boss ? GOLD : #B7D96A, size: e.boss ? 3 : 2
+        })[0]))), max(0, len(parts) - 220))
+      }
+
+      // Coins pull toward the hunter and bank on touch.
+      let taken = drops.filter(d => dist([px, py], [d.x, d.y]) < 18)
+      if len(taken) > 0 {
+        coins = coins + ceil(sum(taken.map(d => d.value)) * coinMult)
+        floats = drop(floats + taken.map(d => ({x: d.x, y: d.y - 10, text: "+" + d.value, color: GOLD, born: gt, life: 0.7, size: 9})), max(0, len(floats) - 40))
+        drops = drops.filter(d => dist([px, py], [d.x, d.y]) >= 18)
+        haptic("light")
+      }
+      drops = drops.map(d => [dist([px, py], [d.x, d.y])].map(dd => dd < 2.2 * TILE && dd > 0.01 ? merge(d, {
+        x: d.x + (px - d.x) / dd * (190 + (2.2 * TILE - dd) * 3.8) * dt,
+        y: d.y + (py - d.y) / dd * (190 + (2.2 * TILE - dd) * 3.8) * dt
+      }) : d)[0])
+
+      // Grenades fly, then burst; frozen targets take the shatter bonus.
+      let boom = grenades.filter(g => gt >= g.until)
+      if len(boom) > 0 {
+        let caught = enemies.filter(e => e.hp > 0 && any(boom, g => dist([g.tx, g.ty], [e.x, e.y]) <= 2.2 * TILE + e.r * TILE))
+        let ids = caught.map(e => e.id)
+        if len(caught) > 0 {
+          enemies = enemies.map(e => indexOf(ids, e.id) < 0 ? e : merge(e, {
+            hp: e.hp - sum(boom.filter(g => dist([g.tx, g.ty], [e.x, e.y]) <= 2.2 * TILE + e.r * TILE).map(g => max(1, ceil(g.dmg * (1 - e.armour) * (e.frozenUntil > gt && g.shatter > 0 ? (2 + 0.25 * (g.shatter - 1)) : 1))))),
+            hitAt: gt,
+            kx: (e.x - px) / max(0.01, dist([px, py], [e.x, e.y])) * 180,
+            ky: (e.y - py) / max(0.01, dist([px, py], [e.x, e.y])) * 180
+          }))
+        }
+        parts = drop(parts + flatten(boom.map(g => range(24).map(i => [random() * 6.283].map(a => {
+          x: g.tx, y: g.ty, vx: cos(a) * (70 + random() * 80), vy: sin(a) * (70 + random() * 80), born: gt, life: 0.55, color: i % 2 == 0 ? AMBER : #FF6B3D, size: 2.4
+        })[0]))), max(0, len(parts) - 220))
+        shake = max(shake, 6)
+        haptic("strong")
+        grenades = grenades.filter(g => gt < g.until)
+      }
+      grenades = grenades.map(g => merge(g, {
+        x: lerp(g.sx, g.tx, 1 - clamp((g.until - gt) / g.fuse, 0, 1)),
+        y: lerp(g.sy, g.ty, 1 - clamp((g.until - gt) / g.fuse, 0, 1))
+      }))
+
+      // Dash bombs.
+      let blast = bombs.filter(b => gt >= b.until)
+      if len(blast) > 0 {
+        let caught = enemies.filter(e => e.hp > 0 && any(blast, b => dist([b.x, b.y], [e.x, e.y]) <= b.radius + e.r * TILE))
+        let ids = caught.map(e => e.id)
+        if len(caught) > 0 {
+          enemies = enemies.map(e => indexOf(ids, e.id) < 0 ? e : merge(e, {
+            hp: e.hp - sum(blast.filter(b => dist([b.x, b.y], [e.x, e.y]) <= b.radius + e.r * TILE).map(b => max(1, ceil(b.dmg * (1 - e.armour))))),
+            hitAt: gt
+          }))
+        }
+        parts = drop(parts + flatten(blast.map(b => range(14).map(i => [random() * 6.283].map(a => {
+          x: b.x, y: b.y, vx: cos(a) * (60 + random() * 60), vy: sin(a) * (60 + random() * 60), born: gt, life: 0.45, color: i % 2 == 0 ? AMBER : RED, size: 2.2
+        })[0]))), max(0, len(parts) - 220))
+        shake = max(shake, 3.5)
+        haptic("medium")
+        bombs = bombs.filter(b => gt < b.until)
+      }
+
+      // Turrets acquire and fire at the nearest dino.
+      turrets = turrets.filter(t => gt < t.until)
+      let tReady = turrets.filter(t => gt >= t.next)
+      let tAim = tReady.map(t => merge(t, {target: len(enemies) == 0 ? null : sortBy(enemies.filter(e => e.hp > 0 && dist([t.x, t.y], [e.x, e.y]) <= t.range).map(e => merge(e, {d: dist([t.x, t.y], [e.x, e.y])})), e => e.d)[0]}))
+      let tFire = tAim.filter(t => t.target != null)
+      if len(tFire) > 0 {
+        let tIds = tFire.map(t => t.target.id)
+        enemies = enemies.map(e => indexOf(tIds, e.id) < 0 ? e : merge(e, {
+          hp: e.hp - sum(tFire.filter(t => t.target.id == e.id).map(t => max(1, ceil(t.dmg * (1 - e.armour) * (onTF && e.frozenUntil > gt ? (1.5 + 0.25 * (lvTF - 1)) : 1))))),
+          hitAt: gt
+        }))
+        turrets = turrets.map(t => indexOf(tFire.map(x => x.id), t.id) >= 0 ? merge(t, {next: gt + 0.35, aim: atan2(t.target.y - t.y, t.target.x - t.x)}) : t)
+        beams = drop(beams + tFire.map(t => ({x1: t.x, y1: t.y, x2: t.target.x, y2: t.target.y, born: gt})), max(0, len(beams) - 16))
+        floats = drop(floats + tFire.map(t => ({x: t.target.x, y: t.target.y - 14, text: str(t.dmg), color: CYAN, born: gt, life: 0.5, size: 9})), max(0, len(floats) - 40))
+      }
+
+      // Effects.
+      floats = floats.map(f => merge(f, {y: f.y - 22 * dt})).filter(f => gt - f.born < f.life)
+      parts = parts.map(p => merge(p, {x: p.x + p.vx * dt, y: p.y + p.vy * dt, vx: p.vx * pow(0.02, dt), vy: p.vy * pow(0.02, dt)})).filter(p => gt - p.born < p.life)
+      dashTrail = dashTrail.filter(p => gt - p.born < 0.22)
+      beams = beams.filter(b => gt - b.born < 0.1)
+      fires = fires.filter(f => gt < f.until)
+      shocks = shocks.filter(s => gt - s.born < 0.85)
+
+      // Spawning: one dino at a time, then a breather and the next round.
+      if survivalOn && roundNo > bestSurvival {
+        bestSurvival = roundNo
+      }
+      if toSpawn > 0 {
+        if gt >= spawnAt {
+          let s = stageDef
+          let mixed = stage == 4 || stage == 5 || survivalOn
+          let kind = mixed ? (spawnCount % 3 == 2 ? "anky" : "raptor") : s.kind
+          let mixAnky = mixed && kind == "anky"
+          let ang = random() * 6.283
+          let away = (mixAnky ? 5.6 + random() * 1.4 : 5.0 + random() * 1.6) * TILE
+          let ex = clamp(px + cos(ang) * away, TILE * 1.5, ARW - TILE * 1.5)
+          let ey = clamp(py + sin(ang) * away, TILE * 1.5, ARH - TILE * 1.5)
+          let step = roundNo - 1
+          let ehp = ceil(s.hp * (mixAnky ? 1.8 : 1) * (1 + 0.12 * step))
+          let edmg = ceil(s.dmg * (mixAnky ? 1.25 : 1) * (1 + 0.08 * step))
+          // Normal dino speed rises 5% a round and never passes 90% of the hunter's base speed.
+          let espd = min(PLAYER_SPEED * 0.90, s.speed * (mixAnky ? 0.85 : 1) * (1 + 0.05 * step)) * TILE
+          enemies = enemies + [{id: nextId, kind: kind, x: ex, y: ey, hp: ehp, max: ehp, dmg: edmg, speed: espd, r: mixAnky ? 0.92 : s.r, reach: mixAnky ? 0.62 : s.reach, armour: mixAnky ? 0.35 : s.armour, state: "chase", until: 0, cool: 0, tailCool: gt + 2.0, hitAt: -10, frozenUntil: 0, stunUntil: 0, kx: 0, ky: 0, facing: 0, orbit: ang + (random() - 0.5) * 0.8, boss: false, bleedUntil: 0, bleedDps: 0}]
+          nextId = nextId + 1
+          spawnCount = spawnCount + 1
+          toSpawn = toSpawn - 1
+          spawnAt = gt + (survivalOn ? max(0.30, 0.85 - 0.02 * roundNo) : s.gaps[roundNo - 1])
+        }
+      } else if len(enemies) == 0 && hp > 0 {
+        if interAt < 0 {
+          interAt = gt + 1.25
+          coins = coins + ceil(sum(drops.map(d => d.value)) * coinMult)
+          drops = []
+        }
+        if gt >= interAt {
+          if survivalOn || roundNo < stageDef.rounds {
+            roundNo = roundNo + 1
+            interAt = -1
+            toSpawn = survivalOn ? min(9, 2 + floor(roundNo / 2)) : stageDef.count[roundNo - 1]
+            spawnAt = gt + 0.35
+            banner = survivalOn ? "SURVIVAL · ROUND " + roundNo : "ROUND " + roundNo + " / " + stageDef.rounds
+            bannerAt = gt
+            if survivalOn {
+              bestSurvival = max(bestSurvival, roundNo)
+            } else {
+              bestRounds = set(bestRounds, stage - 1, max(bestRounds[stage - 1], roundNo))
+            }
+            let bossRound = survivalOn ? roundNo % 5 == 0 : (roundNo == stageDef.rounds && stageDef.boss != null)
+            if bossRound {
+              let b = survivalOn ? (roundNo % 15 == 0 ? {name: "TYRANT REX", kind: "trex", hp: 1000, dmg: 30, speed: 1.70, r: 1.55, reach: 0.95, armour: 0.15} : (roundNo % 10 == 0 ? {name: "ALPHA ANKYLOSAURUS", kind: "alpha", hp: 760, dmg: 26, speed: 1.50, r: 1.35, reach: 0.80, armour: 0.40} : {name: "PACK LEADER", kind: "packleader", hp: 520, dmg: 20, speed: 1.95, r: 1.05, reach: 0.65, armour: 0.10})) : stageDef.boss
+              let step = roundNo - 1
+              let bhp = ceil(b.hp * (1 + 0.12 * step))
+              let bdmg = ceil(b.dmg * (1 + 0.08 * step))
+              let bspd = min(PLAYER_SPEED * 0.90, b.speed * (1 + 0.05 * step)) * TILE
+              let bang = random() * 6.283
+              let bx = clamp(px + cos(bang) * 5.2 * TILE, TILE * 1.5, ARW - TILE * 1.5)
+              let by = clamp(py + sin(bang) * 5.2 * TILE, TILE * 1.5, ARH - TILE * 1.5)
+              enemies = enemies + [{id: nextId, kind: b.kind, x: bx, y: by, hp: bhp, max: bhp, dmg: bdmg, speed: bspd, r: b.r, reach: b.reach, armour: b.armour, state: "chase", until: 0, cool: gt + 1.6, tailCool: gt + 2.2, hitAt: -10, frozenUntil: 0, stunUntil: 0, kx: 0, ky: 0, facing: 0, orbit: bang, boss: true, label: b.name, bleedUntil: 0, bleedDps: 0, atk: 0, tx: bx, ty: by, chargeA: 0, chargeL: 0, lx: bx, ly: by, roarCool: gt + 6.5}]
+              nextId = nextId + 1
+              cue = b.name + " HAS ENTERED"
+              cueAt = gt
+              banner = "BOSS · " + b.name
+              bannerAt = gt
+              haptic("strong")
+            }
+            haptic("medium")
+          } else {
+            mode = "clear"
+            runActive = false
+            firing = false
+            fingers = []
+            bestRounds = set(bestRounds, stage - 1, stageDef.rounds)
+            bestRound = max(bestRound, stageDef.rounds)
+            clears = set(clears, stage - 1, clears[stage - 1] + 1)
+            partEarned = stageDef.part
+            if stageDef.part != "" {
+              bossParts = set(bossParts, stageDef.part, get(bossParts, stageDef.part, 0) + 1)
+            }
+            clearReward = ceil((stageDef.reward + sum(drops.map(d => d.value))) * coinMult)
+            coins = coins + clearReward
+            drops = []
+            shake = max(shake, 6)
+            haptic("strong")
+          }
+        }
+      }
+
+      // Stage 5: at 40% the Supersaurus hands the fight to the jet.
+      let superLow = enemies.filter(e => e.kind == "supersaurus" && e.hp <= e.max * 0.4)
+      if len(superLow) > 0 && !jetStarted {
+        enemies = enemies.map(e => e.kind == "supersaurus" ? merge(e, {hp: e.max * 0.4, state: "recover", until: gt + 999, kx: 0, ky: 0}) : e)
+        jetStarted = true
+        jetHp = 100
+        jetBossHp = 100
+        jetBossMax = 100
+        jetX = 0.5
+        jetLock = 0
+        jetLocking = false
+        jetMove = 0
+        jetState = "idle"
+        jetNext = gt + 1.8
+        jetKind = 0
+        jetTx = 0.5
+        jetFailed = false
+        jetAirstrikeUsed = false
+        jetFlash = 0
+        jetBoom = -10
+        mode = "jet"
+        sheet = ""
+        fingers = []
+        firing = false
+        meleeMode = false
+        mounted = false
+        haptic("strong")
+        cue = "SUPERSURSAURUS AT 40% · JET FINALE"
+        cueAt = gt
+      }
+    }
+  }
+  // Fighter-jet finale. The jet only moves left and right; missiles lock on
+  // while the lock control is held. A hit fails the finale, not the stage.
+  every frame {
+    if mode == "jet" && sheet == "" && !jetFailed {
+      gt = gt + dt
+      shake = shake * pow(0.02, dt)
+      let jd = stick == null ? jetMove : clamp(sdx, -1, 1)
+      jetX = clamp(jetX + jd * 0.50 * dt, 0.08, 0.92)
+      if jetLocking {
+        jetLock = min(1, jetLock + dt / max(0.55, 1.25 - 0.16 * jetLockLv))
+        if jetLock >= 1 {
+          jetLock = 0
+          jetBossHp = max(0, jetBossHp - (18 + 6 * jetMissiles))
+          jetBoom = gt
+          shake = max(shake, 3)
+          haptic("medium")
+        }
+      }
+      if jetState == "idle" && gt >= jetNext {
+        jetState = "warn"
+        jetUntil = gt + 0.95
+        jetKind = (jetKind + 1) % 2
+        jetTx = jetX
+        cue = jetKind == 0 ? "NECK SLAM INCOMING" : "DEBRIS INCOMING"
+        cueAt = gt
+        haptic("light")
+      } else if jetState == "warn" && gt >= jetUntil {
+        let danger = jetKind == 0 ? abs(jetX - jetTx) < 0.17 : (abs(jetX - 0.20) < 0.09 || abs(jetX - 0.50) < 0.09 || abs(jetX - 0.80) < 0.09)
+        if danger {
+          jetHp = max(0, jetHp - 25)
+          jetFlash = gt
+          shake = max(shake, 10)
+          haptic("strong")
+          if jetHp <= 0 {
+            jetFailed = true
+            jetLocking = false
+            jetLock = 0
+            cue = "JET DOWN · RETRY THE FINALE"
+            cueAt = gt
+          }
+        }
+        jetState = "strike"
+        jetUntil = gt + 0.30
+      } else if jetState == "strike" && gt >= jetUntil {
+        jetState = "idle"
+        jetNext = gt + 1.8
+      }
+      if jetBossHp <= 0 && mode == "jet" {
+        clears = set(clears, 4, clears[4] + 1)
+        bestRounds = set(bestRounds, 4, 4)
+        bestRound = max(bestRound, 4)
+        partEarned = stageDef.part
+        if stageDef.part != "" {
+          bossParts = set(bossParts, stageDef.part, get(bossParts, stageDef.part, 0) + 1)
+        }
+        clearReward = ceil(stageDef.reward * coinMult)
+        coins = coins + clearReward
+        kills = kills + 1
+        drops = []
+        jetLocking = false
+        jetStarted = false
+        runActive = false
+        firing = false
+        fingers = []
+        mode = "clear"
+        sheet = ""
+        shake = max(shake, 8)
+        haptic("strong")
+      }
+    }
+  }
+  // ------------------------------------------------------------------ screen
+  Box {
+    fill: true
+    background: BG
+
+    Canvas {
+      fill: true
+      onTouch: fingers = touches
+
+      // The camera moves the whole stage, ground included.
+      translate(-camX + shx, -camY + shy) {
+        // Arena floor: a mown checker of grass tiles, a trampled dirt clearing
+        // around the drop point, and a dark boundary at the stage's edge.
+        rect(0, 0, ARW, ARH, fill: #1A2A1B)
+        let gi0 = max(0, floor(camX / TILE) - 1)
+        let gj0 = max(0, floor(camY / TILE) - 1)
+        let gi1 = min(ceil(ARW / TILE), ceil((camX + W) / TILE) + 1)
+        let gj1 = min(ceil(ARH / TILE), ceil((camY + H) / TILE) + 1)
+        for i in range(gi0, gi1) {
+          for j in range(gj0, gj1) {
+            let gx = i * TILE
+            let gy = j * TILE
+            let h = (i * 7 + j * 13) % 23
+            let ddx = i + 0.5 - 15
+            let ddy = j + 0.5 - 23.3
+            let gdist = sqrt(ddx * ddx + ddy * ddy)
+            if gdist < 5.0 + (h % 5) / 22 {
+              if (i + j) % 2 == 0 {
+                rect(gx, gy, TILE, TILE, fill: #3A3324)
+              } else {
+                rect(gx, gy, TILE, TILE, fill: #332D20)
+              }
+              if h == 0 {
+                rect(gx + 7, gy + 11, 5, 3, fill: #473D2A)
+              }
+              if h == 3 {
+                rect(gx + 14, gy + 6, 4, 3, fill: #2A251A)
+              }
+            } else if (i + j) % 2 == 0 {
+              rect(gx, gy, TILE, TILE, fill: stage == 3 ? #2A2A20 : #1E2E1E)
+            }
+          }
+        }
+        if stage == 3 {
+          rect(0, 0, ARW, ARH, fill: alpha(#4A3A22, 0.10))
+        }
+        rect(0, 0, ARW, 8, fill: #0E150C)
+        rect(0, ARH - 8, ARW, 8, fill: #0E150C)
+        rect(0, 0, 8, ARH, fill: #0E150C)
+        rect(ARW - 8, 0, 8, ARH, fill: #0E150C)
+        // Scrub and stones, laid out on a golden-angle spiral.
+        for i in range(40) {
+          let gx = ARW / 2 + sin(i * 2.39996) * ARW * 0.46
+          let gy = ARH / 2 + cos(i * 2.39996) * ARH * 0.47
+          if gx > camX - 30 && gx < camX + W + 30 && gy > camY - 30 && gy < camY + H + 30 {
+            if i % 3 == 0 {
+              circle(gx, gy, 5 + (i % 5) * 2, fill: alpha(#1D3320, 0.9))
+              circle(gx - 3, gy - 3, 3 + (i % 4) * 2, fill: alpha(#29452A, 0.9))
+            } else if i % 3 == 1 {
+              path([[gx - 5, gy + 3], [gx - 2, gy - 4], [gx + 2, gy - 3], [gx + 6, gy + 3]], closed: true, fill: stage == 3 ? #3B3528 : #2B3B2A)
+            } else {
+              line(gx, gy, gx + 3, gy - 8, stroke: #3C5A37, width: 2)
+              line(gx + 3, gy, gx - 2, gy - 6, stroke: #3C5A37, width: 2)
+            }
+          }
+        }
+        // Ruins and fallen trees: solid cover that blocks movement and charges.
+        for o in obstacles {
+          circle(o.x, o.y + 8, o.r * 1.05, fill: alpha(#000000, 0.28))
+          if o.kind == "ruin" {
+            rect(o.x - o.r * 0.78, o.y - o.r * 0.52, o.r * 1.56, o.r * 1.04, radius: 4, fill: #5A5342, stroke: #2E2B22, width: 2)
+            rect(o.x - o.r * 0.62, o.y - o.r * 0.40, o.r * 0.55, o.r * 0.42, fill: #6C6450)
+            rect(o.x + o.r * 0.08, o.y + o.r * 0.04, o.r * 0.48, o.r * 0.34, fill: #4A4436)
+            line(o.x - o.r * 0.22, o.y - o.r * 0.46, o.x + o.r * 0.06, o.y + o.r * 0.30, stroke: #302C23, width: 2)
+            line(o.x + o.r * 0.40, o.y - o.r * 0.48, o.x + o.r * 0.22, o.y + o.r * 0.16, stroke: #302C23, width: 1.6)
+            circle(o.x - o.r * 0.42, o.y + o.r * 0.36, o.r * 0.16, fill: #3E5A36)
+          } else {
+            line(o.x - o.r * 0.9, o.y + o.r * 0.18, o.x + o.r * 0.9, o.y - o.r * 0.14, stroke: #4A3522, width: o.r * 0.46, cap: round)
+            line(o.x - o.r * 0.85, o.y + o.r * 0.12, o.x + o.r * 0.85, o.y - o.r * 0.18, stroke: #6B4C2E, width: o.r * 0.20, cap: round)
+            line(o.x + o.r * 0.10, o.y - o.r * 0.05, o.x + o.r * 0.38, o.y - o.r * 0.62, stroke: #5A4028, width: 5, cap: round)
+            line(o.x - o.r * 0.30, o.y + o.r * 0.12, o.x - o.r * 0.58, o.y + o.r * 0.58, stroke: #5A4028, width: 4, cap: round)
+            circle(o.x + o.r * 0.15, o.y - o.r * 0.18, o.r * 0.10, fill: #3E5A36)
+            circle(o.x - o.r * 0.55, o.y + o.r * 0.34, o.r * 0.08, fill: #3E5A36)
+          }
+        }
+        rect(0, 0, ARW, ARH, stroke: #4E3A22, width: 4)
+        rect(8, 8, ARW - 16, ARH - 16, stroke: alpha(#8A6B2D, 0.35), width: 1)
+
+        // Keep the title screen a clean backdrop, not a frozen arena.
+        if mode != "title" {
+        // Dash echo.
+        for t in dashTrail {
+          let a = clamp(1 - (gt - t.born) / 0.22, 0, 1)
+          circle(t.x, t.y, 14, fill: alpha(LIME, 0.12 * a))
+        }
+
+        // Mounted machine gun on its tripod. It is not the shop gun.
+        if stage == 4 {
+          let ma = mounted ? facing : atan2(py - MGY, px - MGX)
+          circle(MGX, MGY + 9, 18, fill: alpha(#000000, 0.28))
+          line(MGX, MGY + 4, MGX - 15, MGY + 20, stroke: #4E5A44, width: 3, cap: round)
+          line(MGX, MGY + 4, MGX + 15, MGY + 20, stroke: #4E5A44, width: 3, cap: round)
+          line(MGX, MGY + 4, MGX, MGY + 22, stroke: #4E5A44, width: 3, cap: round)
+          circle(MGX, MGY, 10, fill: #2A352A, stroke: mgOver ? RED : (mgHeat > 0.65 ? AMBER : #6E7E68), width: 2)
+          rotate(deg(ma), MGX, MGY) {
+            line(MGX + 4, MGY, MGX + 30, MGY, stroke: #161D16, width: 6, cap: round)
+            line(MGX + 5, MGY, MGX + 30, MGY, stroke: #93A08D, width: 3, cap: round)
+            line(MGX + 28, MGY, MGX + 34, MGY, stroke: mgOver ? RED : AMBER, width: 2, cap: round)
+            rect(MGX + 2, MGY - 6, 9, 12, radius: 3, fill: #39463A)
+          }
+          if nearMG || mounted {
+            text(mounted ? "MOUNTED MG" : "USE MG", MGX, MGY - 24, size: 8, align: center, bold: true, color: mounted ? LIME : CYAN)
+          }
+        }
+
+        // Stomp shockwaves and neck-slam impact rings.
+        for s in shocks {
+          let sa = clamp(1 - (gt - s.born) / 0.85, 0, 1)
+          if s.kind == "stomp" {
+            circle(s.x, s.y, 24 + (1 - sa) * 5.0 * TILE, stroke: alpha(AMBER, 0.7 * sa), width: 4)
+            circle(s.x, s.y, 12 + (1 - sa) * 4.2 * TILE, stroke: alpha(RED, 0.35 * sa), width: 2)
+          } else {
+            circle(s.x, s.y, 10 + (1 - sa) * 2.2 * TILE, fill: alpha(RED, 0.10 * sa), stroke: alpha(AMBER, 0.7 * sa), width: 3)
+          }
+        }
+
+        // Grenades and dash bombs.
+        for g in grenades {
+          circle(g.x, g.y, 7, fill: #3A3F2C, stroke: AMBER, width: 2)
+          circle(g.x - 2, g.y - 2, 2, fill: AMBER)
+        }
+        for b in bombs {
+          let ba = 0.65 + 0.35 * sin(gt * 18)
+          circle(b.x, b.y, 6, fill: #2A2318, stroke: alpha(RED, ba), width: 2)
+          circle(b.x, b.y, 11, stroke: alpha(AMBER, 0.35), width: 1)
+        }
+
+        // Burning ground left by the flamethrower.
+        for f in fires {
+          let fa = clamp((f.until - gt) / 3.0, 0, 1)
+          let flick = 0.10 + 0.05 * sin(gt * 13 + f.x)
+          circle(f.x, f.y, 1.15 * TILE, fill: alpha(#FF6B3D, flick * fa))
+          circle(f.x, f.y, 12, fill: alpha(AMBER, 0.18 * fa))
+          line(f.x - 5, f.y + 4, f.x - 2, f.y - 7, stroke: alpha(AMBER, 0.55 * fa), width: 2, cap: round)
+          line(f.x + 4, f.y + 4, f.x + 6, f.y - 5, stroke: alpha(#FF8A3D, 0.45 * fa), width: 2, cap: round)
+        }
+
+        // Coin drops.
+        for d in drops {
+          let bob = sin((gt - d.born) * 7 + d.id) * 1.8
+          circle(d.x, d.y + 3, 4, fill: alpha(#000000, 0.25))
+          circle(d.x, d.y + bob, 5, fill: GOLD, stroke: #A8861F, width: 1)
+        }
+
+        // Turrets.
+        for t in turrets {
+          let ta = clamp((t.until - gt) / 1.2, 0, 1)
+          circle(t.x, t.y + 6, 14, fill: alpha(#000000, 0.22 * ta))
+          circle(t.x, t.y, 10, fill: alpha(#253A24, 0.95), stroke: alpha(CYAN, 0.6), width: 2)
+          line(t.x - 8, t.y + 8, t.x - 12, t.y + 14, stroke: #4F7345, width: 3, cap: round)
+          line(t.x + 8, t.y + 8, t.x + 12, t.y + 14, stroke: #4F7345, width: 3, cap: round)
+          rotate(deg(t.aim), t.x, t.y) {
+            line(t.x + 6, t.y, t.x + 20, t.y, stroke: #B9C7B4, width: 4, cap: round)
+            line(t.x + 18, t.y, t.x + 22, t.y, stroke: CYAN, width: 2, cap: round)
+          }
+          circle(t.x, t.y, 4, fill: LIME)
+        }
+
+        // Dinos: raptors and ankylosaurus, turned toward the hunter.
+        for e in enemies {
+          let frozen = gt < e.frozenUntil
+          let flash = gt - e.hitAt < 0.10
+          let anky = e.kind == "anky" || e.kind == "alpha"
+          let trex = e.kind == "trex"
+          let sup = e.kind == "supersaurus"
+          let body = flash ? #F4F4F4 : (frozen ? #6FA8B8 : (sup ? #5B8C78 : (trex ? #7A5134 : (anky ? (e.kind == "alpha" ? #8A6A34 : #7A6A4A) : (e.kind == "packleader" ? #8A5A3C : #7FAE4E)))))
+          let back = flash ? #F4F4F4 : (frozen ? #4A7E8C : (sup ? #3E6558 : (trex ? #533522 : (anky ? (e.kind == "alpha" ? #5E451F : #574B32) : (e.kind == "packleader" ? #5E3526 : #557A36)))))
+          let plate = flash ? #F4F4F4 : (frozen ? #86BECC : (sup ? #86B99A : (trex ? #C08A4E : (e.kind == "alpha" ? #D6B45A : (anky ? #A08E62 : #5E8A3C)))))
+          let ea = deg(atan2(py - e.y, px - e.x))
+          let kindDef = get(KINDS, e.kind, KINDS.raptor)
+          scale(1, 0.42, e.x, e.y + 9) {
+            circle(e.x, e.y + 9, e.r * TILE, fill: alpha(#000000, 0.26))
+          }
+          if e.boss {
+            circle(e.x, e.y, e.r * TILE + 8, stroke: alpha(GOLD, 0.35), width: 1.5)
+          }
+          if frozen {
+            circle(e.x, e.y, e.r * TILE + 12, fill: alpha(CYAN, 0.10))
+            line(e.x - 20, e.y - 16, e.x - 14, e.y - 10, stroke: alpha(#DFF6FF, 0.85), width: 1.6, cap: round)
+            line(e.x - 17, e.y - 19, e.x - 17, e.y - 16, stroke: alpha(#DFF6FF, 0.85), width: 1.6, cap: round)
+            line(e.x + 18, e.y + 15, e.x + 23, e.y + 20, stroke: alpha(#DFF6FF, 0.85), width: 1.6, cap: round)
+            line(e.x + 22, e.y + 13, e.x + 22, e.y + 17, stroke: alpha(#DFF6FF, 0.85), width: 1.6, cap: round)
+          }
+          if gt < e.bleedUntil {
+            circle(e.x - 7, e.y + 9, 1.8, fill: alpha(RED, 0.85))
+            circle(e.x + 9, e.y + 4, 1.4, fill: alpha(RED, 0.75))
+          }
+          // Every attack telegraphs: a red bite ring, or an amber tail sweep.
+          if e.state == "windup" && !frozen {
+            let wind = clamp((gt - (e.until - kindDef.windup)) / kindDef.windup, 0, 1)
+            circle(e.x, e.y, e.r * TILE + 7 + wind * 7, stroke: alpha(RED, 0.35 + 0.45 * wind), width: 2)
+          }
+          if e.state == "tailwind" && !frozen {
+            let tw = clamp((gt - (e.until - kindDef.tailWind)) / kindDef.tailWind, 0, 1)
+            let tr = kindDef.tailRange * TILE
+            circle(e.x, e.y, tr, fill: alpha(AMBER, 0.035 + 0.05 * tw), stroke: alpha(AMBER, 0.35 + 0.45 * tw), width: 2)
+            arc(e.x, e.y, tr, 0, 360 * tw, stroke: alpha(AMBER, 0.65), width: 4)
+            text("TAIL SWEEP", e.x, e.y - tr - 10, size: 8, align: center, bold: true, color: alpha(AMBER, 0.45 + 0.55 * tw))
+          }
+          if e.state == "bitewind" && !frozen {
+            let bw = clamp((gt - (e.until - (e.hp < e.max * 0.5 ? 0.42 : 0.55))) / (e.hp < e.max * 0.5 ? 0.42 : 0.55), 0, 1)
+            circle(e.x, e.y, e.r * TILE + 8 + bw * 12, stroke: alpha(RED, 0.35 + 0.55 * bw), width: 3)
+            text("BITE", e.x, e.y - e.r * TILE - 22, size: 9, align: center, bold: true, color: alpha(RED, 0.5 + 0.5 * bw))
+          }
+          if e.state == "chargewind" && !frozen {
+            let cw = clamp((gt - (e.until - 0.75)) / 0.75, 0, 1)
+            let cr = 6.2 * TILE
+            line(e.x, e.y, e.x + cos(e.chargeA) * cr, e.y + sin(e.chargeA) * cr, stroke: alpha(AMBER, 0.20 + 0.35 * cw), width: 10, cap: round)
+            line(e.x + cos(e.chargeA) * e.r * TILE, e.y + sin(e.chargeA) * e.r * TILE, e.x + cos(e.chargeA) * cr, e.y + sin(e.chargeA) * cr, stroke: alpha(RED, 0.55 + 0.4 * cw), width: 2, cap: round)
+            circle(e.x + cos(e.chargeA) * cr, e.y + sin(e.chargeA) * cr, 16, stroke: alpha(RED, 0.4 + 0.5 * cw), width: 2)
+            text("CHARGE", e.x + cos(e.chargeA) * cr * 0.6, e.y + sin(e.chargeA) * cr * 0.6 - 14, size: 9, align: center, bold: true, color: alpha(AMBER, 0.5 + 0.5 * cw))
+          }
+          if e.state == "charge" {
+            line(e.x, e.y, e.x - cos(e.chargeA) * 34, e.y - sin(e.chargeA) * 34, stroke: alpha(RED, 0.55), width: 5, cap: round)
+            circle(e.x, e.y, e.r * TILE + 4, stroke: alpha(RED, 0.65), width: 2)
+          }
+          if e.state == "roarwind" && !frozen {
+            let rw = clamp((gt - (e.until - 0.70)) / 0.70, 0, 1)
+            circle(e.x, e.y, 34 + rw * 54, stroke: alpha(AMBER, 0.30 + 0.55 * rw), width: 2)
+            circle(e.x, e.y, 52 + rw * 78, stroke: alpha(RED, 0.15 + 0.35 * rw), width: 1.5)
+            text("ROAR", e.x, e.y - e.r * TILE - 24, size: 9, align: center, bold: true, color: alpha(AMBER, 0.5 + 0.5 * rw))
+          }
+          if e.state == "stompwind" && !frozen {
+            let sw = clamp((gt - (e.until - 1.10)) / 1.10, 0, 1)
+            let sr = 5.2 * TILE
+            circle(e.x, e.y, sr, fill: alpha(AMBER, 0.03 + 0.05 * sw), stroke: alpha(AMBER, 0.35 + 0.5 * sw), width: 2)
+            circle(e.x, e.y, sr * sw, stroke: alpha(RED, 0.35 + 0.5 * sw), width: 3)
+            text("GROUND STOMP", e.x, e.y - sr - 10, size: 8, align: center, bold: true, color: alpha(AMBER, 0.5 + 0.5 * sw))
+          }
+          if e.state == "slamwind" && !frozen {
+            let lw = clamp((gt - (e.until - 0.90)) / 0.90, 0, 1)
+            line(e.x, e.y, e.tx, e.ty, stroke: alpha(RED, 0.22 + 0.30 * lw), width: 8, cap: round)
+            circle(e.tx, e.ty, 2.4 * TILE, fill: alpha(RED, 0.05 + 0.06 * lw), stroke: alpha(RED, 0.4 + 0.5 * lw), width: 2)
+            circle(e.tx, e.ty, 2.4 * TILE * lw, stroke: alpha(AMBER, 0.55), width: 3)
+            text("NECK SLAM", e.tx, e.ty - 2.4 * TILE - 10, size: 8, align: center, bold: true, color: alpha(RED, 0.5 + 0.5 * lw))
+          }
+          if e.state == "stunned" {
+            circle(e.x, e.y - e.r * TILE - 14, 3, fill: GOLD)
+            circle(e.x - 9, e.y - e.r * TILE - 10, 2, fill: AMBER)
+            circle(e.x + 9, e.y - e.r * TILE - 10, 2, fill: AMBER)
+            text("STUNNED", e.x, e.y - e.r * TILE - 26, size: 8, align: center, bold: true, color: GOLD)
+          }
+          if sup {
+            rotate(ea, e.x, e.y) {
+              scale(e.r / 2.2, e.r / 2.2, e.x, e.y) {
+                // Long tail and a barrel body on four legs.
+                path([[e.x - 18, e.y - 10], [e.x - 48, e.y - 6], [e.x - 66, e.y], [e.x - 48, e.y + 6], [e.x - 18, e.y + 10]], closed: true, fill: back, stroke: #2F4A40, width: 1)
+                line(e.x - 8, e.y - 12, e.x - 14, e.y - 24, stroke: back, width: 6, cap: round)
+                line(e.x - 8, e.y + 12, e.x - 14, e.y + 24, stroke: back, width: 6, cap: round)
+                line(e.x + 10, e.y - 12, e.x + 16, e.y - 24, stroke: back, width: 6, cap: round)
+                line(e.x + 10, e.y + 12, e.x + 16, e.y + 24, stroke: back, width: 6, cap: round)
+                path([[e.x - 26, e.y - 14], [e.x - 12, e.y - 22], [e.x + 12, e.y - 22], [e.x + 26, e.y - 13], [e.x + 30, e.y], [e.x + 26, e.y + 13], [e.x + 12, e.y + 22], [e.x - 12, e.y + 22], [e.x - 26, e.y + 14], [e.x - 30, e.y]], closed: true, fill: body, stroke: #2F4A40, width: 1.2)
+                path([[e.x - 14, e.y - 8], [e.x + 2, e.y - 10], [e.x + 16, e.y - 6], [e.x + 18, e.y], [e.x + 16, e.y + 6], [e.x + 2, e.y + 10], [e.x - 14, e.y + 8], [e.x - 18, e.y]], closed: true, fill: plate, stroke: alpha(#2F4A40, 0.8), width: 0.8)
+                // Neck and head, stretched forward.
+                line(e.x + 22, e.y, e.x + 54, e.y - 2, stroke: back, width: 15, cap: round)
+                line(e.x + 24, e.y, e.x + 54, e.y - 2, stroke: body, width: 10, cap: round)
+                path([[e.x + 50, e.y - 8], [e.x + 62, e.y - 9], [e.x + 70, e.y - 4], [e.x + 72, e.y], [e.x + 70, e.y + 4], [e.x + 62, e.y + 9], [e.x + 50, e.y + 8], [e.x + 46, e.y]], closed: true, fill: body, stroke: #2F4A40, width: 1)
+                circle(e.x + 59, e.y - 4, 2.2, fill: #14251C)
+                circle(e.x + 59, e.y + 4, 2.2, fill: #14251C)
+                if !frozen {
+                  circle(e.x + 59.5, e.y - 4, 1.1, fill: GOLD)
+                  circle(e.x + 59.5, e.y + 4, 1.1, fill: GOLD)
+                }
+                circle(e.x + 67, e.y, 1.3, fill: #1D3328)
+              }
+            }
+          } else if trex {
+            rotate(ea, e.x, e.y) {
+              scale(e.r / 1.55, e.r / 1.55, e.x, e.y) {
+                // Heavy tail, powerful legs and an oversized skull.
+                path([[e.x - 14, e.y - 8], [e.x - 42, e.y - 5], [e.x - 56, e.y], [e.x - 42, e.y + 5], [e.x - 14, e.y + 8]], closed: true, fill: back, stroke: #3D2818, width: 1)
+                line(e.x - 8, e.y - 10, e.x - 14, e.y - 21, stroke: back, width: 7, cap: round)
+                line(e.x - 8, e.y + 10, e.x - 14, e.y + 21, stroke: back, width: 7, cap: round)
+                line(e.x + 2, e.y - 10, e.x + 7, e.y - 20, stroke: back, width: 6, cap: round)
+                line(e.x + 2, e.y + 10, e.x + 7, e.y + 20, stroke: back, width: 6, cap: round)
+                path([[e.x - 20, e.y - 10], [e.x - 8, e.y - 16], [e.x + 12, e.y - 14], [e.x + 22, e.y - 7], [e.x + 24, e.y], [e.x + 22, e.y + 7], [e.x + 12, e.y + 14], [e.x - 8, e.y + 16], [e.x - 20, e.y + 10], [e.x - 24, e.y]], closed: true, fill: body, stroke: #3D2818, width: 1.2)
+                path([[e.x - 8, e.y - 5], [e.x + 8, e.y - 7], [e.x + 14, e.y], [e.x + 8, e.y + 7], [e.x - 8, e.y + 5], [e.x - 12, e.y]], closed: true, fill: plate, stroke: alpha(#3D2818, 0.7), width: 0.8)
+                // Skull, jaw and teeth.
+                path([[e.x + 18, e.y - 9], [e.x + 32, e.y - 13], [e.x + 48, e.y - 9], [e.x + 54, e.y - 3], [e.x + 54, e.y + 3], [e.x + 48, e.y + 9], [e.x + 32, e.y + 13], [e.x + 18, e.y + 9], [e.x + 14, e.y]], closed: true, fill: body, stroke: #3D2818, width: 1.2)
+                path([[e.x + 42, e.y - 7], [e.x + 55, e.y - 4], [e.x + 59, e.y], [e.x + 55, e.y + 4], [e.x + 42, e.y + 7], [e.x + 38, e.y]], closed: true, fill: back, stroke: #3D2818, width: 0.9)
+                line(e.x + 46, e.y, e.x + 58, e.y, stroke: #2B170C, width: 1.4)
+                circle(e.x + 34, e.y - 6, 2.3, fill: #1E120A)
+                circle(e.x + 34, e.y + 6, 2.3, fill: #1E120A)
+                if !frozen {
+                  circle(e.x + 34.5, e.y - 6, 1.2, fill: RED)
+                  circle(e.x + 34.5, e.y + 6, 1.2, fill: RED)
+                }
+                path([[e.x + 46, e.y - 5], [e.x + 48, e.y - 1], [e.x + 50, e.y - 5]], closed: true, fill: TEXT)
+                path([[e.x + 46, e.y + 5], [e.x + 48, e.y + 1], [e.x + 50, e.y + 5]], closed: true, fill: TEXT)
+              }
+            }
+          } else if anky {
+            rotate(ea, e.x, e.y) {
+              scale(e.r / 0.92, e.r / 0.92, e.x, e.y) {
+                // Club tail, then the wide armoured body.
+                line(e.x - 12, e.y, e.x - 38, e.y - 2, stroke: back, width: 9, cap: round)
+                line(e.x - 36, e.y - 2, e.x - 46, e.y - 3, stroke: back, width: 11, cap: round)
+                circle(e.x - 50, e.y - 3, 8, fill: plate, stroke: #3B3222, width: 1)
+                path([[e.x - 55, e.y - 3], [e.x - 62, e.y - 8], [e.x - 58, e.y - 1], [e.x - 63, e.y + 5]], closed: true, fill: plate)
+                line(e.x - 8, e.y - 8, e.x - 14, e.y - 16, stroke: back, width: 5, cap: round)
+                line(e.x - 8, e.y + 8, e.x - 14, e.y + 16, stroke: back, width: 5, cap: round)
+                line(e.x + 8, e.y - 8, e.x + 14, e.y - 16, stroke: back, width: 5, cap: round)
+                line(e.x + 8, e.y + 8, e.x + 14, e.y + 16, stroke: back, width: 5, cap: round)
+                path([
+                  [e.x - 22, e.y - 8], [e.x - 15, e.y - 15], [e.x + 5, e.y - 16], [e.x + 17, e.y - 10], [e.x + 21, e.y], [e.x + 17, e.y + 10], [e.x + 5, e.y + 16], [e.x - 15, e.y + 15], [e.x - 22, e.y + 8], [e.x - 24, e.y]
+                ], closed: true, fill: body, stroke: #3B3222, width: 1)
+                // Plates and side spikes.
+                path([[e.x - 16, e.y - 5], [e.x - 6, e.y - 7], [e.x + 8, e.y - 5], [e.x + 12, e.y], [e.x + 8, e.y + 5], [e.x - 6, e.y + 7], [e.x - 16, e.y + 5], [e.x - 19, e.y]], closed: true, fill: plate, stroke: alpha(#3B3222, 0.8), width: 0.8)
+                path([[e.x - 14, e.y - 10], [e.x - 9, e.y - 15], [e.x - 4, e.y - 10]], closed: true, fill: plate)
+                path([[e.x - 14, e.y + 10], [e.x - 9, e.y + 15], [e.x - 4, e.y + 10]], closed: true, fill: plate)
+                path([[e.x + 2, e.y - 10], [e.x + 7, e.y - 15], [e.x + 12, e.y - 10]], closed: true, fill: plate)
+                path([[e.x + 2, e.y + 10], [e.x + 7, e.y + 15], [e.x + 12, e.y + 10]], closed: true, fill: plate)
+                // Beaked skull.
+                path([
+                  [e.x + 17, e.y - 8], [e.x + 25, e.y - 9], [e.x + 31, e.y - 5], [e.x + 34, e.y], [e.x + 31, e.y + 5], [e.x + 25, e.y + 9], [e.x + 17, e.y + 8], [e.x + 14, e.y]
+                ], closed: true, fill: body, stroke: #3B3222, width: 1)
+                path([[e.x + 28, e.y - 5], [e.x + 34, e.y - 2], [e.x + 36, e.y], [e.x + 34, e.y + 2], [e.x + 28, e.y + 5]], closed: true, fill: plate, stroke: #3B3222, width: 0.8)
+                circle(e.x + 23, e.y - 5, 1.9, fill: #16240F)
+                circle(e.x + 23, e.y + 5, 1.9, fill: #16240F)
+                if !frozen {
+                  circle(e.x + 23.5, e.y - 5, 1.0, fill: e.kind == "alpha" ? GOLD : AMBER)
+                  circle(e.x + 23.5, e.y + 5, 1.0, fill: e.kind == "alpha" ? GOLD : AMBER)
+                }
+              }
+            }
+          } else {
+            rotate(ea, e.x, e.y) {
+              scale(e.r / 0.55, e.r / 0.55, e.x, e.y) {
+                // A raptor seen from above: tail behind, four limbs splayed out,
+                // a long body with a dorsal ridge, and the snout in front.
+                path([
+                  [e.x - 8, e.y - 4], [e.x - 22, e.y - 7], [e.x - 32, e.y - 4], [e.x - 34, e.y], [e.x - 31, e.y + 4], [e.x - 21, e.y + 5], [e.x - 8, e.y + 4]
+                ], closed: true, fill: back, stroke: #33502A, width: 1)
+                line(e.x - 6, e.y - 6, e.x - 11, e.y - 13, stroke: back, width: 4, cap: round)
+                line(e.x - 11, e.y - 13, e.x - 5, e.y - 18, stroke: back, width: 3, cap: round)
+                line(e.x - 6, e.y + 6, e.x - 11, e.y + 13, stroke: back, width: 4, cap: round)
+                line(e.x - 11, e.y + 13, e.x - 5, e.y + 18, stroke: back, width: 3, cap: round)
+                line(e.x + 5, e.y - 5, e.x + 10, e.y - 11, stroke: back, width: 3, cap: round)
+                line(e.x + 5, e.y + 5, e.x + 10, e.y + 11, stroke: back, width: 3, cap: round)
+                path([
+                  [e.x - 12, e.y - 4], [e.x - 7, e.y - 8], [e.x + 2, e.y - 8], [e.x + 8, e.y - 6], [e.x + 10, e.y - 1], [e.x + 8, e.y + 5], [e.x + 1, e.y + 8], [e.x - 8, e.y + 7], [e.x - 13, e.y + 2]
+                ], closed: true, fill: body, stroke: #33502A, width: 1)
+                path([[e.x - 9, e.y - 1], [e.x + 7, e.y - 2], [e.x + 7, e.y + 1.5], [e.x - 9, e.y + 2]], closed: true, fill: plate)
+                path([[e.x - 5, e.y - 2], [e.x - 3, e.y - 6], [e.x - 1, e.y - 2]], closed: true, fill: plate)
+                path([[e.x + 1, e.y - 2], [e.x + 3, e.y - 6], [e.x + 5, e.y - 2]], closed: true, fill: plate)
+                if e.kind == "packleader" {
+                  path([[e.x - 2, e.y - 8], [e.x + 1, e.y - 15], [e.x + 4, e.y - 8]], closed: true, fill: plate)
+                  path([[e.x - 2, e.y + 8], [e.x + 1, e.y + 15], [e.x + 4, e.y + 8]], closed: true, fill: plate)
+                }
+                // Rounded skull, then the blunt jaw and snout.
+                path([
+                  [e.x + 5, e.y - 6], [e.x + 10, e.y - 7.5], [e.x + 16, e.y - 6], [e.x + 20, e.y - 3], [e.x + 21, e.y], [e.x + 20, e.y + 3], [e.x + 16, e.y + 6], [e.x + 10, e.y + 7.5], [e.x + 5, e.y + 6], [e.x + 3, e.y]
+                ], closed: true, fill: body, stroke: #33502A, width: 1)
+                path([
+                  [e.x + 18, e.y - 3.6], [e.x + 26, e.y - 3], [e.x + 27.5, e.y], [e.x + 26, e.y + 3], [e.x + 18, e.y + 3.6]
+                ], closed: true, fill: back, stroke: #33502A, width: 0.8)
+                path([
+                  [e.x + 19, e.y - 2.2], [e.x + 25, e.y - 1.8], [e.x + 26, e.y], [e.x + 25, e.y + 1.8], [e.x + 19, e.y + 2.2]
+                ], closed: true, fill: body)
+                line(e.x + 21, e.y, e.x + 25, e.y, stroke: #2B3B2A, width: 0.8)
+                circle(e.x + 15, e.y - 3.8, 1.8, fill: #16240F)
+                circle(e.x + 15, e.y + 3.8, 1.8, fill: #16240F)
+                if !frozen {
+                  circle(e.x + 15.4, e.y - 3.8, 1.0, fill: e.kind == "packleader" ? RED : GOLD)
+                  circle(e.x + 15.4, e.y + 3.8, 1.0, fill: e.kind == "packleader" ? RED : GOLD)
+                }
+              }
+            }
+          }
+          if e.hp < e.max && !e.boss {
+            rect(e.x - 17, e.y - 30, 34, 4, fill: alpha(#000000, 0.7))
+            rect(e.x - 16, e.y - 29, 32 * clamp(e.hp / e.max, 0, 1), 2, fill: e.hp / e.max > 0.45 ? LIME : RED)
+          }
+        }
+
+        // The hunter: shadow, coat, hat and weapon, turned to the aim.
+        if mode != "title" {
+          scale(1, 0.40, px, py + 10) {
+            circle(px, py + 10, 16, fill: alpha(#000000, 0.24))
+          }
+          if rageOn {
+            circle(px, py, 30, fill: alpha(RED, 0.10), stroke: alpha(RED, 0.7), width: 2)
+            circle(px, py, 38, stroke: alpha(AMBER, 0.20), width: 1)
+          }
+          if gt < shieldUntil {
+            circle(px, py, 28, fill: alpha(CYAN, 0.12), stroke: alpha(CYAN, 0.85), width: 3)
+          }
+          rotate(deg(facing), px, py) {
+            // Backpack and shoulders, seen from above.
+            rect(px - 11, py - 5.5, 7, 11, radius: 2, fill: #4A3826)
+            rect(px - 10, py - 4.5, 5, 9, radius: 1.5, fill: #695135)
+            circle(px, py, 11, fill: #101A0E)
+            circle(px, py, 10, fill: #3E7D5A)
+            rect(px - 3.5, py - 8, 9, 16, radius: 2, fill: #2F6247)
+            // Head and hat, read from directly above.
+            circle(px + 4, py, 6.8, fill: #101A0E)
+            circle(px + 4, py, 5.8, fill: #C99A63)
+            circle(px + 4, py, 8.0, fill: #2B1D10)
+            circle(px + 4, py, 7.4, fill: #7A5530)
+            circle(px + 4, py, 5.2, fill: #3A2715)
+            circle(px + 4, py, 4.6, fill: #A87B45)
+            rect(px + 2, py - 1, 7, 1.4, fill: #4A3319)
+            // Both hands on the weapon, carried at the right side.
+            if meleeMode {
+              if melee == "spear" {
+                line(px + 7, py + 4.6, px + 38, py + 2.4, stroke: #6B4A2A, width: 3.6, cap: round)
+                line(px + 37, py + 2.4, px + 46, py + 1.8, stroke: #DCE8D2, width: 3, cap: round)
+                line(px + 43, py + 3.8, px + 47, py + 1.4, stroke: #DCE8D2, width: 2, cap: round)
+              } else if melee == "axe" {
+                line(px + 7, py + 4.6, px + 32, py + 2.8, stroke: #6B4A2A, width: 4, cap: round)
+                path([[px + 29, py + 0.2], [px + 38, py - 4], [px + 40, py + 1], [px + 36, py + 7], [px + 30, py + 5.5]], closed: true, fill: #B8C2BA, stroke: #3D4A3A, width: 0.8)
+              } else {
+                line(px + 11, py + 4, px + 28, py + 1, stroke: #E9F0E2, width: 3.2, cap: round)
+                line(px + 9, py + 4, px + 13, py + 5, stroke: #6B4A2A, width: 4.6, cap: round)
+              }
+            } else {
+              line(px + 8, py + 4.6, px + 30, py + 3.4, stroke: #101A0E, width: 4.4, cap: round)
+              line(px + 8, py + 4.6, px + 30, py + 3.4, stroke: #84928E, width: 2.6, cap: round)
+              line(px + 6, py + 5, px + 12, py + 4.6, stroke: #2B1B10, width: 5, cap: round)
+              line(px + 27, py + 3.6, px + 31, py + 3.4, stroke: #C9D4BE, width: 2, cap: round)
+            }
+            circle(px + 11, py + 4.4, 2.6, fill: #C99A63)
+            circle(px + 19, py + 3.8, 2.3, fill: #C99A63)
+          }
+          if meleeMode && gt - swingStart < md.rate * 0.88 {
+            let a = clamp((gt - swingStart) / (md.rate * 0.88), 0, 1)
+            let chargeSwing = perkMelee && melee == "spear" && swingCount % 3 == 0
+            let spinSwing = perkMelee && melee == "axe" && swingCount % 3 == 0
+            let arcAngle = spinSwing ? 360 : (chargeSwing ? 70 : meleeArc)
+            let arcReach = (meleeReach + (chargeSwing ? 1.1 : 0)) * TILE
+            if spinSwing {
+              circle(px, py, arcReach, stroke: alpha(#E9F7C8, 0.55 * (1 - a)), width: 4)
+            } else {
+              arc(px, py, arcReach, deg(swingFacing) + 90 - arcAngle / 2 + a * arcAngle, arcAngle, stroke: alpha(#E9F7C8, 1 - a * 0.6), width: 4)
+            }
+            line(px + cos(swingFacing) * 11, py + sin(swingFacing) * 11, px + cos(swingFacing) * (arcReach - 6), py + sin(swingFacing) * (arcReach - 6), stroke: alpha(#DCE8D2, 1 - a * 0.4), width: 3, cap: round)
+          }
+          if gt < muzzleUntil {
+            let mx = px + cos(facing) * 26
+            let my = py + sin(facing) * 26
+            circle(mx, my, 7, fill: alpha(GOLD, 0.85))
+            circle(mx, my, 12, fill: alpha(AMBER, 0.22))
+          }
+        }
+
+        // Bullets, beams and flame.
+        for b in bullets {
+          if b.flame {
+            circle(b.x, b.y, 4, fill: alpha(AMBER, 0.65))
+            circle(b.x, b.y, 7, fill: alpha(#FF6B3D, 0.25))
+          } else if b.boom > 0 {
+            circle(b.x, b.y, 3.2, fill: #FF8A3D)
+            line(b.x, b.y, b.x - b.vx * 0.018, b.y - b.vy * 0.018, stroke: AMBER, width: 2.4, cap: round)
+          } else {
+            line(b.x, b.y, b.x - b.vx * 0.018, b.y - b.vy * 0.018, stroke: GOLD, width: 2.5, cap: round)
+            line(b.x, b.y, b.x - b.vx * 0.008, b.y - b.vy * 0.008, stroke: TEXT, width: 1, cap: round)
+          }
+        }
+        for b in beams {
+          let a = clamp(1 - (gt - b.born) / 0.1, 0, 1)
+          line(b.x1, b.y1, b.x2, b.y2, stroke: alpha(CYAN, 0.85 * a), width: 2, cap: round)
+          circle(b.x2, b.y2, 4, fill: alpha(CYAN, 0.55 * a))
+        }
+
+        for p in parts {
+          let a = clamp(1 - (gt - p.born) / p.life, 0, 1)
+          rect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size, fill: alpha(p.color, a))
+        }
+        for f in floats {
+          let a = clamp(1 - (gt - f.born) / f.life, 0, 1)
+          text(f.text, f.x, f.y, size: f.size, align: center, bold: true, color: alpha(f.color, a))
+        }
+        }
+      }
+
+      if gt < hurtUntil {
+        rect(0, 0, W, H, fill: alpha(RED, 0.10))
+      }
+      if rageOn {
+        rect(0, 0, W, H, fill: alpha(RED, 0.045))
+        rect(0, 0, W, H, stroke: alpha(RED, 0.35), width: 3)
+      }
+
+      // Round banner.
+      if bannerAge >= 0 && bannerAge < 2.1 && sheet == "" && mode == "play" {
+        let fade = min(clamp(bannerAge / 0.18, 0, 1), clamp((2.1 - bannerAge) / 0.38, 0, 1))
+        text(banner, W / 2, H * 0.22, size: 22, align: center, bold: true, color: alpha(TEXT, fade), letterSpacing: 2)
+        text(survivalOn ? "SURVIVAL · ENDLESS HORDE" : "STAGE " + stage + " · " + stageDef.name, W / 2, H * 0.22 + 18, size: 9, align: center, color: alpha(AMBER, fade), letterSpacing: 1)
+      }
+      if gt - cueAt < 1.5 && cue != "" && sheet == "" && mode == "play" {
+        let a = min(clamp((1.5 - (gt - cueAt)) / 0.3, 0, 1), clamp((gt - cueAt) / 0.12, 0, 1))
+        text(cue, W / 2, H * 0.72, size: 11, align: center, bold: true, color: alpha(meleeMode ? AMBER : LIME, a), letterSpacing: 1)
+      }
+
+      // Joystick base and knob.
+      if mode == "play" && sheet == "" {
+        let jx = stick == null ? 70 : stick.startX
+        let jy = stick == null ? H - BOT - 82 : stick.startY
+        circle(jx, jy, 46, fill: alpha(#101A12, 0.55), stroke: alpha(#4F7345, 0.85), width: 2)
+        circle(jx, jy, 35, stroke: alpha(#4F7345, 0.35), width: 1)
+        circle(jx + sdx * 30, jy + sdy * 30, 20, fill: alpha(#253A24, 0.9), stroke: push > 0.15 ? LIME : #5D7A50, width: 2)
+      }
+    }
+    // ------------------------------------------------------------------- HUD
+    if mode == "play" && sheet == "" {
+      Column {
+        fill: width
+        gap: 5
+        padding: [12, TOP + 6, 12, 0]
+        Row {
+          fill: width
+          align: center
+          justify: spaceBetween
+          gap: 8
+          Column {
+            gap: 3
+            Row {
+              align: center
+              gap: 6
+              Text { text: "HP"; fontSize: 9; bold: true; color: hp > hpMax * 0.3 ? LIME : RED }
+              Progress { value: hp; max: hpMax; color: hp > hpMax * 0.55 ? LIME : (hp > hpMax * 0.25 ? AMBER : RED); track: #2A1313; width: 118; height: 8 }
+              Text { text: str(ceil(hp)); fontSize: 9; color: TEXT; width: 30; align: end }
+            }
+            Row {
+              align: center
+              gap: 8
+              Text { text: survivalOn ? "SURVIVAL · ROUND " + roundNo : "STAGE " + stage + " · ROUND " + roundNo + "/" + stageDef.rounds; fontSize: 9; bold: true; color: AMBER; letterSpacing: 0.8 }
+              Text { text: "KILLS " + kills; fontSize: 8; color: DIM }
+              Text { text: "C " + fmtNum(coins); fontSize: 9; bold: true; color: GOLD }
+            }
+            if rageOn {
+              Text { text: "RAGE +" + str(round(rageBonus * 100)) + "% DAMAGE"; fontSize: 8; bold: true; color: RED; letterSpacing: 1 }
+            }
+          }
+          Row {
+            gap: 8
+            Box {
+              size: 36
+              radius: 8
+              background: alpha(PANEL, 0.92)
+              border: 1
+              borderColor: BORDER
+              align: center
+              onTap: { sheet = "pause"; fingers = []; firing = false; haptic("light") }
+              Text { text: "II"; fontSize: 12; bold: true; color: TEXT; letterSpacing: 1 }
+            }
+            Box {
+              size: 40
+              radius: 8
+              background: alpha(PANEL, 0.92)
+              border: 1
+              borderColor: BORDER
+              align: center
+              onTap: { sheet = "inventory"; fingers = []; firing = false; haptic("light") }
+              Text { text: "INV"; fontSize: 8; bold: true; color: TEXT; letterSpacing: 1 }
+            }
+          }
+        }
+        if boss != null {
+          Column {
+            fill: width
+            gap: 2
+            padding: [0, 4, 0, 0]
+            Text { text: get(boss, "label", "BOSS") + " · " + str(ceil(boss.hp)) + " / " + str(boss.max); fontSize: 8; bold: true; color: RED; letterSpacing: 1.2 }
+            Progress { value: boss.hp; max: boss.max; color: RED; track: #2A1313; height: 6 }
+          }
+        }
+      }
+
+      // Weapon card, under the top bar and clear of the joystick.
+      Column {
+        fill: true
+        align: start
+        padding: [12, TOP + (boss == null ? 72 : 92), 0, 0]
+        Column {
+          width: 184
+          gap: 2
+          padding: [9, 7]
+          background: alpha(PANEL, 0.92)
+          border: 1
+          borderColor: mounted ? (mgOver ? RED : CYAN) : (meleeMode ? #B5893C : BORDER)
+          radius: 10
+          Text { text: mounted ? "MOUNTED MG" : (meleeMode ? md.name : gd.name); fontSize: 11; bold: true; color: mounted ? CYAN : (meleeMode ? AMBER : TEXT); letterSpacing: 0.5 }
+          if mounted {
+            Text { text: mgOver ? "OVERHEATED · COOLING" : "HEAT " + str(round(mgHeat * 100)) + "% · HOLD FIRE"; fontSize: 8; color: mgOver ? RED : (mgHeat > 0.65 ? AMBER : DIM) }
+            Progress { value: mgHeat; max: 1; color: mgOver ? RED : (mgHeat > 0.65 ? AMBER : CYAN); track: #1E3538 }
+            Text { text: "DMG " + ceil(10 * dmgBoost) + " · RNG 14T · NO AMMO · SHOP MG IS SEPARATE"; fontSize: 7; color: DIM }
+          } else if meleeMode {
+            Text { text: "AUTO-MELEE · REACH " + fixed(meleeReach, 1) + "T · " + (perkMelee ? "PERK ON" : "NO PERK"); fontSize: 7; color: DIM }
+            Progress { value: clamp((gt - swingStart) / (md.rate * 0.88), 0, 1); max: 1; color: AMBER; track: #3D5C35 }
+          } else {
+            Text { text: (reloading ? "RELOADING " + fixed(reloadLeft, 1) + "s" : str(ammo) + " / " + gunMag) + " · " + fixed(1 / gd.rate, 1) + "/s" + (storm > 0.02 ? " · STORM " + str(round(storm * 100)) + "%" : ""); fontSize: 8; color: reloading ? AMBER : DIM }
+            Progress { value: reloading ? clamp(1 - reloadLeft / (gunReload / 1000), 0, 1) : 1; max: 1; color: reloading ? AMBER : LIME; track: #3D5C35 }
+            Text { text: "DMG " + gunDmg + " · RNG " + gd.range + "T · " + str(len(enemies) + toSpawn) + " DINOS" + (perkGun ? " · PERK" : ""); fontSize: 7; color: DIM }
+          }
+        }
+      }
+
+      // Bottom-right: two skills, medkit and fire.
+      Column {
+        fill: true
+        align: end
+        justify: end
+        gap: 10
+        padding: [0, 0, 14, BOT + 16]
+        Row {
+          gap: 10
+          align: bottom
+          SkillPad { i: 0 }
+          SkillPad { i: 1 }
+        }
+        Row {
+          gap: 12
+          align: center
+          if nearMG || mounted {
+            Box {
+              size: 54
+              radius: 27
+              background: alpha(mounted ? #1D3A40 : #16301C, 0.9)
+              border: 2
+              borderColor: mounted ? CYAN : LIME
+              align: center
+              onTap: {
+                if mounted {
+                  mounted = false
+                  mgOver = false
+                  cue = gd.name + " READY"
+                  cueAt = gt
+                } else {
+                  mounted = true
+                  px = MGX
+                  py = MGY
+                  meleeMode = false
+                  reloading = false
+                  cue = "MOUNTED MG · HEAT BUILDS"
+                  cueAt = gt
+                }
+                haptic("medium")
+              }
+              Text { text: mounted ? "LEAVE" : "MG"; fontSize: 11; bold: true; color: mounted ? CYAN : LIME; letterSpacing: 1 }
+            }
+          }
+          Box {
+            size: 54
+            radius: 27
+            background: alpha(#12331A, 0.9)
+            border: 2
+            borderColor: medkits > 0 ? LIME : #5B6B57
+            align: center
+            onTap: {
+              if medkits <= 0 {
+                cue = "NO MEDKITS LEFT"
+                cueAt = gt
+                haptic("light")
+              } else if hp >= hpMax {
+                cue = "HEALTH IS FULL"
+                cueAt = gt
+              } else {
+                medkits = medkits - 1
+                let healed = min(ceil(hpMax * 0.40), ceil(hpMax - hp))
+                hp = min(hpMax, hp + healed)
+                cue = "+" + healed + " HP"
+                cueAt = gt
+                haptic("medium")
+              }
+            }
+            Column {
+              align: center
+              Text { text: "+"; fontSize: 22; bold: true; color: medkits > 0 ? LIME : DIM }
+              Text { text: "x" + medkits; fontSize: 7; color: medkits > 0 ? LIME : DIM }
+            }
+          }
+          Box {
+            size: 88
+            radius: 44
+            background: alpha(heldFire ? #6B1F16 : #3D1712, 0.88)
+            border: 3
+            borderColor: meleeMode ? AMBER : RED
+            align: center
+            onPress: firing = true
+            onRelease: firing = false
+            Text { text: meleeMode ? "MELEE" : "FIRE"; fontSize: 15; bold: true; color: meleeMode ? AMBER : #FFD5C4; letterSpacing: 1 }
+          }
+        }
+      }
+
+      if kills == 0 && len(enemies) > 0 {
+        Text { text: "LEFT THUMB MOVES · HOLD FIRE · MELEE DRAWS AT " + fixed(meleeReach, 1) + " TILES · RED RINGS BITE, AMBER RINGS SWEEP"; width: W - 40; align: center; fontSize: 8; color: alpha(DIM, 0.8); padding: [20, 0, 20, 0]; offset: [0, H * 0.28] }
+      }
+    }
+
+    // ------------------------------------------------------------- jet finale
+    if mode == "jet" {
+      Box {
+        fill: true
+        background: #091420
+        Canvas {
+          fill: true
+
+          // Dusk sky over the valley.
+          rect(0, 0, W, H, fill: #091420)
+          rect(0, H * 0.20, W, H * 0.20, fill: #102334)
+          rect(0, H * 0.40, W, H * 0.20, fill: #1E3C48)
+          rect(0, H * 0.58, W, H * 0.16, fill: #5C4630)
+          rect(0, H * 0.74, W, H * 0.26, fill: #0C1710)
+          for i in range(30) {
+            let sx = (i * 97 + 41) % 1000 / 1000 * W
+            let sy = (i * 53 + 17) % 470 / 1000 * H * 1.0
+            let tw = 0.4 + 0.6 * abs(sin(gt * 0.7 + i))
+            circle(sx, sy, i % 7 == 0 ? 1.8 : 1.1, fill: alpha(#CFE6F5, 0.35 + 0.45 * tw))
+          }
+          circle(W * 0.80, H * 0.115, 26, fill: alpha(#F2E7C8, 0.16))
+          circle(W * 0.80, H * 0.115, 18, fill: #E9E0BF)
+          circle(W * 0.806, H * 0.108, 3, fill: alpha(#B9AE8C, 0.7))
+
+          // Ridges below.
+          for i in range(7) {
+            let rx = i * (W / 6) - 40
+            let rh = 40 + (i * 37) % 70
+            path([[rx, H * 0.80], [rx + 50, H * 0.80 - rh], [rx + 120, H * 0.80], [rx + 190, H * 0.80 - rh * 0.55], [rx + 260, H * 0.80]], closed: true, fill: #14251A)
+          }
+
+          // Supersaurus: a vast neck climbing out of the canopy.
+          let nb = H * 0.80
+          let hx = W * 0.71
+          let hy = H * 0.30
+          let neckLean = jetState == "warn" && jetKind == 0 ? sin((gt - (jetUntil - 0.95)) * 3.2) * 10 : 0
+          path([[W * 0.54, nb], [W * 0.60, H * 0.58], [hx - 34 + neckLean, hy + 62], [hx - 20 + neckLean, hy + 20], [hx + 24 + neckLean, hy + 12], [hx + 52, H * 0.56], [W * 0.90, nb]], closed: true, fill: #24443A, stroke: #10251D, width: 2)
+          path([[W * 0.60, H * 0.58], [hx - 28 + neckLean, hy + 58], [hx - 16 + neckLean, hy + 26], [hx + 18 + neckLean, hy + 20], [hx + 40, H * 0.56]], closed: true, fill: #2F5648, stroke: alpha(#10251D, 0.5), width: 1)
+          // Plate ridges on the neck.
+          for i in range(5) {
+            let py0 = H * 0.52 + i * H * 0.045
+            let px0 = W * 0.51 + i * 6 + neckLean * (1 - i * 0.12)
+            circle(px0, py0, 5 + i * 0.6, fill: #46705E)
+          }
+          // Skull.
+          let sk = 1
+          path([[hx - 34 + neckLean, hy + 4], [hx - 12 + neckLean, hy - 26], [hx + 34 + neckLean, hy - 24], [hx + 62 + neckLean, hy - 4], [hx + 64 + neckLean, hy + 14], [hx + 30 + neckLean, hy + 32], [hx - 14 + neckLean, hy + 28]], closed: true, fill: #35604F, stroke: #10251D, width: 2)
+          path([[hx - 8 + neckLean, hy + 4], [hx + 18 + neckLean, hy - 10], [hx + 44 + neckLean, hy - 4], [hx + 46 + neckLean, hy + 12], [hx + 16 + neckLean, hy + 20]], closed: true, fill: #457A64, stroke: alpha(#10251D, 0.7), width: 1)
+          circle(hx + 12 + neckLean, hy - 4, 4, fill: #F2E7C8)
+          circle(hx + 13 + neckLean, hy - 4, 2, fill: #14100A)
+          path([[hx + 18 + neckLean, hy + 14], [hx + 26 + neckLean, hy + 19], [hx + 34 + neckLean, hy + 17], [hx + 44 + neckLean, hy + 10]], closed: false, stroke: #D8C9A2, width: 2)
+
+          // Danger markers.
+          if !jetFailed {
+            if jetState == "warn" && jetKind == 0 {
+              let dw = 0.17
+              rect((jetTx - dw) * W, H * 0.18, dw * 2 * W, H * 0.60, fill: alpha(RED, 0.10 + 0.06 * sin(gt * 18)))
+              line(jetTx * W, H * 0.20, jetTx * W, H * 0.76, stroke: alpha(RED, 0.65), width: 2)
+            }
+            if jetState == "warn" && jetKind == 1 {
+              for lx in [0.20, 0.50, 0.80] {
+                rect((lx - 0.09) * W, H * 0.16, 0.18 * W, H * 0.62, fill: alpha(AMBER, 0.07 + 0.04 * sin(gt * 16)))
+                line(lx * W, H * 0.18, lx * W, H * 0.76, stroke: alpha(AMBER, 0.5), width: 1.5)
+                circle(lx * W, H * 0.24 + ((gt * 160) % (H * 0.42)), 5, fill: alpha(AMBER, 0.75))
+              }
+            }
+
+            // Jet, nose up, sliding left and right.
+            let jx = jetX * W
+            let jy = H * 0.80
+            let flame = 0.65 + 0.35 * sin(gt * 30)
+            line(jx, jy + 14, jx, jy + 34 + 10 * flame, stroke: alpha(AMBER, 0.85), width: 7, cap: round)
+            line(jx, jy + 14, jx, jy + 24 + 6 * flame, stroke: alpha(#FFF2C9, 0.95), width: 3, cap: round)
+            path([[jx, jy - 30], [jx + 9, jy - 4], [jx + 26, jy + 8], [jx + 26, jy + 16], [jx + 10, jy + 12], [jx + 8, jy + 22], [jx - 8, jy + 22], [jx - 10, jy + 12], [jx - 26, jy + 16], [jx - 26, jy + 8], [jx - 9, jy - 4]], closed: true, fill: #B9C7C9, stroke: #3E4C50, width: 1.5)
+            path([[jx, jy - 30], [jx + 4, jy - 10], [jx - 4, jy - 10]], closed: true, fill: #E8F0DF)
+            circle(jx, jy + 2, 5, fill: #2E4A46, stroke: CYAN, width: 1.2)
+
+            // Lock reticle on the skull.
+            let lockR = 32 + 16 * (1 - jetLock) + (jetLocking ? sin(gt * 14) * 2 : 0)
+            circle(hx + 14 + neckLean, hy + 6, lockR, stroke: alpha(jetLocking ? CYAN : DIM, jetLocking ? 0.85 : 0.30), width: 2)
+            arc(hx + 14 + neckLean, hy + 6, lockR, 0, 360 * jetLock, stroke: CYAN, width: 4)
+            line(hx + 14 + neckLean - lockR - 8, hy + 6, hx + 14 + neckLean - lockR + 6, hy + 6, stroke: alpha(CYAN, 0.8), width: 2)
+            line(hx + 14 + neckLean + lockR - 6, hy + 6, hx + 14 + neckLean + lockR + 8, hy + 6, stroke: alpha(CYAN, 0.8), width: 2)
+
+            // Missile trail and hit bloom.
+            if gt - jetBoom < 0.55 {
+              let ba = 1 - (gt - jetBoom) / 0.55
+              line(jx, jy - 24, hx + 14 + neckLean, hy + 6, stroke: alpha(CYAN, 0.35 + 0.5 * ba), width: 3, cap: round)
+              circle(hx + 14 + neckLean, hy + 6, 14 + 40 * (1 - ba), fill: alpha(AMBER, 0.25 * ba), stroke: alpha(AMBER, 0.8 * ba), width: 3)
+            }
+
+            // Damage flash.
+            if gt - jetFlash < 0.30 {
+              rect(0, 0, W, H, fill: alpha(RED, 0.30 * (1 - (gt - jetFlash) / 0.30)))
+            }
+          }
+        }
+
+        // HUD.
+        Column {
+          fill: true
+          padding: [TOP + 8, 14, BOT + 10, 14]
+          gap: 6
+          Row {
+            fill: width
+            align: center
+            Text { text: "JET FINALE"; fontSize: 11; bold: true; color: CYAN; letterSpacing: 2; weight: 1 }
+            Text { text: "SUPERSURSAURUS · " + str(ceil(max(0, jetBossHp))) + "%"; fontSize: 9; bold: true; color: AMBER; letterSpacing: 0.8 }
+            Text { text: "II"; fontSize: 9; bold: true; color: DIM; padding: [8, 2]; onTap: { jetLocking = false; jetMove = 0; fingers = []; firing = false; sheet = "pause"; haptic() } }
+          }
+          Progress { value: max(0, jetBossHp); max: jetBossMax; color: AMBER; track: #2A2A1C }
+          Row {
+            fill: width
+            align: center
+            Text { text: "JET HULL"; fontSize: 8; bold: true; color: DIM; letterSpacing: 1 }
+            Progress { value: max(0, jetHp); max: 100; color: jetHp > 50 ? LIME : RED; track: #2A1C1C; width: 300; height: 6 }
+            Text { text: str(ceil(max(0, jetHp))) + "%"; fontSize: 8; bold: true; color: jetHp > 50 ? LIME : RED }
+          }
+          if cue != "" && gt - cueAt < 1.6 {
+            Text { text: cue; fontSize: 10; bold: true; color: AMBER; align: center; letterSpacing: 1; fill: width }
+          }
+          Spacer { weight: 1 }
+          Column {
+            fill: width
+            gap: 4
+            align: center
+            Text { text: jetLocking ? "LOCKING " + str(round(jetLock * 100)) + "%" : "HOLD LOCK · MISSILES " + jetMissiles + "/3 · AIR STRIKE " + (jetAirstrike && !jetAirstrikeUsed ? "READY" : (jetAirstrike ? "USED" : "NOT OWNED")); fontSize: 8; bold: true; color: jetLocking ? CYAN : DIM; align: center; fill: width }
+            Row {
+              gap: 10
+              align: center
+              Box {
+                size: 56
+                radius: 28
+                background: alpha(#12242E, 0.92)
+                border: 2
+                borderColor: CYAN
+                align: center
+                onPress: jetMove = -1
+                onRelease: jetMove = 0
+                Text { text: "◀"; fontSize: 20; bold: true; color: CYAN; align: center }
+              }
+              Box {
+                width: 112
+                height: 56
+                radius: 28
+                background: alpha(jetLocking ? #1D3A40 : #16301C, 0.92)
+                border: 2
+                borderColor: jetLocking ? CYAN : LIME
+                align: center
+                onPress: jetLocking = true
+                onRelease: jetLocking = false
+                Text { text: "LOCK"; fontSize: 15; bold: true; color: LIME; letterSpacing: 2; align: center }
+              }
+              Box {
+                size: 56
+                radius: 28
+                background: alpha(#12242E, 0.92)
+                border: 2
+                borderColor: CYAN
+                align: center
+                onPress: jetMove = 1
+                onRelease: jetMove = 0
+                Text { text: "▶"; fontSize: 20; bold: true; color: CYAN; align: center }
+              }
+            }
+            if jetAirstrike && !jetAirstrikeUsed {
+              Text {
+                text: "AIR STRIKE · ONE PER FLIGHT"
+                align: center
+                padding: [9, 12]
+                fontSize: 10
+                bold: true
+                color: #1A1207
+                background: AMBER
+                radius: 9
+                onTap: {
+                  if !jetAirstrikeUsed {
+                    jetAirstrikeUsed = true
+                    jetBossHp = max(0, jetBossHp - 32)
+                    jetBoom = gt
+                    shake = max(shake, 6)
+                    cue = "AIR STRIKE HIT"
+                    cueAt = gt
+                    haptic("strong")
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Failure sheet. Only the finale restarts.
+        if jetFailed {
+          Box {
+            fill: true
+            align: bottom
+            Box { fill: true; background: alpha(#000000, 0.68) }
+            Column {
+              fill: width
+              gap: 8
+              padding: [18, 16, 18, BOT + 20]
+              background: #1A1212
+              radius: 22
+              Text { text: "JET DOWN"; fontSize: 28; bold: true; color: RED; align: center; letterSpacing: 3 }
+              Text { text: "The Supersaurus is still at 40%. The stage is not lost."; fontSize: 9; color: DIM; align: center }
+              Text { text: "RETRY FINALE"; fill: width; align: center; padding: [14, 11]; fontSize: 16; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: {
+                jetFailed = false
+                jetHp = 100
+                jetBossHp = 100
+                jetBossMax = 100
+                jetX = 0.5
+                jetLock = 0
+                jetLocking = false
+                jetMove = 0
+                jetState = "idle"
+                jetUntil = 0
+                jetNext = gt + 1.4
+                jetKind = 0
+                jetFlash = 0
+                jetBoom = -10
+                jetAirstrikeUsed = false
+                cue = "FINALE RESTARTED"
+                cueAt = gt
+                haptic("medium")
+              } }
+              Text { text: "RETRY STAGE 5"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { startSignal = 1 } }
+              Text { text: "TITLE"; fill: width; align: center; padding: [10, 9]; fontSize: 10; color: DIM; onTap: { mode = "title"; jetFailed = false; haptic() } }
+            }
+          }
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------ title
+    if mode == "title" {
+      Box { fill: true; background: alpha(#000000, 0.45) }
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 8
+        padding: [20, TOP + 12, 20, BOT + 16]
+        Text { text: "DINO"; fontSize: 52; bold: true; color: LIME; align: center; letterSpacing: 8 }
+        Text { text: "HUNTER"; fontSize: 34; bold: true; color: TEXT; align: center; letterSpacing: 14 }
+        Text { text: "FIVE STAGES · JET FINALE · SURVIVAL · BOSS PARTS"; fontSize: 8; color: AMBER; align: center; letterSpacing: 1.2 }
+        Row {
+          align: center
+          gap: 12
+          Text { text: "C " + fmtNum(coins); fontSize: 12; bold: true; color: GOLD }
+          Text { text: "PARTS " + partTotal; fontSize: 11; bold: true; color: CYAN }
+        }
+        Spacer { height: 4 }
+        Text { text: "CHOOSE STAGE"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 2; align: start; fill: width; padding: [4, 2, 0, 0] }
+        Column {
+          fill: width
+          gap: 0
+          background: alpha(PANEL, 0.96)
+          border: 1
+          borderColor: BORDER
+          radius: 12
+          for i in range(5) {
+            let sd = get(STAGES, str(i + 1), STAGES["1"])
+            let un = i == 0 || clears[i - 1] > 0
+            let cl = clears[i] > 0
+            let sel = stage == i + 1
+            if i > 0 {
+              Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+            }
+            Row {
+              fill: width
+              align: center
+              gap: 9
+              padding: [8, 9]
+              background: sel ? alpha(LIME, 0.08) : alpha(#000000, 0)
+              onTap: {
+                if un {
+                  stage = i + 1
+                  haptic("light")
+                } else {
+                  haptic("light")
+                }
+              }
+              Box {
+                size: 30
+                radius: 8
+                background: un ? (sel ? LIME : PANEL2) : #1A1F18
+                border: 1
+                borderColor: un ? (sel ? LIME : BORDER) : #2E352B
+                align: center
+                Text { text: str(i + 1); fontSize: 14; bold: true; color: un ? (sel ? #101A0C : TEXT) : DIM }
+              }
+              Column {
+                weight: 1
+                gap: 1
+                Text { text: sd.name; fontSize: 11; bold: true; color: un ? (sel ? LIME : TEXT) : DIM; letterSpacing: 0.5 }
+                Text { text: sd.tag + " · " + sd.rounds + " ROUNDS" + (cl ? " · CLEARED" : ""); fontSize: 7; color: cl ? CYAN : DIM }
+              }
+              if !un {
+                Text { text: "LOCKED"; fontSize: 7; bold: true; color: DIM; letterSpacing: 1 }
+              } else {
+                Text { text: "BEST " + bestRounds[i] + "/" + sd.rounds; fontSize: 7; bold: true; color: sel ? LIME : DIM }
+              }
+            }
+          }
+          Text { text: ""; fill: width; height: 2; background: alpha(AMBER, 0.45) }
+          Row {
+            fill: width
+            align: center
+            gap: 9
+            padding: [9, 9]
+            background: stage == 6 ? alpha(AMBER, 0.10) : alpha(#000000, 0)
+            onTap: {
+              if clears[4] > 0 {
+                stage = 6
+                haptic("light")
+              } else {
+                haptic("light")
+              }
+            }
+            Box {
+              size: 30
+              radius: 8
+              background: clears[4] > 0 ? (stage == 6 ? AMBER : PANEL2) : #1A1F18
+              border: 1
+              borderColor: clears[4] > 0 ? (stage == 6 ? AMBER : BORDER) : #2E352B
+              align: center
+              Text { text: "∞"; fontSize: 16; bold: true; color: clears[4] > 0 ? (stage == 6 ? #1A1207 : TEXT) : DIM }
+            }
+            Column {
+              weight: 1
+              gap: 1
+              Text { text: "SURVIVAL"; fontSize: 11; bold: true; color: clears[4] > 0 ? (stage == 6 ? AMBER : TEXT) : DIM; letterSpacing: 0.5 }
+              Text { text: clears[4] > 0 ? "ENDLESS · BOSS EVERY 5 ROUNDS" : "CLEAR STAGE 5 TO UNLOCK"; fontSize: 7; color: clears[4] > 0 ? AMBER : DIM }
+            }
+            Text { text: clears[4] > 0 ? "BEST " + bestSurvival : "LOCKED"; fontSize: 7; bold: true; color: clears[4] > 0 ? (stage == 6 ? AMBER : DIM) : DIM }
+          }
+        }
+        if clears[4] > 0 {
+          Text { text: "ALL STAGES CLEARED · SURVIVAL UNLOCKED"; fontSize: 7; color: CYAN; align: center }
+        } else if clears[3] > 0 {
+          Text { text: "STAGE 5 UNLOCKED · TITAN HEART AWAITS"; fontSize: 7; color: CYAN; align: center }
+        } else if clears[2] > 0 {
+          Text { text: "STAGE 4 UNLOCKED · TYRANT CLAW AWAITS"; fontSize: 7; color: CYAN; align: center }
+        } else if clears[1] > 0 {
+          Text { text: "STAGE 3 UNLOCKED · SPEAR UNLOCKED"; fontSize: 7; color: CYAN; align: center }
+        } else if clears[0] > 0 {
+          Text { text: "STAGE 2 UNLOCKED · PACK FANG AWAITS"; fontSize: 7; color: CYAN; align: center }
+        } else if bestRound >= 5 {
+          Text { text: "M2 BEST ROUND KEPT · CLEAR STAGE 1 TO UNLOCK STAGE 2"; fontSize: 7; color: CYAN; align: center }
+        }
+        Spacer { height: 4 }
+        Text {
+          text: stage == 6 ? "PLAY SURVIVAL" : "PLAY STAGE " + stage
+          width: 250
+          align: center
+          padding: [14, 12]
+          fontSize: 19
+          bold: true
+          letterSpacing: 3
+          color: #101A0C
+          background: stage == 6 ? AMBER : LIME
+          radius: 12
+          onTap: { if stageOpen { startSignal = 1 } }
+        }
+        Row {
+          gap: 8
+          Text {
+            text: "ARMORY"
+            width: 121
+            align: center
+            padding: [11, 9]
+            fontSize: 11
+            bold: true
+            letterSpacing: 2
+            color: TEXT
+            background: PANEL
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            onTap: { runActive = false; mode = "armory"; tab = "weapons"; sheet = ""; fingers = []; firing = false; haptic() }
+          }
+          Text {
+            text: "INVENTORY"
+            width: 121
+            align: center
+            padding: [11, 9]
+            fontSize: 11
+            bold: true
+            letterSpacing: 2
+            color: TEXT
+            background: PANEL
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            onTap: { runActive = false; sheet = "inventory"; fingers = []; firing = false; haptic() }
+          }
+        }
+        Text { text: "Move with the left half. Hold FIRE. Melee draws itself. Menus pause the stage."; fontSize: 7; color: DIM; align: center; maxLines: 2 }
+      }
+    }
+    // ----------------------------------------------------------------- armory
+    if mode == "armory" {
+      Column {
+        fill: true
+        gap: 0
+        background: BG
+        Row {
+          fill: width
+          align: center
+          gap: 8
+          padding: [12, TOP + 8, 12, 8]
+          Text { text: "BACK"; fontSize: 10; bold: true; color: LIME; padding: [8, 6]; onTap: { mode = jetStarted && stage == 5 && runActive ? "jet" : (runActive ? "play" : "title"); sheet = runActive ? "pause" : ""; fingers = []; firing = false; haptic() } }
+          Text { text: "ARMORY"; fontSize: 18; bold: true; color: TEXT; letterSpacing: 2; weight: 1 }
+          Column {
+            align: end
+            gap: 1
+            Text { text: "C " + fmtNum(coins); fontSize: 11; bold: true; color: GOLD }
+            Text { text: "PARTS " + partTotal; fontSize: 8; bold: true; color: CYAN }
+          }
+        }
+
+        if tab == "weapons" {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 8
+            padding: [12, 4, 12, 12]
+            Text { text: "GUNS · " + len(ownedGuns) + " OF 8 OWNED"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [4, 2, 0, 0] }
+            Column {
+              fill: width
+              gap: 0
+              background: alpha(PANEL, 0.96)
+              border: 1
+              borderColor: BORDER
+              radius: 12
+              for id in GUN_IDS {
+                let d = get(GUNS, id, GUNS.pistol)
+                let own = indexOf(ownedGuns, id) >= 0
+                let eq = gun == id
+                let u = get(upgrades, id, [0, 0, 0])
+                let hasPerk = indexOf(perks, id) >= 0
+                if id != GUN_IDS[0] {
+                  Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  padding: [10, 9]
+                  background: eq ? alpha(LIME, 0.07) : alpha(#000000, 0)
+                  onTap: { sheet = "gun"; sheetData = id; sheetMsg = ""; fingers = []; firing = false; haptic("light") }
+                  Column {
+                    weight: 1
+                    gap: 2
+                    Text { text: d.name + (hasPerk ? "  ·  PERK" : ""); fontSize: 11; bold: true; color: eq ? LIME : (own ? TEXT : DIM); letterSpacing: 0.5 }
+                    Text { text: d.cat + " · TIER " + d.tier + (own ? "" : " · " + d.price + " C"); fontSize: 7; color: DIM; letterSpacing: 0.5 }
+                    Text { text: "DMG " + ceil(d.dmg * (1 + 0.15 * u[2])) + " · " + fixed(1 / d.rate, 1) + "/S · MAG " + (d.mag + u[1] * ceil(d.mag * 0.25)) + " · " + d.range + "T"; fontSize: 7; color: DIM }
+                    if own {
+                      Text { text: "R " + u[0] + "/3 · M " + u[1] + "/3 · D " + u[2] + "/3" + (hasPerk ? " · PERK ON" : ""); fontSize: 7; color: u[0] + u[1] + u[2] > 0 || hasPerk ? AMBER : DIM }
+                    }
+                  }
+                  if !own {
+                    Text {
+                      text: d.price + " C"
+                      padding: [8, 7]
+                      fontSize: 8
+                      bold: true
+                      color: #101A0C
+                      background: coins >= d.price ? GOLD : #5A4C24
+                      radius: 7
+                      onTap: {
+                        if coins >= d.price && indexOf(ownedGuns, id) < 0 {
+                          coins = coins - d.price
+                          ownedGuns = ownedGuns + [id]
+                          haptic("medium")
+                        } else {
+                          haptic("light")
+                        }
+                      }
+                    }
+                  } else if eq {
+                    Text { text: "ON"; padding: [8, 7]; fontSize: 8; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
+                  } else {
+                    Text {
+                      text: "EQUIP"
+                      padding: [8, 7]
+                      fontSize: 8
+                      bold: true
+                      color: #101A0C
+                      background: LIME
+                      radius: 7
+                      onTap: {
+                        if indexOf(ownedGuns, id) >= 0 {
+                          gun = id
+                          ammo = d.mag + u[1] * ceil(d.mag * 0.25)
+                          reloading = false
+                          storm = 0
+                          haptic("medium")
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            Text { text: "MELEE · ONE SLOT"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [8, 2, 0, 0] }
+            Column {
+              fill: width
+              gap: 0
+              background: alpha(PANEL, 0.96)
+              border: 1
+              borderColor: BORDER
+              radius: 12
+              for id in MELEE_IDS {
+                let m = get(MELEE, id, MELEE.knife)
+                let un = id == "knife" || clears[m.unlock - 1] > 0
+                let eq = melee == id
+                let hasPerk = indexOf(perks, id) >= 0
+                if id != MELEE_IDS[0] {
+                  Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  padding: [10, 9]
+                  background: eq ? alpha(LIME, 0.07) : alpha(#000000, 0)
+                  onTap: { sheet = "melee"; sheetData = id; sheetMsg = ""; fingers = []; firing = false; haptic("light") }
+                  Column {
+                    weight: 1
+                    gap: 2
+                    Text { text: m.name + (hasPerk ? "  ·  PERK" : ""); fontSize: 11; bold: true; color: eq ? LIME : (un ? TEXT : DIM); letterSpacing: 0.5 }
+                    Text { text: m.cat + " · DMG " + m.dmg + " · REACH " + fixed(m.reach, 1) + "T · " + fixed(1 / m.rate, 1) + "/S"; fontSize: 7; color: DIM }
+                    Text { text: un ? (hasPerk ? "PERK ON · TAP TO INSPECT" : "NO PERK · TAP TO INSPECT") : "CLEAR STAGE " + m.unlock + " TO UNLOCK"; fontSize: 7; color: un ? (hasPerk ? AMBER : DIM) : CYAN }
+                  }
+                  if !un {
+                    Text { text: "LOCKED"; padding: [8, 7]; fontSize: 7; bold: true; color: DIM; background: #1A1F18; radius: 7 }
+                  } else if eq {
+                    Text { text: "ON"; padding: [8, 7]; fontSize: 8; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 7 }
+                  } else {
+                    Text {
+                      text: "EQUIP"
+                      padding: [8, 7]
+                      fontSize: 8
+                      bold: true
+                      color: #101A0C
+                      background: LIME
+                      radius: 7
+                      onTap: {
+                        melee = id
+                        haptic("medium")
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            Text { text: "Tap any weapon for upgrades and its perk. Perks cost coins plus one boss part."; fontSize: 7; color: DIM; padding: [4, 2, 0, 0] }
+          }
+        }
+
+        if tab == "skills" {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 8
+            padding: [12, 4, 12, 12]
+            Text { text: "SKILLS · TWO HUD SLOTS · TAP TO TRAIN"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
+            Column {
+              fill: width
+              gap: 0
+              background: alpha(PANEL, 0.96)
+              border: 1
+              borderColor: BORDER
+              radius: 12
+              for id in SKILL_IDS {
+                let s = get(SKILLS, id, SKILLS.dash)
+                let own = indexOf(ownedSkills, id) >= 0
+                let in1 = slots[0] == id
+                let in2 = slots[1] == id
+                let tr = get(trees, id, [0, 0, 0])
+                let spent = tr[0] + tr[1] + tr[2]
+                if id != SKILL_IDS[0] {
+                  Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  padding: [10, 9]
+                  background: in1 || in2 ? alpha(LIME, 0.07) : alpha(#000000, 0)
+                  onTap: { sheet = "skill"; sheetData = id; sheetMsg = ""; fingers = []; firing = false; haptic("light") }
+                  Column {
+                    weight: 1
+                    gap: 2
+                    Text { text: s.name + " · " + s.cd + "s" + (in1 || in2 ? " · EQUIPPED" : ""); fontSize: 11; bold: true; color: in1 || in2 ? LIME : (own ? TEXT : DIM); letterSpacing: 0.5 }
+                    Text { text: s.desc; fontSize: 7; color: DIM; maxLines: 2 }
+                    Text { text: own ? "TREE " + spent + "/9 · " + get(COMBO, id, COMBO.dash).with + " LINK" : s.price + " COINS TO OWN"; fontSize: 7; color: own ? (spent > 0 ? AMBER : DIM) : GOLD }
+                  }
+                  if !own {
+                    Text {
+                      text: s.price + " C"
+                      padding: [8, 7]
+                      fontSize: 8
+                      bold: true
+                      color: #101A0C
+                      background: coins >= s.price ? GOLD : #5A4C24
+                      radius: 7
+                      onTap: {
+                        if coins >= s.price && indexOf(ownedSkills, id) < 0 {
+                          coins = coins - s.price
+                          ownedSkills = ownedSkills + [id]
+                          haptic("medium")
+                        } else {
+                          haptic("light")
+                        }
+                      }
+                    }
+                  } else {
+                    Row {
+                      gap: 4
+                      Text {
+                        text: "1"
+                        width: 28
+                        height: 28
+                        align: center
+                        fontSize: 9
+                        bold: true
+                        color: in1 ? #101A0C : TEXT
+                        background: in1 ? LIME : PANEL2
+                        border: 1
+                        borderColor: in1 ? LIME : BORDER
+                        radius: 6
+                        onTap: {
+                          if in1 {
+                            slots = set(slots, 0, "")
+                          } else {
+                            let old = slots[0]
+                            if slots[1] == id { slots = set(slots, 1, old) }
+                            slots = set(slots, 0, id)
+                          }
+                          haptic("medium")
+                        }
+                      }
+                      Text {
+                        text: "2"
+                        width: 28
+                        height: 28
+                        align: center
+                        fontSize: 9
+                        bold: true
+                        color: in2 ? #101A0C : TEXT
+                        background: in2 ? LIME : PANEL2
+                        border: 1
+                        borderColor: in2 ? LIME : BORDER
+                        radius: 6
+                        onTap: {
+                          if in2 {
+                            slots = set(slots, 1, "")
+                          } else {
+                            let old = slots[1]
+                            if slots[0] == id { slots = set(slots, 0, old) }
+                            slots = set(slots, 1, id)
+                          }
+                          haptic("medium")
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            Text { text: "Branches: 10% cooldown, power, and a combo link. Total cooldown reduction is capped at 45%."; fontSize: 7; color: DIM; padding: [4, 2, 0, 0]; maxLines: 2 }
+          }
+        }
+
+        if tab == "jet" {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 8
+            padding: [12, 4, 12, 12]
+            Text { text: "FIGHTER JET · STAGE 5 FINALE"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.2; padding: [4, 2, 0, 0] }
+            if !jetUnlocked {
+              Column {
+                fill: width
+                gap: 4
+                padding: [16, 14]
+                background: alpha(PANEL, 0.96)
+                border: 1
+                borderColor: BORDER
+                radius: 12
+                Text { text: "LOCKED"; fontSize: 16; bold: true; color: DIM; align: center; letterSpacing: 2 }
+                Text { text: "Clear Stage 4 to unlock the jet and its upgrades."; fontSize: 8; color: DIM; align: center }
+              }
+            } else {
+              Column {
+                fill: width
+                gap: 0
+                background: alpha(PANEL, 0.96)
+                border: 1
+                borderColor: BORDER
+                radius: 12
+                Column {
+                  fill: width
+                  gap: 2
+                  padding: [10, 10]
+                  Text { text: "MISSILES"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
+                  Text { text: "MISSILE DMG " + (18 + 6 * jetMissiles) + " · LV " + jetMissiles + "/3"; fontSize: 8; color: jetMissiles >= 3 ? LIME : DIM }
+                  Row {
+                    gap: 6
+                    Text {
+                      text: jetMissiles >= 3 ? "MAX" : str(JET_PRICES.missiles[jetMissiles]) + " C"
+                      padding: [7, 8]
+                      fontSize: 9
+                      bold: true
+                      color: jetMissiles >= 3 ? LIME : (coins >= JET_PRICES.missiles[jetMissiles] ? #101A0C : DIM)
+                      background: jetMissiles >= 3 ? alpha(LIME, 0.08) : (coins >= JET_PRICES.missiles[jetMissiles] ? GOLD : #3A3621)
+                      radius: 7
+                      onTap: {
+                        let lv = get(jetUp, "missiles", 0)
+                        if lv < 3 && coins >= JET_PRICES.missiles[lv] {
+                          coins = coins - JET_PRICES.missiles[lv]
+                          jetUp = set(jetUp, "missiles", lv + 1)
+                          haptic("medium")
+                        } else { haptic("light") }
+                      }
+                    }
+                  }
+                }
+                Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                Column {
+                  fill: width
+                  gap: 2
+                  padding: [10, 10]
+                  Text { text: "LOCK SPEED"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
+                  Text { text: "LOCK " + fixed(max(0.55, 1.25 - 0.16 * jetLockLv), 2) + "s · LV " + jetLockLv + "/3"; fontSize: 8; color: jetLockLv >= 3 ? LIME : DIM }
+                  Row {
+                    gap: 6
+                    Text {
+                      text: jetLockLv >= 3 ? "MAX" : str(JET_PRICES.lock[jetLockLv]) + " C"
+                      padding: [7, 8]
+                      fontSize: 9
+                      bold: true
+                      color: jetLockLv >= 3 ? LIME : (coins >= JET_PRICES.lock[jetLockLv] ? #101A0C : DIM)
+                      background: jetLockLv >= 3 ? alpha(LIME, 0.08) : (coins >= JET_PRICES.lock[jetLockLv] ? GOLD : #3A3621)
+                      radius: 7
+                      onTap: {
+                        let lv = get(jetUp, "lock", 0)
+                        if lv < 3 && coins >= JET_PRICES.lock[lv] {
+                          coins = coins - JET_PRICES.lock[lv]
+                          jetUp = set(jetUp, "lock", lv + 1)
+                          haptic("medium")
+                        } else { haptic("light") }
+                      }
+                    }
+                  }
+                }
+                Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                Column {
+                  fill: width
+                  gap: 2
+                  padding: [10, 10]
+                  Text { text: "AIR STRIKE"; fontSize: 11; bold: true; color: TEXT; letterSpacing: 0.5 }
+                  Text { text: "ONE-CLICK BOMB RUN · CONSUMES A BOSS PART" + (jetAirstrike ? " · OWNED" : ""); fontSize: 8; color: jetAirstrike ? LIME : DIM }
+                  Row {
+                    gap: 6
+                    Text {
+                      text: jetAirstrike ? "OWNED" : (partTotal < 1 ? "NO PART" : str(JET_PRICES.airstrike) + " C + 1 PART")
+                      padding: [7, 8]
+                      fontSize: 9
+                      bold: true
+                      color: jetAirstrike ? LIME : (coins >= JET_PRICES.airstrike && partTotal >= 1 ? #101A0C : DIM)
+                      background: jetAirstrike ? alpha(LIME, 0.08) : (coins >= JET_PRICES.airstrike && partTotal >= 1 ? GOLD : #3A3621)
+                      radius: 7
+                      onTap: {
+                        if !jetAirstrike && coins >= JET_PRICES.airstrike && partTotal >= 1 {
+                          coins = coins - JET_PRICES.airstrike
+                          let p0 = get(bossParts, "fang", 0)
+                          let p1 = get(bossParts, "plate", 0)
+                          let p2 = get(bossParts, "claw", 0)
+                          if p0 > 0 { bossParts = set(bossParts, "fang", p0 - 1) }
+                          else if p1 > 0 { bossParts = set(bossParts, "plate", p1 - 1) }
+                          else if p2 > 0 { bossParts = set(bossParts, "claw", p2 - 1) }
+                          else { bossParts = set(bossParts, "heart", get(bossParts, "heart", 0) - 1) }
+                          jetUp = set(jetUp, "airstrike", 1)
+                          haptic("medium")
+                        } else { haptic("light") }
+                      }
+                    }
+                  }
+                }
+              }
+              Text { text: "Jet upgrades persist and only apply inside the Stage 5 finale. Ground stats, skills and auto-melee do not."; fontSize: 7; color: DIM; padding: [2, 2, 0, 0]; maxLines: 3 }
+            }
+          }
+        }
+
+        if tab == "stats" {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 8
+            padding: [12, 4, 12, 12]
+            Column {
+              fill: width
+              gap: 2
+              padding: [10, 9]
+              background: alpha(PANEL2, 0.96)
+              border: 1
+              borderColor: BORDER
+              radius: 10
+              Text { text: "HUNTER " + str(round(hpMax)) + " HP · SPEED " + fixed(playerSpeed, 1) + "T/S · ARMOUR " + str(round(armourStat * 100)) + "%"; fontSize: 8; bold: true; color: TEXT }
+              Text { text: "DAMAGE +" + str(round((dmgStat - 1) * 100)) + "% · CRIT " + str(round(critChance * 100)) + "% · CRIT " + fixed(critMult, 1) + "x · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 7; color: DIM }
+              Text { text: "SKILL CDR -" + str(round(cdrTotal * 100)) + "% (45% CAP) · GUN RELOAD -" + str(round(reloadTotal * 100)) + "% (50% CAP)"; fontSize: 7; color: DIM; maxLines: 2 }
+            }
+            for g in ["SURVIVAL", "OFFENCE", "UTILITY"] {
+              Text { text: g; fontSize: 8; bold: true; color: AMBER; letterSpacing: 1.5; padding: [6, 2, 0, 0] }
+              Column {
+                fill: width
+                gap: 0
+                background: alpha(PANEL, 0.96)
+                border: 1
+                borderColor: BORDER
+                radius: 12
+                for sid in STAT_IDS {
+                  let s = get(STATS, sid, STATS.health)
+                  if s.group == g {
+                    let lv = get(stats, sid, 0)
+                    let firstId = g == "SURVIVAL" ? "health" : (g == "OFFENCE" ? "damage" : "cdr")
+                    let val = sid == "health" ? str(round(hpMax)) + " HP" : (sid == "speed" ? "+" + str(round((playerSpeed / PLAYER_SPEED - 1) * 100)) + "%" : (sid == "damage" ? "+" + str(round((dmgStat - 1) * 100)) + "%" : (sid == "armour" ? str(round(armourStat * 100)) + "%" : (sid == "crit" ? str(round(critChance * 100)) + "%" : (sid == "critdmg" ? fixed(critMult, 1) + "x" : (sid == "cdr" ? "-" + str(round(cdrStat * 100)) + "%" : (sid == "reload" ? "-" + str(round(reloadStat * 100)) + "%" : "+" + str(round((coinMult - 1) * 100)) + "%")))))))
+                    if sid != firstId {
+                      Text { text: ""; fill: width; height: 1; background: alpha(BORDER, 0.75) }
+                    }
+                    StatRow { sid: sid; label: s.name; hint: s.hint; val: val; level: lv; maxLevel: s.max; price: s.price }
+                  }
+                }
+              }
+            }
+            Text { text: "Stat caps are fixed in the balance block. A full refund is never needed: every purchase is all-or-nothing."; fontSize: 7; color: DIM; padding: [2, 2, 0, 0]; maxLines: 2 }
+          }
+        }
+
+        Text { text: ""; fill: width; height: 1; background: BORDER }
+        Row {
+          fill: width
+          padding: [8, 6, 8, BOT + 6]
+          gap: 6
+          Text {
+            text: "WEAPONS"
+            weight: 1
+            align: center
+            padding: [10, 9]
+            fontSize: 10
+            bold: true
+            letterSpacing: 1
+            color: tab == "weapons" ? LIME : DIM
+            background: tab == "weapons" ? alpha(LIME, 0.10) : alpha(#000000, 0)
+            radius: 9
+            onTap: { tab = "weapons"; haptic("light") }
+          }
+          Text {
+            text: "SKILLS"
+            weight: 1
+            align: center
+            padding: [10, 9]
+            fontSize: 10
+            bold: true
+            letterSpacing: 1
+            color: tab == "skills" ? LIME : DIM
+            background: tab == "skills" ? alpha(LIME, 0.10) : alpha(#000000, 0)
+            radius: 9
+            onTap: { tab = "skills"; haptic("light") }
+          }
+          if jetUnlocked {
+            Text {
+              text: "JET"
+              weight: 1
+              align: center
+              padding: [10, 9]
+              fontSize: 10
+              bold: true
+              letterSpacing: 1
+              color: tab == "jet" ? AMBER : DIM
+              background: tab == "jet" ? alpha(AMBER, 0.10) : alpha(#000000, 0)
+              radius: 9
+              onTap: { tab = "jet"; haptic("light") }
+            }
+          }
+          Text {
+            text: "STATS"
+            weight: 1
+            align: center
+            padding: [10, 9]
+            fontSize: 10
+            bold: true
+            letterSpacing: 1
+            color: tab == "stats" ? LIME : DIM
+            background: tab == "stats" ? alpha(LIME, 0.10) : alpha(#000000, 0)
+            radius: 9
+            onTap: { tab = "stats"; haptic("light") }
+          }
+        }
+      }
+    }
+    // ----------------------------------------------------------------- sheets
+    if sheet == "pause" {
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.58); onTap: { sheet = ""; fingers = []; haptic("light") } }
+        Column {
+          fill: width
+          gap: 8
+          padding: [16, 14, 16, BOT + 18]
+          background: PANEL
+          radius: 22
+          Text { text: "PAUSED"; fontSize: 24; bold: true; color: TEXT; align: center; letterSpacing: 2 }
+          Text { text: survivalOn ? "SURVIVAL · ROUND " + roundNo + " · BEST " + bestSurvival : "STAGE " + stage + " · " + stageDef.name + " · ROUND " + roundNo + "/" + stageDef.rounds; fontSize: 9; color: AMBER; align: center; letterSpacing: 0.5 }
+          Text { text: kills + " KILLS · C " + fmtNum(coins) + " · PARTS " + partTotal; fontSize: 9; color: DIM; align: center }
+          Text { text: "RESUME"; fill: width; align: center; padding: [13, 11]; fontSize: 15; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { sheet = ""; fingers = []; haptic("medium") } }
+          Text { text: "ARMORY"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { mode = "armory"; tab = "weapons"; sheet = ""; fingers = []; firing = false; haptic() } }
+          Text { text: "INVENTORY"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { sheet = "inventory"; haptic() } }
+          Text { text: survivalOn ? "RESTART SURVIVAL" : "RESTART STAGE " + stage; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: AMBER; background: alpha(AMBER, 0.08); border: 1; borderColor: alpha(AMBER, 0.5); radius: 11; onTap: { startSignal = 1 } }
+          Text { text: "QUIT TO TITLE"; fill: width; align: center; padding: [10, 9]; fontSize: 10; color: DIM; onTap: { mode = "title"; sheet = ""; runActive = false; fingers = []; firing = false; haptic() } }
+        }
+      }
+    }
+
+    if sheet == "inventory" {
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.58); onTap: { sheet = ""; fingers = []; haptic("light") } }
+        Column {
+          fill: width
+          gap: 7
+          padding: [16, 14, 16, BOT + 18]
+          background: PANEL
+          radius: 22
+          Row {
+            fill: width
+            align: center
+            Text { text: "INVENTORY"; fontSize: 22; bold: true; color: TEXT; letterSpacing: 2; weight: 1 }
+            Column {
+              align: end
+              Text { text: "C " + fmtNum(coins); fontSize: 11; bold: true; color: GOLD }
+              Text { text: "PARTS " + partTotal + " · FANG " + get(bossParts, "fang", 0) + " · PLATE " + get(bossParts, "plate", 0) + " · CLAW " + get(bossParts, "claw", 0) + " · HEART " + get(bossParts, "heart", 0); fontSize: 7; color: CYAN }
+            }
+          }
+          Text { text: "LOADOUT · STAGE " + stage; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Column {
+            fill: width
+            padding: [10, 8]
+            gap: 2
+            background: PANEL2
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            onTap: { mode = "armory"; tab = "weapons"; sheet = ""; fingers = []; haptic() }
+            Text { text: gd.name + " · " + (perkGun ? "PERK ON" : "NO PERK"); fontSize: 11; bold: true; color: TEXT }
+            Text { text: "DMG " + gunDmg + " · " + fixed(1 / gd.rate, 1) + "/S · MAG " + gunMag + " · RELOAD " + fixed(gunReload / 1000, 1) + "s"; fontSize: 8; color: DIM }
+            Text { text: "MELEE " + md.name + " · DMG " + meleeDmg + " · REACH " + fixed(meleeReach, 1) + "T" + (perkMelee ? " · PERK ON" : ""); fontSize: 8; color: DIM }
+          }
+          Text { text: "SKILLS"; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Row {
+            fill: width
+            gap: 8
+            Column {
+              weight: 1
+              padding: [10, 8]
+              gap: 2
+              background: PANEL2
+              border: 1
+              borderColor: BORDER
+              radius: 10
+              onTap: { mode = "armory"; tab = "skills"; sheet = ""; fingers = []; haptic() }
+              Text { text: "SLOT 1"; fontSize: 7; color: DIM; letterSpacing: 1 }
+              Text { text: sk0 == null ? "EMPTY" : sk0.name; fontSize: 11; bold: true; color: sk0 == null ? DIM : LIME }
+              Text { text: sk0 == null ? "-" : fixed(cd0max, 1) + "s COOLDOWN"; fontSize: 7; color: DIM }
+            }
+            Column {
+              weight: 1
+              padding: [10, 8]
+              gap: 2
+              background: PANEL2
+              border: 1
+              borderColor: BORDER
+              radius: 10
+              onTap: { mode = "armory"; tab = "skills"; sheet = ""; fingers = []; haptic() }
+              Text { text: "SLOT 2"; fontSize: 7; color: DIM; letterSpacing: 1 }
+              Text { text: sk1 == null ? "EMPTY" : sk1.name; fontSize: 11; bold: true; color: sk1 == null ? DIM : LIME }
+              Text { text: sk1 == null ? "-" : fixed(cd1max, 1) + "s COOLDOWN"; fontSize: 7; color: DIM }
+            }
+          }
+          Text { text: "HUNTER"; fontSize: 8; color: AMBER; letterSpacing: 2 }
+          Column {
+            fill: width
+            padding: [10, 8]
+            gap: 2
+            background: PANEL2
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            Text { text: "HP " + str(ceil(hp)) + "/" + str(round(hpMax)) + " · MEDKITS " + medkits + " · SPEED " + fixed(playerSpeed, 1) + "T/S"; fontSize: 8; color: TEXT }
+            Text { text: "DMG +" + str(round((dmgStat - 1) * 100)) + "% · ARMOUR " + str(round(armourStat * 100)) + "% · CRIT " + str(round(critChance * 100)) + "%"; fontSize: 7; color: DIM }
+            Text { text: "CDR " + str(round(cdrStat * 100)) + "% · RELOAD -" + str(round(reloadStat * 100)) + "% · COINS +" + str(round((coinMult - 1) * 100)) + "%"; fontSize: 7; color: DIM }
+            Text { text: "DINO SPEED CAP " + fixed(PLAYER_SPEED * 0.90, 2) + "T/S (90% OF BASE)"; fontSize: 7; color: DIM }
+          }
+          Text { text: "CLOSE"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { sheet = ""; haptic("medium") } }
+        }
+      }
+    }
+
+    // Gun detail, upgrades and perk.
+    if sheet == "gun" {
+      let sd = get(GUNS, sheetData, GUNS.pistol)
+      let su = get(upgrades, sheetData, [0, 0, 0])
+      let sp = get(GUPR, sheetData, GUPR.pistol)
+      let sOwn = indexOf(ownedGuns, sheetData) >= 0
+      let sEq = gun == sheetData
+      let sMag = sd.mag + su[1] * ceil(sd.mag * 0.25)
+      let sDmg = ceil(sd.dmg * (1 + 0.15 * su[2]) * dmgBoost)
+      let sRed = min(RELOAD_CAP, reloadStat + GUN_RELOAD_STEP * su[0])
+      let sRel = sd.reload * (1 - sRed)
+      let pk = get(PERKS, sheetData, PERKS.pistol)
+      let hasPerk = indexOf(perks, sheetData) >= 0
+      let canPerk = sOwn && coins >= pk.price && partTotal >= 1
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.62); onTap: { sheet = ""; sheetMsg = ""; haptic("light") } }
+        Column {
+          fill: width
+          gap: 6
+          padding: [14, 12, 14, BOT + 12]
+          background: PANEL
+          radius: 22
+          Row {
+            fill: width
+            align: center
+            Text { text: sd.name; fontSize: 19; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
+            Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
+          }
+          Text { text: sd.cat + " · TIER " + sd.tier + " · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : sd.price + " COINS"); fontSize: 8; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
+          Column {
+            fill: width
+            padding: [9, 8]
+            gap: 2
+            background: PANEL2
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            Text { text: "DAMAGE " + sDmg + "     FIRE " + fixed(1 / sd.rate, 1) + "/S     MAG " + sMag; fontSize: 9; color: TEXT }
+            Text { text: "RELOAD " + fixed(sRel / 1000, 1) + "s     RANGE " + sd.range + "T     SPREAD " + sd.spread + "°"; fontSize: 8; color: DIM }
+            Text { text: "PELLETS " + sd.pellets + "     PIERCE " + sd.pierce + "     KNOCKBACK " + sd.kb; fontSize: 8; color: DIM }
+          }
+          Text { text: "UPGRADES"; fontSize: 8; bold: true; color: AMBER; letterSpacing: 2; padding: [2, 4, 0, 0] }
+          UpgradeRow { label: "RELOAD"; hint: "-12% PER LEVEL"; level: su[0]; price: su[0] < 3 ? sp.r[su[0]] : 0; idx: 0; owned: sOwn }
+          UpgradeRow { label: "MAGAZINE"; hint: "+25% OF BASE"; level: su[1]; price: su[1] < 3 ? sp.m[su[1]] : 0; idx: 1; owned: sOwn }
+          UpgradeRow { label: "DAMAGE"; hint: "+15% OF BASE"; level: su[2]; price: su[2] < 3 ? sp.d[su[2]] : 0; idx: 2; owned: sOwn }
+          Column {
+            fill: width
+            padding: [9, 8]
+            gap: 3
+            background: alpha(CYAN, 0.05)
+            border: 1
+            borderColor: hasPerk ? alpha(CYAN, 0.55) : BORDER
+            radius: 10
+            Text { text: "PERK · " + pk.name; fontSize: 9; bold: true; color: hasPerk ? CYAN : TEXT; letterSpacing: 0.8 }
+            Text { text: pk.desc; fontSize: 7; color: DIM; maxLines: 2 }
+            if hasPerk {
+              Text { text: "ACTIVE"; fontSize: 8; bold: true; color: LIME; letterSpacing: 1 }
+            } else if !sOwn {
+              Text { text: "OWN THE GUN FIRST"; fontSize: 7; bold: true; color: DIM; letterSpacing: 1 }
+            } else {
+              Row {
+                fill: width
+                align: center
+                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 8; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
+                Text {
+                  text: "BUY"
+                  padding: [9, 6]
+                  fontSize: 8
+                  bold: true
+                  color: canPerk ? #101A0C : DIM
+                  background: canPerk ? CYAN : #2B3A3A
+                  radius: 7
+                  onTap: {
+                    if !hasPerk && sOwn && coins >= pk.price && partTotal >= 1 {
+                      coins = coins - pk.price
+                      let fang = get(bossParts, "fang", 0)
+                      let plate = get(bossParts, "plate", 0)
+                      let claw = get(bossParts, "claw", 0)
+                      if fang > 0 {
+                        bossParts = set(bossParts, "fang", fang - 1)
+                      } else if plate > 0 {
+                        bossParts = set(bossParts, "plate", plate - 1)
+                      } else if claw > 0 {
+                        bossParts = set(bossParts, "claw", claw - 1)
+                      } else {
+                        bossParts = set(bossParts, "heart", get(bossParts, "heart", 0) - 1)
+                      }
+                      perks = perks + [sheetData]
+                      sheetMsg = "PERK UNLOCKED"
+                      haptic("medium")
+                    } else {
+                      sheetMsg = coins < pk.price ? "NEED " + pk.price + " COINS" : "NEED 1 BOSS PART"
+                      haptic("light")
+                    }
+                  }
+                }
+              }
+            }
+          }
+          if sheetMsg != "" {
+            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
+          }
+          if !sOwn {
+            Text { text: "BUY FOR " + sd.price + " C"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: #101A0C; background: coins >= sd.price ? GOLD : #5A4C24; radius: 11; onTap: {
+              if !sOwn && coins >= sd.price {
+                coins = coins - sd.price
+                ownedGuns = ownedGuns + [sheetData]
+                haptic("medium")
+              } else {
+                haptic("light")
+              }
+            } }
+          } else if !sEq {
+            Text { text: "EQUIP"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: {
+              gun = sheetData
+              ammo = sMag
+              reloading = false
+              storm = 0
+              haptic("medium")
+            } }
+          } else {
+            Text { text: "EQUIPPED"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 11 }
+          }
+        }
+      }
+    }
+
+    // Melee detail and perk.
+    if sheet == "melee" {
+      let sm = get(MELEE, sheetData, MELEE.knife)
+      let sOwn = sheetData == "knife" || clears[sm.unlock - 1] > 0
+      let sEq = melee == sheetData
+      let sDmg = ceil(sm.dmg * dmgBoost)
+      let pk = get(PERKS, sheetData, PERKS.knife)
+      let hasPerk = indexOf(perks, sheetData) >= 0
+      let canPerk = coins >= pk.price && partTotal >= 1 && sOwn
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.62); onTap: { sheet = ""; sheetMsg = ""; haptic("light") } }
+        Column {
+          fill: width
+          gap: 7
+          padding: [16, 14, 16, BOT + 14]
+          background: PANEL
+          radius: 22
+          Row {
+            fill: width
+            align: center
+            Text { text: sm.name; fontSize: 20; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
+            Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
+          }
+          Text { text: sm.cat + " · MELEE SLOT · " + (sOwn ? (sEq ? "EQUIPPED" : "OWNED") : "CLEAR STAGE " + sm.unlock); fontSize: 8; color: sOwn ? LIME : CYAN; letterSpacing: 0.5 }
+          Column {
+            fill: width
+            padding: [10, 8]
+            gap: 2
+            background: PANEL2
+            border: 1
+            borderColor: BORDER
+            radius: 10
+            Text { text: "DAMAGE " + sDmg + "     REACH " + fixed(sm.reach, 1) + "T     SWINGS " + fixed(1 / sm.rate, 1) + "/S"; fontSize: 9; color: TEXT }
+            Text { text: "ARC " + sm.arc + "°     AUTO-MELEE     " + (hasPerk ? "PERK ON" : "NO PERK"); fontSize: 8; color: DIM }
+          }
+          Column {
+            fill: width
+            padding: [9, 8]
+            gap: 3
+            background: alpha(CYAN, 0.05)
+            border: 1
+            borderColor: hasPerk ? alpha(CYAN, 0.55) : BORDER
+            radius: 10
+            Text { text: "PERK · " + pk.name; fontSize: 9; bold: true; color: hasPerk ? CYAN : TEXT; letterSpacing: 0.8 }
+            Text { text: pk.desc; fontSize: 7; color: DIM; maxLines: 2 }
+            if hasPerk {
+              Text { text: "ACTIVE"; fontSize: 8; bold: true; color: LIME; letterSpacing: 1 }
+            } else if sOwn {
+              Row {
+                fill: width
+                align: center
+                Text { text: pk.price + " C + 1 BOSS PART"; fontSize: 8; bold: true; color: canPerk ? GOLD : DIM; weight: 1 }
+                Text {
+                  text: "BUY"
+                  padding: [9, 6]
+                  fontSize: 8
+                  bold: true
+                  color: canPerk ? #101A0C : DIM
+                  background: canPerk ? CYAN : #2B3A3A
+                  radius: 7
+                  onTap: {
+                    if !hasPerk && sOwn && coins >= pk.price && partTotal >= 1 {
+                      coins = coins - pk.price
+                      let fang = get(bossParts, "fang", 0)
+                      let plate = get(bossParts, "plate", 0)
+                      let claw = get(bossParts, "claw", 0)
+                      if fang > 0 {
+                        bossParts = set(bossParts, "fang", fang - 1)
+                      } else if plate > 0 {
+                        bossParts = set(bossParts, "plate", plate - 1)
+                      } else if claw > 0 {
+                        bossParts = set(bossParts, "claw", claw - 1)
+                      } else {
+                        bossParts = set(bossParts, "heart", get(bossParts, "heart", 0) - 1)
+                      }
+                      perks = perks + [sheetData]
+                      sheetMsg = "PERK UNLOCKED"
+                      haptic("medium")
+                    } else {
+                      sheetMsg = coins < pk.price ? "NEED " + pk.price + " COINS" : "NEED 1 BOSS PART"
+                      haptic("light")
+                    }
+                  }
+                }
+              }
+            }
+          }
+          if sheetMsg != "" {
+            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center; letterSpacing: 0.5 }
+          }
+          if !sOwn {
+            Text { text: "CLEAR STAGE " + sm.unlock + " TO UNLOCK"; fill: width; align: center; padding: [12, 9]; fontSize: 11; bold: true; color: CYAN; background: alpha(CYAN, 0.08); border: 1; borderColor: alpha(CYAN, 0.45); radius: 11 }
+          } else if !sEq {
+            Text { text: "EQUIP"; fill: width; align: center; padding: [13, 10]; fontSize: 14; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { melee = sheetData; haptic("medium") } }
+          } else {
+            Text { text: "EQUIPPED"; fill: width; align: center; padding: [13, 10]; fontSize: 14; bold: true; color: LIME; background: alpha(LIME, 0.12); radius: 11 }
+          }
+        }
+      }
+    }
+
+    // Skill detail and its three branches.
+    if sheet == "skill" {
+      let ss = get(SKILLS, sheetData, SKILLS.dash)
+      let sOwn = indexOf(ownedSkills, sheetData) >= 0
+      let tr = get(trees, sheetData, [0, 0, 0])
+      let sCd = ss.cd * (1 - min(CDR_CAP, cdrStat + TREE_CD_STEP * tr[0]))
+      let in1 = slots[0] == sheetData
+      let in2 = slots[1] == sheetData
+      let linked = sheetData == "dash" ? onDG : (sheetData == "grenade" ? (onFG || onDG) : (sheetData == "freeze" ? (onFG || onTF) : (sheetData == "shield" ? onSH : (sheetData == "turret" ? onTF : (sheetData == "rage" ? onRD : onSH)))))
+      let powerText = sheetData == "dash" ? "BURST " + fixed(0.18 + 0.04 * tr[1], 2) + "s" : (sheetData == "grenade" ? "BLAST " + str(55 + 15 * tr[1]) + " DMG" : (sheetData == "freeze" ? "FREEZE " + fixed(2.0 + 0.4 * tr[1], 1) + "s" : (sheetData == "shield" ? "SHIELD " + fixed(3.0 + 0.4 * tr[1], 1) + "s" : (sheetData == "turret" ? "TURRET " + str(9 + 2 * tr[1]) + " DMG · " + fixed(6.0 + 0.5 * tr[1], 1) + "s" : (sheetData == "rage" ? "RAGE +" + str(round((0.40 + 0.05 * tr[1]) * 100)) + "% · " + fixed(4.0 + 0.3 * tr[1], 1) + "s" : "HEAL " + str(25 + 8 * tr[1]) + " HP")))))
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.62); onTap: { sheet = ""; sheetMsg = ""; haptic("light") } }
+        Column {
+          fill: width
+          gap: 4
+          padding: [12, 11, 12, BOT + 10]
+          background: PANEL
+          radius: 22
+          Row {
+            fill: width
+            align: center
+            Text { text: ss.name; fontSize: 18; bold: true; color: TEXT; letterSpacing: 1; weight: 1 }
+            Text { text: "CLOSE"; fontSize: 9; bold: true; color: DIM; padding: [8, 5]; onTap: { sheet = ""; sheetMsg = ""; haptic() } }
+          }
+          Text { text: fixed(sCd, 1) + "s COOLDOWN · " + (sOwn ? "OWNED" : ss.price + " COINS") + " · TREE " + (tr[0] + tr[1] + tr[2]) + "/9"; fontSize: 8; color: sOwn ? LIME : GOLD; letterSpacing: 0.5 }
+          Text { text: ss.desc; fontSize: 7; color: DIM; maxLines: 1 }
+          if !sOwn {
+            Text { text: "BUY FOR " + ss.price + " C"; fill: width; align: center; padding: [12, 9]; fontSize: 13; bold: true; color: #101A0C; background: coins >= ss.price ? GOLD : #5A4C24; radius: 11; onTap: {
+              if !sOwn && coins >= ss.price {
+                coins = coins - ss.price
+                ownedSkills = ownedSkills + [sheetData]
+                haptic("medium")
+              } else {
+                haptic("light")
+              }
+            } }
+          } else {
+            Row {
+              fill: width
+              gap: 6
+              Text {
+                text: in1 ? "SLOT 1 · ON" : "PUT IN SLOT 1"
+                weight: 1
+                align: center
+                padding: [8, 6]
+                fontSize: 8
+                bold: true
+                color: in1 ? #101A0C : TEXT
+                background: in1 ? LIME : PANEL2
+                border: 1
+                borderColor: in1 ? LIME : BORDER
+                radius: 8
+                onTap: {
+                  if in1 {
+                    slots = set(slots, 0, "")
+                  } else {
+                    let old = slots[0]
+                    if slots[1] == sheetData { slots = set(slots, 1, old) }
+                    slots = set(slots, 0, sheetData)
+                  }
+                  haptic("medium")
+                }
+              }
+              Text {
+                text: in2 ? "SLOT 2 · ON" : "PUT IN SLOT 2"
+                weight: 1
+                align: center
+                padding: [8, 6]
+                fontSize: 8
+                bold: true
+                color: in2 ? #101A0C : TEXT
+                background: in2 ? LIME : PANEL2
+                border: 1
+                borderColor: in2 ? LIME : BORDER
+                radius: 8
+                onTap: {
+                  if in2 {
+                    slots = set(slots, 1, "")
+                  } else {
+                    let old = slots[1]
+                    if slots[0] == sheetData { slots = set(slots, 0, old) }
+                    slots = set(slots, 1, sheetData)
+                  }
+                  haptic("medium")
+                }
+              }
+            }
+          }
+          Text { text: "BRANCHES · 3 LEVELS EACH"; fontSize: 7; bold: true; color: AMBER; letterSpacing: 2; padding: [1, 2, 0, 0] }
+          BranchRow { sid: sheetData; idx: 0; label: "COOLDOWN"; hint: "-10% EACH · NOW " + fixed(sCd, 1) + "s"; own: sOwn }
+          BranchRow { sid: sheetData; idx: 1; label: "POWER"; hint: ss.pname + " · " + powerText; own: sOwn }
+          BranchRow { sid: sheetData; idx: 2; label: "COMBO"; hint: get(COMBO, sheetData, COMBO.dash).with + " · " + (linked ? "LINKED" : "LV 1 + PARTNER"); own: sOwn }
+          Column {
+            fill: width
+            padding: [7, 6]
+            gap: 1
+            background: alpha(CYAN, 0.05)
+            border: 1
+            borderColor: linked ? alpha(CYAN, 0.5) : BORDER
+            radius: 9
+            Text { text: "COMBO · " + get(COMBO, sheetData, COMBO.dash).with; fontSize: 8; bold: true; color: linked ? CYAN : TEXT; letterSpacing: 0.8 }
+            Text { text: get(COMBO, sheetData, COMBO.dash).text; fontSize: 7; color: DIM; maxLines: 2 }
+          }
+          if sheetMsg != "" {
+            Text { text: sheetMsg; fontSize: 8; bold: true; color: AMBER; align: center }
+          }
+        }
+      }
+    }
+
+    // Death and clear, as bottom sheets that cannot be dismissed by tapping away.
+    if mode == "dead" {
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.66) }
+        Column {
+          fill: width
+          gap: 9
+          padding: [18, 16, 18, BOT + 20]
+          background: #1A1212
+          radius: 22
+          Text { text: "YOU DIED"; fontSize: 28; bold: true; color: RED; align: center; letterSpacing: 3 }
+          Text { text: "STAGE " + stage + " · " + stageDef.name + " · " + (survivalOn ? "ROUND " + roundNo : "ROUND " + roundNo + "/" + stageDef.rounds); fontSize: 9; color: DIM; align: center; letterSpacing: 1 }
+          Text { text: "C " + fmtNum(coins) + " KEPT · PARTS " + partTotal + (survivalOn ? " · BEST ROUND " + bestSurvival : ""); fontSize: 18; bold: true; color: GOLD; align: center }
+          Text { text: "Coins and boss parts stay banked when the stage restarts."; fontSize: 8; color: DIM; align: center }
+          Text { text: survivalOn ? "RETRY SURVIVAL" : "RETRY STAGE " + stage; fill: width; align: center; padding: [14, 11]; fontSize: 16; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { startSignal = 1 } }
+          Text { text: "ARMORY"; fill: width; align: center; padding: [12, 10]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { mode = "armory"; tab = "weapons"; sheet = ""; runActive = false; haptic() } }
+          Text { text: "TITLE"; fill: width; align: center; padding: [10, 9]; fontSize: 10; color: DIM; onTap: { mode = "title"; sheet = ""; haptic() } }
+        }
+      }
+    }
+
+    if mode == "clear" {
+      Box {
+        fill: true
+        align: bottom
+        Box { fill: true; background: alpha(#000000, 0.62) }
+        Column {
+          fill: width
+          gap: 8
+          padding: [18, 16, 18, BOT + 20]
+          background: PANEL
+          radius: 22
+          Text { text: "STAGE " + stage + " CLEARED"; fontSize: 24; bold: true; color: LIME; align: center; letterSpacing: 2 }
+          Text { text: stageDef.name; fontSize: 12; color: AMBER; align: center; letterSpacing: 2 }
+          Text { text: "+" + clearReward + " C"; fontSize: 26; bold: true; color: GOLD; align: center }
+          if partEarned != "" {
+            Text { text: "BOSS PART · " + get(PART_NAMES, partEarned, "BOSS PART"); fontSize: 12; bold: true; color: CYAN; align: center; letterSpacing: 1 }
+          } else {
+            Text { text: "NO BOSS PART ON STAGE 1"; fontSize: 9; color: DIM; align: center }
+          }
+          Text { text: "TOTAL SAVED " + fmtNum(coins) + " · PARTS " + partTotal + " · KILLS " + kills; fontSize: 9; color: DIM; align: center }
+          if clears[stage - 1] > 0 {
+            if stage == 1 {
+              Text { text: "STAGE 2 UNLOCKED"; fontSize: 10; bold: true; color: LIME; align: center; letterSpacing: 1 }
+            } else if stage == 2 {
+              Text { text: "STAGE 3 UNLOCKED · SPEAR UNLOCKED"; fontSize: 10; bold: true; color: LIME; align: center; letterSpacing: 1 }
+            } else if stage == 3 {
+              Text { text: "AXE UNLOCKED · STAGE 4 UNLOCKED"; fontSize: 10; bold: true; color: LIME; align: center; letterSpacing: 1 }
+            } else if stage == 4 {
+              Text { text: "STAGE 5 UNLOCKED · JET BAY OPEN"; fontSize: 10; bold: true; color: LIME; align: center; letterSpacing: 1 }
+            } else {
+              Text { text: "TITAN HEART CLAIMED · SURVIVAL UNLOCKED"; fontSize: 10; bold: true; color: LIME; align: center; letterSpacing: 1 }
+            }
+          }
+          Text { text: "REPLAY STAGE " + stage; fill: width; align: center; padding: [13, 10]; fontSize: 14; bold: true; color: #101A0C; background: LIME; radius: 11; onTap: { startSignal = 1 } }
+          if stage < 5 && clears[stage - 1] > 0 {
+            Text { text: "NEXT STAGE · " + get(STAGES, str(stage + 1), STAGES["1"]).name; fill: width; align: center; padding: [12, 9]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { stage = stage + 1; startSignal = 1 } }
+          }
+          if stage == 5 && clears[4] > 0 {
+            Text { text: "SURVIVAL · ENDLESS HORDE"; fill: width; align: center; padding: [12, 9]; fontSize: 12; bold: true; color: #1A1207; background: AMBER; radius: 11; onTap: { stage = 6; startSignal = 1 } }
+          }
+          Text { text: "ARMORY"; fill: width; align: center; padding: [12, 9]; fontSize: 12; bold: true; color: TEXT; background: PANEL2; border: 1; borderColor: BORDER; radius: 11; onTap: { mode = "armory"; tab = "weapons"; sheet = ""; runActive = false; haptic() } }
+          Text { text: "TITLE"; fill: width; align: center; padding: [10, 8]; fontSize: 10; color: DIM; onTap: { mode = "title"; sheet = ""; haptic() } }
+        }
+      }
+    }
+  }
+}
