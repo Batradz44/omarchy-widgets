@@ -2,11 +2,11 @@ app "ISS Live" {
   meta {
     owl: 27
     description: "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
-    version: "2.2"
+    version: "2.2.1"
     license: "MIT"
     category: "world"
   }
-  requires { pacman: ["python", "curl"] }
+  requires { pacman: ["python"] }
 
   state view = "map"
 
@@ -338,65 +338,7 @@ app "ISS Live" {
   </svg>"""
 
   // ---- Live ISS position ----
-  let positionScript = """
-    import json, subprocess, sys, textwrap, urllib.request
-
-    SOURCES = [
-        ("url", "https://api.wheretheiss.at/v1/satellites/25544"),
-        ("curl", "https://api.wheretheiss.at/v1/satellites/25544"),
-        ("url", "http://api.open-notify.org/iss-now.json"),
-        ("curl", "http://api.open-notify.org/iss-now.json"),
-    ]
-
-    def read_url(url, timeout=15):
-        req = urllib.request.Request(url, headers={"User-Agent": "omalauncher-iss/2.2"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-
-    def read_curl(url, timeout=15):
-        proc = subprocess.run(
-            ["curl", "-fsSL", "-m", str(timeout), url],
-            capture_output=True,
-            text=True,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError((proc.stderr or proc.stdout or "curl failed").strip())
-        return json.loads(proc.stdout.strip())
-
-    def normalize(payload):
-        if "iss_position" in payload:
-            pos = payload["iss_position"]
-            return {
-                "latitude": float(pos["latitude"]),
-                "longitude": float(pos["longitude"]),
-                "timestamp": payload.get("timestamp"),
-                "altitude": payload.get("altitude"),
-                "velocity": payload.get("velocity"),
-                "visibility": payload.get("visibility"),
-            }
-        return {
-            "latitude": float(payload.get("latitude")),
-            "longitude": float(payload.get("longitude")),
-            "timestamp": payload.get("timestamp"),
-            "altitude": payload.get("altitude"),
-            "velocity": payload.get("velocity"),
-            "visibility": payload.get("visibility"),
-        }
-
-    errors = []
-    for mode, url in SOURCES:
-        try:
-            payload = read_url(url) if mode == "url" else read_curl(url)
-            print(json.dumps(normalize(payload), ensure_ascii=False))
-            sys.exit(0)
-        except Exception as exc:
-            errors.append(f"{mode}:{url}: {exc}")
-
-    sys.stderr.write(" | ".join(errors)[:500])
-    sys.exit(1)
-  """
-
-  source position = cmd("python3 -c 'import sys,textwrap; exec(textwrap.dedent(sys.argv[1]))' ${sh(positionScript)}") every 5s json timeout 20s status
+  source position = http("https://api.wheretheiss.at/v1/satellites/25544") every 10s json timeout 20s status
   source clockNow = clock every 1s
 
   let positionOk = position != null && position.ok
@@ -428,6 +370,7 @@ app "ISS Live" {
   state countryCode = "" persist
   state placeQuery = "" persist
 
+  // The pass calculation (SGP4, sun, place lookup and cache) is adapted from gregoftheweb/iss (MIT).
   let passesScript = """
     # Visible ISS passes for a location. Pure Python (SGP4 near-earth + simple sun model).
     import calendar, json, math, os, sys, time, urllib.parse, urllib.request
@@ -882,7 +825,7 @@ app "ISS Live" {
   source passesData = cmd("python3 -c 'import sys,textwrap;exec(textwrap.dedent(sys.argv[1]))' ${sh(passesScript)} ${sh(countryCode)} ${sh(placeQuery)}") every 10m json timeout 60s
 
   let visiblePasses = (passesData.passes ?? []).filter(p => p.set > clockNow && p.rise < clockNow + 3 * 86400)
-  let upcomingPass = first(visiblePasses)
+  let upcomingPass = first(visiblePasses.filter(p => p.visible == true))
   let passActiveNow = upcomingPass != null && upcomingPass.rise <= clockNow
   let passError = passesData.error == "err_country" ? str.errCountry
     : passesData.error == "err_input" ? str.errInput
@@ -975,6 +918,7 @@ app "ISS Live" {
           let oy = (height - mapH) / 2 + drawPanY
 
           rect(0, 0, width, height, fill: alpha(color0, 0.55))
+          // Map: Equirectangular_projection_SW.jpg by Strebe, Wikimedia Commons, CC BY-SA 3.0.
           image("https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/960px-Equirectangular_projection_SW.jpg", ox, oy, mapW, mapH)
           rect(ox, oy, mapW, mapH, fill: alpha(color0, 0.25))
 
