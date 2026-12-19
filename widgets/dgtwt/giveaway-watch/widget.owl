@@ -1,9 +1,7 @@
-widget "epic games giveaways" {
-  page: 5
-  order: 7
+widget "giveaway watch" {
   size: 6x3
   minSize: 3x3
-  meta { owl: 17; description: "Current and announced Epic Games giveaways, with artwork and claim deadlines. Only temporarily free games."; version: "1.0"; license: "MIT"; category: "games" }
+  meta { owl: 17; description: "Current and announced Epic Games giveaways, with artwork and claim deadlines. Only temporarily free games."; version: "1.0.1"; license: "MIT"; category: "games" }
   requires { pacman: ["python", "ca-certificates"] }
 
   // Epic's official giveaway feed. A promotion's percentage is the percentage
@@ -70,7 +68,7 @@ def giveaways(elements, now):
 
 try:
     query = urllib.parse.urlencode({"locale": "en-US", "country": country, "allowCountries": country})
-    request = urllib.request.Request("https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?" + query, headers={"User-Agent": "epic-free-games-widget"})
+    request = urllib.request.Request("https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?" + query, headers={"User-Agent": "giveaway-watch-widget"})
     with urllib.request.urlopen(request, timeout=25) as response:
         raw = json.load(response)
     now = time.time()
@@ -83,7 +81,7 @@ except Exception as error:
     out = dict(old, error=str(error)[:160])
 print(json.dumps(out))
 """
-  source data = cmd("python3 -I -c ${sh(py)} ${sh(country)}") every 15m json timeout 35s
+  source data = cmd("python3 -I -c ${sh(py)} ${sh(country)}") every 1h json timeout 35s
   source now = clock every 1m
   let all = (data.events ?? []).filter(e => e.end > now)
   let live = all.filter(e => e.start <= now).sortBy(e => e.end)
@@ -122,7 +120,7 @@ print(json.dumps(out))
       padding: 12
       gap: 4
       Row {
-        Text { text: "EPIC GIVEAWAYS"; style: label; bold: true; color: "#66c0f4"; weight: 1 }
+        Text { text: "GIVEAWAY WATCH"; style: label; bold: true; color: "#66c0f4"; weight: 1 }
         if data.error != null { Text { text: "offline"; style: small; color: "#ffc66d" } }
       }
       Spacer { weight: 1 }
@@ -140,7 +138,7 @@ print(json.dumps(out))
   }
 
   screen {
-    title: "epic games giveaways"
+    title: "giveaway watch"
     Column {
       scroll: true
       onPull: refresh()
