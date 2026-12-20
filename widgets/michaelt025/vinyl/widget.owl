@@ -7,7 +7,7 @@ widget "vinyl" {
   meta {
     owl: 23
     description: "Whatever is playing on your phone, as a spinning record with the cover in its middle, over the blurred cover. With seek, shuffle and like where the player offers them."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -40,7 +40,7 @@ widget "vinyl" {
   // The record turns only while something plays, and stops where it is. The arm eases to its place.
   state angle = 0
   state arm = 5
-  fps: playing || abs(armTo - arm) > 0.1 ? (modes.saver ? 12 : 30) : 1
+  fps: playing || abs(armTo - arm) > 0.1 ? (modes.saver ? 10 : 20) : 1
   every frame {
     if playing { angle = (angle + dt * 72) % 360 }
     if abs(armTo - arm) > 0.02 { arm = arm + (armTo - arm) * min(1, dt * 5) }
