@@ -8,8 +8,8 @@ widget "ASCII Music" {
 
   meta {
     owl: 23
-    description: "Adaptive full-color ASCII music player widget with live album art or spinning vinyl, reactive EQ, seek & transport controls, gyro tilt, rain, and battery-saver settings."
-    version: "1.0.0"
+    description: "Adaptive full-color ASCII music player widget with live album art or spinning vinyl, an animated equalizer, seek & transport controls, gyro tilt, rain, and battery-saver settings."
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -25,7 +25,7 @@ widget "ASCII Music" {
   source bat = android.battery
 
   // Persisted settings
-  state bgMode = "transparent" persist
+  state bgMode = "black" persist
   state autoColor = true persist
   state artStyle = "hybrid" persist
   state bgAnim = "rain" persist
@@ -1970,9 +1970,9 @@ widget "ASCII Music" {
           Column {
             weight: 1
             gap: 2
-            Text { text: "Beat sync speed"; fontSize: 14; fontWeight: 700; color: #f4f4f6 }
+            Text { text: "Animation tempo"; fontSize: 14; fontWeight: 700; color: #f4f4f6 }
             Text {
-              text: beatSync ? "${round(activeBpm)} BPM${mediaSpeed != 1.0 ? " (${round(mediaSpeed, 2)}×)" : ""} · synced to track & tap tempo (no raw audio)" : "Constant speed regardless of track BPM"
+              text: beatSync ? "${round(activeBpm)} BPM${mediaSpeed != 1.0 ? " (${round(mediaSpeed, 2)}×)" : ""} · ${autoBpm ? "a guess, it doesn't hear the music" : "the tempo you set"}" : "Constant speed regardless of track BPM"
               fontSize: 11
               color: #9ca3af
             }
@@ -2002,7 +2002,7 @@ widget "ASCII Music" {
               borderColor: autoBpm ? accent : #2a2f3e
               radius: 7 * corners
               onTap: { haptic("light"); autoBpm = true }
-              Text { text: "Auto BPM"; font: mono; fontSize: 10; bold: true; color: autoBpm ? #ffffff : #9ca3af; align: center; fill: width }
+              Text { text: "Guess BPM"; font: mono; fontSize: 10; bold: true; color: autoBpm ? #ffffff : #9ca3af; align: center; fill: width }
             }
 
             Box {
@@ -2250,7 +2250,7 @@ widget "ASCII Music" {
           radius: 8 * corners
           onTap: {
             haptic("light")
-            bgMode = "transparent"
+            bgMode = "black"
             autoColor = true
             artStyle = "hybrid"
             bgAnim = "rain"
