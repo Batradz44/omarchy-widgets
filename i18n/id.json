@@ -5852,6 +5852,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/star-signal": {
+      "name": "sinyal bintang",
+      "description": "Siaran radio pahlawan ajaib bernuansa pastel: jam besar di belakangnya, musikmu mengudara, notifikasi jadi surat penggemar, dan baterai jadi bintang sumber daya tongkatnya",
+      "source": {
+        "name": "star signal",
+        "description": "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
+      }
+    },
     "simonschubert/terminal": {
       "name": "terminal",
       "description": "Terminal hacker di atas hujan digital: tanggal, uptime, baterai, cuaca, dan notifikasi sebagai output perintah, aplikasimu sebagai ls, dan prompt yang menemukan aplikasi saat kamu mengetik",

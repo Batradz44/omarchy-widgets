@@ -5852,6 +5852,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/star-signal": {
+      "name": "星之信号",
+      "description": "魔法少女的粉彩电台：身后是大大的时钟，你的音乐正在直播，通知化作粉丝来信，电量是为法杖供能的星星",
+      "source": {
+        "name": "star signal",
+        "description": "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
+      }
+    },
     "simonschubert/terminal": {
       "name": "terminal",
       "description": "数字雨上的黑客终端：日期、运行时间、电量、天气和通知以命令输出呈现，应用以 ls 列出，提示符边输入边查找应用",

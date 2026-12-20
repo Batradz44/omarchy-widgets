@@ -5852,6 +5852,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/star-signal": {
+      "name": "звёздный сигнал",
+      "description": "Радиошоу волшебной героини в пастельных тонах: большие часы за её спиной, ваша музыка в эфире, уведомления как письма фанатов, а заряд — звёзды, питающие её посох",
+      "source": {
+        "name": "star signal",
+        "description": "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
+      }
+    },
     "simonschubert/terminal": {
       "name": "терминал",
       "description": "Хакерский терминал поверх цифрового дождя: дата, аптайм, батарея, погода и уведомления как вывод команд, приложения как ls и строка, находящая приложение по мере ввода",

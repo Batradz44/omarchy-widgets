@@ -5852,6 +5852,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/star-signal": {
+      "name": "yıldız sinyali",
+      "description": "Sihirli bir kahramanın pastel tonlu radyo programı: arkasında büyük bir saat, yayında müziğin, hayran mektubu olarak bildirimlerin ve asasına güç veren yıldızlar olarak pilin",
+      "source": {
+        "name": "star signal",
+        "description": "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
+      }
+    },
     "simonschubert/terminal": {
       "name": "terminal",
       "description": "Dijital yağmur üzerinde hacker terminali: komut çıktısı olarak tarih, uptime, pil, hava ve bildirimler, ls olarak uygulamaların ve yazdıkça uygulama bulan bir istem",
