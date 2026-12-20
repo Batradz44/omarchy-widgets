@@ -4,8 +4,8 @@ face "Raushan's-Phone" {
 
   meta {
     owl: 25
-    description: "All-in-one command center: 12h clock, CPU/RAM/Disk gauges, ADB battery health & cycles, network, processes, media & volume, quick toggles, inbox and dock"
-    version: "1.0"
+    description: "Your phone at a glance: clock, system load, battery health, music, quick toggles, notifications and recent apps on one page"
+    version: "1.0.1"
     license: "MIT"
     category: "system"
   }
@@ -30,20 +30,15 @@ face "Raushan's-Phone" {
 
   // Live Linux telemetry (CPU, load, RAM, swap, disk, top 4 processes)
   source stat = cmd("""
-read -r _ u1 n1 s1 i1 w1 q1 sq1 st1 _ < /proc/stat
-t1=$((u1+n1+s1+i1+w1+q1+sq1+st1)); b1=$((u1+n1+s1+q1+sq1+st1))
-sleep 0.2
-read -r _ u2 n2 s2 i2 w2 q2 sq2 st2 _ < /proc/stat
-t2=$((u2+n2+s2+i2+w2+q2+sq2+st2)); b2=$((u2+n2+s2+q2+sq2+st2))
-dt=$((t2-t1)); db=$((b2-b1))
-cpu=$(awk -v db="$db" -v dt="$dt" 'BEGIN { printf "%.1f", (dt > 0 ? db * 100 / dt : 0) }')
+read -r _ u n s i w q sq st _ < /proc/stat
+total=$((u+n+s+i+w+q+sq+st)); busy=$((u+n+s+q+sq+st))
 read -r l1 l5 _ < /proc/loadavg
 read -r mt mu ma st su < <(free -b | awk '/^Mem:/{mt=$2;mu=$3;ma=$7} /^Swap:/{st=$2;su=$3} END{printf "%s %s %s %s %s", mt+0, mu+0, ma+0, st+0, su+0}')
 read -r dtot dused dfree < <(df -P -B1 / | awk 'NR==2{printf "%s %s %s", $2+0, $3+0, $4+0}')
 procs=$(ps -eo rss=,pcpu=,comm= --sort=-rss | awk 'NR<=4 { name=$3; for(i=4;i<=NF;i++) name=name" "$i; gsub(/["\\]/, "", name); printf "%s{\"name\":\"%s\",\"rss\":%d,\"cpu\":%.1f}", (NR>1?",":""), name, $1*1024, $2 }')
-printf '{"cpu":%s,"load1":%s,"load5":%s,"memTotal":%s,"memUsed":%s,"memAvail":%s,"swapTotal":%s,"swapUsed":%s,"diskTotal":%s,"diskUsed":%s,"diskFree":%s,"procs":[%s]}\n' \
-  "$cpu" "$l1" "$l5" "$mt" "$mu" "$ma" "$st" "$su" "$dtot" "$dused" "$dfree" "$procs"
-""") every 4s json
+printf '{"busy":%s,"total":%s,"load1":%s,"load5":%s,"memTotal":%s,"memUsed":%s,"memAvail":%s,"swapTotal":%s,"swapUsed":%s,"diskTotal":%s,"diskUsed":%s,"diskFree":%s,"procs":[%s]}\n' \
+  "$busy" "$total" "$l1" "$l5" "$mt" "$mu" "$ma" "$st" "$su" "$dtot" "$dused" "$dfree" "$procs"
+""") every 15s json
 
   // Live hardware battery fuel gauge via local wireless ADB (persisted when ADB is offline)
   source batAdb = cmd("""
@@ -63,7 +58,15 @@ printf '%s\n' "$out" | tr -d '\r' | awk '
       printf "{\"ok\":false}\n"
     }
   }'
-""") every 60s json
+""") every 30m json
+
+  // CPU use between the last two samples of /proc/stat; the average since boot until there are two.
+  state cpuLive = null
+  on stat {
+    if old != null && value != null && num(value.total, 0) > num(old.total, 0) {
+      cpuLive = (num(value.busy, 0) - num(old.busy, 0)) / (num(value.total, 0) - num(old.total, 0)) * 100
+    }
+  }
 
   state downRate = 0
   state upRate = 0
@@ -108,7 +111,7 @@ printf '%s\n' "$out" | tr -d '\r' | awk '
   let kernelShort = split(sys.kernel ?? "", "-")[0]
 
   // System utilization metrics (with Android fallbacks while Linux cmd loads)
-  let cpuPct = clamp(num(stat.cpu, 0), 0, 100)
+  let cpuPct = clamp(cpuLive ?? (num(stat.total, 0) > 0 ? num(stat.busy, 0) / num(stat.total, 1) * 100 : 0), 0, 100)
   let load1 = num(stat.load1, 0)
   let memTotal = num(stat.memTotal, num(sys.memory.total, 0))
   let memUsed = num(stat.memUsed, num(sys.memory.used, 0))
