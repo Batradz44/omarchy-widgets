@@ -8,7 +8,7 @@ widget "compass" {
   meta {
     owl: 33
     description: "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "world"
   }
@@ -315,7 +315,7 @@ widget "compass" {
         justify: spaceBetween
         align: center
         Text { text: ready ? dirName : "—"; style: small; color: ready ? accText : "#8ea0be"; font: mono; bold: true; maxLines: 1 }
-        Text { text: ready ? "${round(field)} ${tUnit}" : ""; style: small; color: muted; font: mono; maxLines: 1 }
+        Text { text: ready ? "${round(field)} ${tUnit}" : ""; style: small; color: "#8ea0be"; font: mono; maxLines: 1 }
       }
       Row {
         fill: width
@@ -350,12 +350,12 @@ widget "compass" {
           Text { text: tHeading; style: title; color: "#ffd166"; font: mono }
         }
 
-        Text { text: tLanguage; style: label; color: muted }
+        Text { text: tLanguage; style: label; color: "#8ea0be" }
         Row {
           gap: 6
-          Button { text: tAuto; color: langMode == "auto" ? "#ffd166" : muted; onTap: langMode = "auto" }
-          Button { text: tRussian; color: langMode == "ru" ? "#ffd166" : muted; onTap: langMode = "ru" }
-          Button { text: tEnglish; color: langMode == "en" ? "#ffd166" : muted; onTap: langMode = "en" }
+          Button { text: tAuto; color: langMode == "auto" ? "#ffd166" : "#8ea0be"; onTap: langMode = "auto" }
+          Button { text: tRussian; color: langMode == "ru" ? "#ffd166" : "#8ea0be"; onTap: langMode = "ru" }
+          Button { text: tEnglish; color: langMode == "en" ? "#ffd166" : "#8ea0be"; onTap: langMode = "en" }
         }
 
         Box {
@@ -364,22 +364,22 @@ widget "compass" {
           padding: 12
           Column {
             gap: 8
-            Text { text: tNow; style: label; color: muted }
+            Text { text: tNow; style: label; color: "#8ea0be" }
             Row { fill: width; gap: 8; justify: spaceBetween
-              Text { text: tAzimuth; color: foreground }
+              Text { text: tAzimuth; color: "#e6ecff" }
               Text { text: ready ? "${shownHeading}°" : "—"; color: accText; font: mono; bold: true }
             }
             Row { fill: width; gap: 8; justify: spaceBetween
-              Text { text: tDirection; color: foreground }
-              Text { text: ready ? dirName : "—"; color: foreground; font: mono }
+              Text { text: tDirection; color: "#e6ecff" }
+              Text { text: ready ? dirName : "—"; color: "#e6ecff"; font: mono }
             }
             Row { fill: width; gap: 8; justify: spaceBetween
-              Text { text: tAccuracy; color: foreground }
+              Text { text: tAccuracy; color: "#e6ecff" }
               Text { text: ready ? accName : "—"; color: accText; font: mono }
             }
             Row { fill: width; gap: 8; justify: spaceBetween
-              Text { text: tField; color: foreground }
-              Text { text: ready ? "${fixed(field, 1)} ${tUnit}" : "—"; color: foreground; font: mono }
+              Text { text: tField; color: "#e6ecff" }
+              Text { text: ready ? "${fixed(field, 1)} ${tUnit}" : "—"; color: "#e6ecff"; font: mono }
             }
           }
         }
@@ -390,15 +390,15 @@ widget "compass" {
           padding: 12
           Column {
             gap: 6
-            Text { text: tCalibration; style: label; color: muted }
-            Text { text: tCalibrationText; color: foreground }
+            Text { text: tCalibration; style: label; color: "#8ea0be" }
+            Text { text: tCalibrationText; color: "#e6ecff" }
             if needsCal {
               Text { text: tCalibrate; color: "#ffb060"; bold: true; font: mono }
             }
           }
         }
 
-        Text { text: tCredit; style: small; color: muted }
+        Text { text: tCredit; style: small; color: "#8ea0be" }
       }
     }
   }
