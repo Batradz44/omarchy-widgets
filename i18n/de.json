@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/compass": {
+      "name": "kompass",
+      "description": "Kompass in Pixel-Art: ein Zifferblatt, das sich mit dem Handy dreht, eine rote Nordnadel, Kurs, Genauigkeit und Magnetfeld, auf Russisch und Englisch",
+      "source": {
+        "name": "compass",
+        "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
     "aici-droid/sun": {
       "name": "sonne",
       "description": "Sonnenaktivität in Pixelart: Sonnenflecken, Flares, Sonnenwind Richtung Erde und geomagnetische Stürme",

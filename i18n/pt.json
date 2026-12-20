@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/compass": {
+      "name": "bússola",
+      "description": "Bússola em pixel art: um mostrador que gira com o celular, uma agulha vermelha para o norte, rumo, precisão e campo magnético, em russo e inglês",
+      "source": {
+        "name": "compass",
+        "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
     "aici-droid/sun": {
       "name": "sol",
       "description": "Atividade solar em pixel art: manchas solares, erupções, vento solar em direção à Terra e tempestades geomagnéticas",

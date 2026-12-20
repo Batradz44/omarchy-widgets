@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/compass": {
+      "name": "компас",
+      "description": "Компас в стиле пиксель-арт: циферблат, который поворачивается вместе с телефоном, красная стрелка на север, азимут, точность и магнитное поле, на русском и английском",
+      "source": {
+        "name": "compass",
+        "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
     "aici-droid/sun": {
       "name": "солнце",
       "description": "Солнечная активность в пиксель-арте: пятна, вспышки, поток солнечного ветра к Земле и геомагнитные бури",

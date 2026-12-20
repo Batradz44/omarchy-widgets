@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/compass": {
+      "name": "kompas",
+      "description": "Kompas pixel art: piringan piksel yang berputar mengikuti ponsel, jarum utara merah, arah, akurasi, dan medan magnet, dalam bahasa Rusia dan Inggris",
+      "source": {
+        "name": "compass",
+        "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
     "aici-droid/sun": {
       "name": "matahari",
       "description": "Aktivitas matahari dalam seni piksel: bintik matahari, suar, aliran angin matahari ke Bumi, dan badai geomagnetik",

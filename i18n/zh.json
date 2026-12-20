@@ -72,6 +72,14 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/compass": {
+      "name": "指南针",
+      "description": "像素风指南针：随手机转动的像素表盘、红色指北针、方位角、精度和磁场强度，支持俄语和英语",
+      "source": {
+        "name": "compass",
+        "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
     "aici-droid/sun": {
       "name": "太阳",
       "description": "像素风太阳活动：太阳黑子、耀斑、吹向地球的太阳风和地磁暴",
