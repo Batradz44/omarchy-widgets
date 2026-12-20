@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-music": {
+      "name": "música ASCII",
+      "description": "Reproductor de música ASCII a todo color con carátula en vivo o vinilo giratorio, ecualizador animado, avance y controles, efecto de inclinación, lluvia y ahorro de batería.",
+      "source": {
+        "name": "ASCII Music",
+        "description": "Adaptive full-color ASCII music player widget with live album art or spinning vinyl, an animated equalizer, seek & transport controls, gyro tilt, rain, and battery-saver settings."
+      }
+    },
     "aikudev/ask-chatgpt": {
       "name": "barra de preguntas",
       "description": "Una barra elegante que envía tu pregunta escrita o dictada a ChatGPT (chatgpt.com) o abre la app de ChatGPT, con dictado por voz que se detiene solo",
@@ -2126,6 +2134,22 @@
       "source": {
         "name": "quran-verse",
         "description": "A verse of the day from the Qur'an, in Arabic and in your language"
+      }
+    },
+    "michaelt025/hourly-cities": {
+      "name": "por horas y ciudades",
+      "description": "El tiempo de las próximas 24 horas en una fila deslizable, con relojes mundiales de cualquier ciudad debajo. Toca para ver la semana, °C o °F, 12 o 24 horas y elegir las ciudades",
+      "source": {
+        "name": "hourly and cities",
+        "description": "The next 24 hours of weather in a row you swipe, with world clocks for cities anywhere under it. Tap it for the week, °C or °F, 12 or 24 hour times, and to pick the cities"
+      }
+    },
+    "michaelt025/vinyl": {
+      "name": "vinilo",
+      "description": "Lo que suena en tu móvil, como un disco que gira con la carátula en el centro, sobre la carátula difuminada. Con avance, aleatorio y me gusta donde el reproductor los ofrece.",
+      "source": {
+        "name": "vinyl",
+        "description": "Whatever is playing on your phone, as a spinning record with the cover in its middle, over the blurred cover. With seek, shuffle and like where the player offers them."
       }
     },
     "mihirrai/cricket": {
@@ -5754,6 +5778,14 @@
       "source": {
         "name": "my apps",
         "description": "Your apps in categories: sorted automatically at first, then arranged your way"
+      }
+    },
+    "seanhsimpson/koi-garden": {
+      "name": "jardín koi",
+      "description": "Alimenta kois en un jardín pixel art a pantalla completa que sigue la hora del día y el tiempo de wttr.in. Descubre los juegos ocultos: Koi Dive, Frog Crossing y Heron Flight.",
+      "source": {
+        "name": "koi garden",
+        "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
       }
     },
     "sifi11/christmas-tree": {

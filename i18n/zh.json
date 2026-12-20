@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-music": {
+      "name": "ASCII 音乐",
+      "description": "全彩 ASCII 音乐播放器：实时专辑封面或旋转黑胶、动画均衡器、进度拖动与播放控制、倾斜效果、雨滴动画和省电设置。",
+      "source": {
+        "name": "ASCII Music",
+        "description": "Adaptive full-color ASCII music player widget with live album art or spinning vinyl, an animated equalizer, seek & transport controls, gyro tilt, rain, and battery-saver settings."
+      }
+    },
     "aikudev/ask-chatgpt": {
       "name": "提问栏",
       "description": "简洁的提问栏，把输入或语音听写的问题发送到 ChatGPT（chatgpt.com）或打开 ChatGPT 应用，听写会自动停止",
@@ -2126,6 +2134,22 @@
       "source": {
         "name": "quran-verse",
         "description": "A verse of the day from the Qur'an, in Arabic and in your language"
+      }
+    },
+    "michaelt025/hourly-cities": {
+      "name": "逐时天气与城市",
+      "description": "未来 24 小时天气排成一行，可左右滑动，下方是任意城市的世界时钟。点按查看一周天气，切换 °C 或 °F、12 或 24 小时制，并选择城市",
+      "source": {
+        "name": "hourly and cities",
+        "description": "The next 24 hours of weather in a row you swipe, with world clocks for cities anywhere under it. Tap it for the week, °C or °F, 12 or 24 hour times, and to pick the cities"
+      }
+    },
+    "michaelt025/vinyl": {
+      "name": "黑胶唱片",
+      "description": "把手机上正在播放的音乐变成旋转的唱片，封面居中，背景是模糊的封面。播放器支持时可拖动进度、随机播放和点赞。",
+      "source": {
+        "name": "vinyl",
+        "description": "Whatever is playing on your phone, as a spinning record with the cover in its middle, over the blurred cover. With seek, shuffle and like where the player offers them."
       }
     },
     "mihirrai/cricket": {
@@ -5754,6 +5778,14 @@
       "source": {
         "name": "my apps",
         "description": "Your apps in categories: sorted automatically at first, then arranged your way"
+      }
+    },
+    "seanhsimpson/koi-garden": {
+      "name": "锦鲤花园",
+      "description": "在全屏像素画花园里喂锦鲤，景色随一天的时间和 wttr.in 的天气变化。找出隐藏的小游戏：Koi Dive、Frog Crossing 和 Heron Flight。",
+      "source": {
+        "name": "koi garden",
+        "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
       }
     },
     "sifi11/christmas-tree": {

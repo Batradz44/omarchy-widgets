@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-music": {
+      "name": "musik ASCII",
+      "description": "Pemutar musik ASCII penuh warna dengan sampul album langsung atau piringan berputar, ekualizer animasi, geser posisi dan kontrol, efek kemiringan, hujan, dan penghemat baterai.",
+      "source": {
+        "name": "ASCII Music",
+        "description": "Adaptive full-color ASCII music player widget with live album art or spinning vinyl, an animated equalizer, seek & transport controls, gyro tilt, rain, and battery-saver settings."
+      }
+    },
     "aikudev/ask-chatgpt": {
       "name": "bilah tanya",
       "description": "Bilah tanya yang ramping untuk mengirim pertanyaan ketik atau dikte ke ChatGPT (chatgpt.com) atau membuka aplikasi ChatGPT, dengan dikte suara yang berhenti otomatis",
@@ -2126,6 +2134,22 @@
       "source": {
         "name": "quran-verse",
         "description": "A verse of the day from the Qur'an, in Arabic and in your language"
+      }
+    },
+    "michaelt025/hourly-cities": {
+      "name": "per jam dan kota",
+      "description": "Cuaca 24 jam ke depan dalam baris yang bisa digeser, dengan jam dunia untuk kota mana pun di bawahnya. Ketuk untuk sepekan, °C atau °F, format 12 atau 24 jam, dan memilih kota",
+      "source": {
+        "name": "hourly and cities",
+        "description": "The next 24 hours of weather in a row you swipe, with world clocks for cities anywhere under it. Tap it for the week, °C or °F, 12 or 24 hour times, and to pick the cities"
+      }
+    },
+    "michaelt025/vinyl": {
+      "name": "piringan hitam",
+      "description": "Apa pun yang diputar di ponselmu, sebagai piringan berputar dengan sampul di tengahnya, di atas sampul yang diburamkan. Dengan geser posisi, acak, dan suka jika pemutar menyediakannya.",
+      "source": {
+        "name": "vinyl",
+        "description": "Whatever is playing on your phone, as a spinning record with the cover in its middle, over the blurred cover. With seek, shuffle and like where the player offers them."
       }
     },
     "mihirrai/cricket": {
@@ -5754,6 +5778,14 @@
       "source": {
         "name": "my apps",
         "description": "Your apps in categories: sorted automatically at first, then arranged your way"
+      }
+    },
+    "seanhsimpson/koi-garden": {
+      "name": "taman koi",
+      "description": "Beri makan koi di taman pixel art layar penuh yang mengikuti waktu dan cuaca dari wttr.in. Temukan game tersembunyi: Koi Dive, Frog Crossing, dan Heron Flight.",
+      "source": {
+        "name": "koi garden",
+        "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
       }
     },
     "sifi11/christmas-tree": {
