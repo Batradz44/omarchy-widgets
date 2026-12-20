@@ -3888,6 +3888,14 @@
         "description": "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon and its shadow, the Sun, and 5000 real stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove, Ded Moroz."
       }
     },
+    "tuchnyak/go": {
+      "name": "go",
+      "description": "Spiele Go (Weiqi, Baduk) gegen GNU Go auf 9x9, 13x13 oder 19x19 mit Vorgabe und Zählung, und wähle eine von sechs Anime-Gegnerinnen mit lebendigen Szenen im Vollbild.",
+      "source": {
+        "name": "go",
+        "description": "Play Go (weiqi, baduk) against GNU Go on 9x9, 13x13 or 19x19 with handicap and scoring, and pick one of six anime opponents with living scenes on the full screen."
+      }
+    },
     "tuchnyak/panelka": {
       "name": "Panelka",
       "description": "Ein sowjetischer Plattenbau aus Kuptschino, St. Petersburg, in Pixeln: Tag und Nacht, Jahreszeiten, erleuchtete Fenster und zufällige Straßenereignisse zum Fangen",
