@@ -2304,6 +2304,14 @@
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
       }
     },
+    "natedekaka/oma-minum": {
+      "name": "oma-minum",
+      "description": "Lembra você de beber água: contagem regressiva até o próximo copo, meta diária e lembretes falados opcionais, em inglês e indonésio",
+      "source": {
+        "name": "oma-minum",
+        "description": "Reminds you to drink water: a countdown to the next glass, a daily goal and optional spoken reminders, in English and Indonesian"
+      }
+    },
     "nazarkq-cmd/cyberpunk-snake": {
       "name": "cobra cyberpunk",
       "description": "Snake neon cyberpunk com grade animada em shader, linhas de varredura, controle por inclinação, deslize e analógico, núcleos bônus que desaceleram e recorde salvo",
@@ -5690,6 +5698,14 @@
       "source": {
         "name": "tty0",
         "description": "An Arch Linux dashboard styled as a tmux session: panes and a status bar"
+      }
+    },
+    "raushan2015/raushans-phone": {
+      "name": "Raushan's-Phone",
+      "description": "Seu celular num relance: relógio, carga do sistema, saúde da bateria, música, botões rápidos, notificações e apps recentes em uma página",
+      "source": {
+        "name": "Raushan's-Phone",
+        "description": "Your phone at a glance: clock, system load, battery health, music, quick toggles, notifications and recent apps on one page"
       }
     },
     "rystedtcreative/rivian": {

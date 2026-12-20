@@ -2304,6 +2304,14 @@
         "description": "A continuous waterfall spectrum from VisBridge's 24 log-spaced bands: time on the x axis, 45 Hz to 14 kHz up the y axis. Tap it for the window and gain. Needs the VisBridge Android app."
       }
     },
+    "natedekaka/oma-minum": {
+      "name": "oma-minum",
+      "description": "提醒你喝水：下一杯倒计时、每日目标和可选的语音提醒，支持英语和印尼语",
+      "source": {
+        "name": "oma-minum",
+        "description": "Reminds you to drink water: a countdown to the next glass, a daily goal and optional spoken reminders, in English and Indonesian"
+      }
+    },
     "nazarkq-cmd/cyberpunk-snake": {
       "name": "赛博朋克贪吃蛇",
       "description": "赛博朋克霓虹贪吃蛇：动画着色器网格、扫描线，倾斜、滑动和摇杆操控，减速奖励核心，并保存最高分",
@@ -5690,6 +5698,14 @@
       "source": {
         "name": "tty0",
         "description": "An Arch Linux dashboard styled as a tmux session: panes and a status bar"
+      }
+    },
+    "raushan2015/raushans-phone": {
+      "name": "Raushan's-Phone",
+      "description": "一页看清手机状态：时钟、系统负载、电池健康、音乐、快捷开关、通知和最近使用的应用",
+      "source": {
+        "name": "Raushan's-Phone",
+        "description": "Your phone at a glance: clock, system load, battery health, music, quick toggles, notifications and recent apps on one page"
       }
     },
     "rystedtcreative/rivian": {
