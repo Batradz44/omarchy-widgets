@@ -1,5 +1,5 @@
-face "koi pond" {
-  meta { owl: 23; description: "Feed koi in a full-screen pixel art garden that changes with the weather and time of day. Discover three hidden games including Koi Dive, Frog Crossing and Heron Flight."; version: "6.0"; license: "MIT"; category: "fun" }
+face "koi garden" {
+  meta { owl: 23; description: "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."; version: "6.0.1"; license: "MIT"; category: "fun" }
   fps: gamePhase == "dive" || gamePhase == "play" || journey ? 60 : feeding || (bird != null && bird.ph != "stand") ? 30 : modes.saver ? 10 : 20
   source modes = android.modes
   source now = clock every 1s
