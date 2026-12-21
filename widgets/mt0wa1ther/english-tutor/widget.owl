@@ -1,12 +1,12 @@
 widget "english-tutor" {
   page: 1
   order: 10
-  size: 3x3
-  minSize: 2x2
+  size: 6x4
+  minSize: 4x3
   meta {
     owl: 12
     description: "English words for Russian speakers: 2,500 words with spaced repetition, a typing quiz both ways, difficulty levels and daily goals"
-    version: "9.0.1"
+    version: "9.0.2"
     license: "MIT, word list CC BY-SA"
     category: "productivity"
   }
@@ -503,24 +503,27 @@ fi
 python3 "$d/engine.py"
 """) every 5m json
 
+  // By the tile's size in dp: narrow tiles get two buttons a row, short ones fewer rows
+  let wide = (tileWidth ?? 360) >= 330
+  let tall = (tileHeight ?? 300) >= (wide ? 260 : 340)
+
   Column {
-    fill: width
-    weight: 1
-    gap: 3
+    fill: true
+    gap: 4
     padding: 5
-    scroll: true
     Text {
-      text: "Ур.${lesson.band} • ${lesson.rank} • Серия ${lesson.streak}д • ${lesson.xp} XP"
+      text: "Ур.${lesson.band} • ${lesson.rank}${wide ? " • Серия ${lesson.streak}д" : ""} • ${lesson.xp} XP"
       style: "label"
       maxLines: 1
       fill: width
     }
-    Text {
-      text: "${lesson.progress_bar} Цель ${lesson.daily_text} • Мастерство ${lesson.mastery_text} • Слов ${lesson.total_count}"
-      style: "label"
-      opacity: 0.7
-      maxLines: 1
-      fill: width
+    if tall {
+      Text {
+        text: wide ? "${lesson.progress_bar}  Цель ${lesson.daily_text} • Мастерство ${lesson.mastery_text}" : "Цель ${lesson.daily_text}"
+        style: "label"
+        maxLines: 1
+        fill: width
+      }
     }
     Column {
       fill: width
@@ -528,31 +531,51 @@ python3 "$d/engine.py"
       gap: 2
       padding: 6
       background: "surface"
+      scroll: true
       Text { text: "${lesson.word}" style: "title" maxLines: 1 }
-      Text { text: "${lesson.phonetic}" style: "label" opacity: 0.65 maxLines: 1 }
-      Text { text: "${lesson.translation}" opacity: 0.9 maxLines: 3 minLines: 1 }
-      Text { text: "${lesson.example}" style: "label" opacity: 0.65 maxLines: 2 }
+      if (lesson.phonetic ?? "") != "" { Text { text: lesson.phonetic; style: "label"; maxLines: 1 } }
+      Text { text: "${lesson.translation}"; maxLines: 3 }
+      if (lesson.example ?? "") != "" { Text { text: lesson.example; style: "label"; maxLines: 2 } }
+    }
+    if wide {
+      Row {
+        fill: width
+        gap: 4
+        Button { text: "${lesson.toggle_label}"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --toggle") }
+        Button { text: "Дальше"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --skip") }
+        Button { text: "Писать"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --quiz") }
+        Button { text: "День ${lesson.today_count}"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --today") }
+      }
+    } else {
+      Row {
+        fill: width
+        gap: 4
+        Button { text: "${lesson.toggle_label}"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --toggle") }
+        Button { text: "Дальше"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --skip") }
+      }
+      if tall {
+        Row {
+          fill: width
+          gap: 4
+          Button { text: "Писать"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --quiz") }
+          Button { text: "День ${lesson.today_count}"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --today") }
+        }
+      }
     }
     Row {
       fill: width
       gap: 4
-      Button { text: "${lesson.toggle_label}" fill: width weight: 1 onTap: { run("python3 ~/.cache/english-tutor/engine.py --toggle") } }
-      Button { text: "Писать" fill: width weight: 2 onTap: terminal("python3 ~/.cache/english-tutor/engine.py --quiz") }
-      Button { text: "Дальше" fill: width weight: 1 onTap: { run("python3 ~/.cache/english-tutor/engine.py --skip") } }
-      Button { text: "День ${lesson.today_count}" fill: width weight: 1 onTap: terminal("python3 ~/.cache/english-tutor/engine.py --today") }
+      Button { text: "Забыл"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --review again") }
+      Button { text: "Норм"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --review good") }
+      Button { text: "Легко"; fill: width; weight: 1; onTap: run("python3 ~/.cache/english-tutor/engine.py --review easy") }
     }
-    Row {
-      fill: width
-      gap: 4
-      Button { text: "Забыл" fill: width weight: 1 onTap: { run("python3 ~/.cache/english-tutor/engine.py --review again") } }
-      Button { text: "Норм" fill: width weight: 1 onTap: { run("python3 ~/.cache/english-tutor/engine.py --review good") } }
-      Button { text: "Легко" fill: width weight: 1 onTap: { run("python3 ~/.cache/english-tutor/engine.py --review easy") } }
-    }
-    Row {
-      fill: width
-      gap: 4
-      Button { text: "Статы" fill: width weight: 1 onTap: terminal("python3 ~/.cache/english-tutor/engine.py --stats") }
-      Button { text: "Сброс" fill: width weight: 1 onTap: terminal("python3 ~/.cache/english-tutor/engine.py --reset-confirm") }
+    if wide && tall {
+      Row {
+        fill: width
+        gap: 4
+        Button { text: "Статы"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --stats") }
+        Button { text: "Сброс"; fill: width; weight: 1; onTap: terminal("python3 ~/.cache/english-tutor/engine.py --reset-confirm") }
+      }
     }
   }
 }
