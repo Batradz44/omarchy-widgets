@@ -9,7 +9,7 @@ widget "ASCII Cyber Iris" {
   meta {
     owl: 23
     description: "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
-    version: "1.0.0"
+    version: "1.0.1"
     license: "MIT"
     category: "home"
   }
@@ -67,7 +67,7 @@ widget "ASCII Cyber Iris" {
   state autoSaver = true persist
   state saverThreshold = 25 persist
   state ecoFps = 10 persist
-  state activeFps = 24 persist
+  state activeFps = 20 persist
 
   let activePresetChars = charPreset == "binary" ? ".i|00" : (charPreset == "minimal" ? ".:o0@" : (charPreset == "blocks" ? "+=xX08%@" : (charPreset == "slash" ? "-/|\\+xX%" : (charPreset == "custom" ? customChars : ".:;i+=cxoX08%@"))))
   let safeStr = len(activePresetChars) > 0 ? activePresetChars : ".:;i+=cxoX08%@"
@@ -95,7 +95,7 @@ widget "ASCII Cyber Iris" {
   let cur = MODES[modeIdx]
   let animFast = shockAge < 0.75 || blinkAmt > 0.02 || len(fingers) > 0 || gyroBoost > 0.4
   let lowBat = bat.level != null && !bat.charging && bat.level <= saverThreshold
-  let saverActive = autoSaver && (modes.saver || lowBat)
+  let saverActive = modes.saver || (autoSaver && lowBat)
   let targetFps = saverActive ? ecoFps : (animFast ? min(60, activeFps + 12) : activeFps)
   let gyroOn = useGyro && mot.available
 
@@ -571,7 +571,7 @@ widget "ASCII Cyber Iris" {
               size: 14
               let cx = width / 2
               let cy = height / 2
-              let ic = alpha(#ffffff, 0.82)
+              let ic = alpha(foreground, 0.82)
               for i in range(8) {
                 rotate(i * 45, cx, cy) {
                   line(cx, cy - 5.9, cx, cy - 4.3, stroke: ic, width: 1.5, cap: round)
@@ -596,7 +596,7 @@ widget "ASCII Cyber Iris" {
               gap: 6
               weight: 1
               Box { width: 10; height: 2; background: cur.col }
-              Text { text: cur.name; fontSize: 11; fontWeight: 700; color: #ffffff; maxLines: 1; weight: 1 }
+              Text { text: cur.name; fontSize: 11; fontWeight: 700; color: foreground; maxLines: 1; weight: 1 }
             }
             Text { text: cur.code; font: mono; fontSize: 10; bold: true; color: cur.col; maxLines: 1 }
           }
@@ -1161,7 +1161,7 @@ widget "ASCII Cyber Iris" {
             autoSaver = true
             saverThreshold = 25
             ecoFps = 10
-            activeFps = 24
+            activeFps = 20
           }
           Text { text: "Reset defaults"; font: mono; fontSize: 12; bold: true; color: #cbd5e1; align: center; fill: width }
         }
