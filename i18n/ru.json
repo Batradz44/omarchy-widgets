@@ -5932,6 +5932,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/pinstripe": {
+      "name": "тонкая полоска",
+      "description": "Рабочий стол начала 2000-х: полосатые окна, которые можно двигать и убирать в док, гелевые кнопки, плеер из шлифованного металла и док, растущий под пальцем. В пару к меню приложений",
+      "source": {
+        "name": "pinstripe",
+        "description": "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
+      }
+    },
     "simonschubert/pixel": {
       "name": "пиксель",
       "description": "8-битный пейзаж, меняющийся со временем суток и погодой: батарея — сердечками, уведомления — монетами, а приложения — инвентарём",
@@ -6188,6 +6196,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/pinstripe": {
+      "name": "тонкая полоска",
+      "description": "Меню приложений как окно начала 2000-х: полосатый список или значки, самые нужные сверху, а под большим пальцем синяя гелевая полоса с буквами. В пару к экрану «тонкая полоска»",
+      "source": {
+        "name": "pinstripe",
+        "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
       }
     },
     "simonschubert/riffle": {

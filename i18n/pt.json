@@ -5932,6 +5932,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/pinstripe": {
+      "name": "risca de giz",
+      "description": "Um desktop do começo dos anos 2000: janelas listradas que você arrasta e guarda no dock, botões de gel, player de metal escovado e um dock que cresce sob o dedo. Combina com a gaveta de apps",
+      "source": {
+        "name": "pinstripe",
+        "description": "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
+      }
+    },
     "simonschubert/pixel": {
       "name": "pixel",
       "description": "Uma paisagem de 8 bits que segue o dia e o clima, com a bateria em corações, as notificações em moedas e seus apps como inventário",
@@ -6188,6 +6196,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/pinstripe": {
+      "name": "risca de giz",
+      "description": "Uma gaveta de apps como uma janela do começo dos anos 2000: lista listrada ou ícones, os mais usados no topo e uma barra de letras em gel azul junto ao polegar. Combina com a tela risca de giz",
+      "source": {
+        "name": "pinstripe",
+        "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
       }
     },
     "simonschubert/riffle": {

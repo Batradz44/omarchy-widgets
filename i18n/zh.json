@@ -5932,6 +5932,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/pinstripe": {
+      "name": "细条纹",
+      "description": "2000 年代初的桌面：可拖动、关闭、收进程序坞的条纹窗口，果冻按钮，拉丝金属播放器，以及在指尖下放大的程序坞。与细条纹应用抽屉相配",
+      "source": {
+        "name": "pinstripe",
+        "description": "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
+      }
+    },
     "simonschubert/pixel": {
       "name": "pixel",
       "description": "随日夜和天气变化的 8 位风景：电量是红心，通知是金币，你的应用是物品栏",
@@ -6188,6 +6196,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/pinstripe": {
+      "name": "细条纹",
+      "description": "像 2000 年代初桌面窗口的应用抽屉：所有应用排成条纹列表或图标，最常用的在工具栏，拇指旁是带字母的蓝色果冻滚动条。与细条纹主页相配",
+      "source": {
+        "name": "pinstripe",
+        "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
       }
     },
     "simonschubert/riffle": {

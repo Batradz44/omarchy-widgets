@@ -5932,6 +5932,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/pinstripe": {
+      "name": "Nadelstreifen",
+      "description": "Ein Desktop der frühen 2000er: gestreifte Fenster zum Ziehen und Ablegen im Dock, Gel-Knöpfe, ein Player aus gebürstetem Metall und ein Dock, das unter dem Finger wächst. Passt zum App-Drawer",
+      "source": {
+        "name": "pinstripe",
+        "description": "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
+      }
+    },
     "simonschubert/pixel": {
       "name": "pixel",
       "description": "Eine 8-Bit-Landschaft, die Tag und Wetter folgt, mit dem Akku als Herzen, Benachrichtigungen als Münzen und deinen Apps als Inventar",
@@ -6188,6 +6196,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/pinstripe": {
+      "name": "Nadelstreifen",
+      "description": "Ein App-Drawer wie ein Fenster der frühen 2000er: Apps als gestreifte Liste oder Symbole, die meistgenutzten oben und eine blaue Gel-Bildlaufleiste mit Buchstaben. Passt zum Face Nadelstreifen",
+      "source": {
+        "name": "pinstripe",
+        "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
       }
     },
     "simonschubert/riffle": {

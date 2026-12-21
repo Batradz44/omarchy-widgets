@@ -5932,6 +5932,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/pinstripe": {
+      "name": "garis halus",
+      "description": "Desktop awal 2000-an: jendela bergaris yang bisa digeser dan disimpan ke dock, tombol gel, pemutar logam sikat, dan dock yang membesar di bawah jari. Cocok dengan laci aplikasinya",
+      "source": {
+        "name": "pinstripe",
+        "description": "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
+      }
+    },
     "simonschubert/pixel": {
       "name": "pixel",
       "description": "Lanskap 8-bit yang mengikuti hari dan cuaca, dengan baterai sebagai hati, notifikasi sebagai koin, dan aplikasimu sebagai inventaris",
@@ -6188,6 +6196,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/pinstripe": {
+      "name": "garis halus",
+      "description": "Laci aplikasi seperti jendela awal 2000-an: daftar bergaris atau ikon, yang paling sering dipakai di atas, dan bilah huruf dari gel biru di dekat jempol. Cocok dengan tampilan garis halus",
+      "source": {
+        "name": "pinstripe",
+        "description": "An app drawer like an early 2000s desktop window: every app in a striped list or as icons, your most used in the toolbar, and a blue gel scrollbar of letters by your thumb. Matches the pinstripe face"
       }
     },
     "simonschubert/riffle": {
