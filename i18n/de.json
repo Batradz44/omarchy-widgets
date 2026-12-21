@@ -5412,6 +5412,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/grafite-bruto": {
+      "name": "Grafite Bruto",
+      "description": "Vier Seiten auf Portugiesisch: Wetter und Termine, lokale KI-Nutzung und Codex-Kontingente, Apps und Systemwerte, Terminal und Koi.",
+      "source": {
+        "name": "Grafite Bruto",
+        "description": "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi."
+      }
+    },
     "ghostonthe3rdfloor/app-drawer": {
       "name": "app-drawer",
       "description": "Ein sortierbarer App-Drawer als Homepage: Ordner, die du in den Drawer-Einstellungen verwaltest, einstellbare Hintergrundtransparenz, Suche und das Langdruck-Menü jeder App",
