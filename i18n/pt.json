@@ -5900,6 +5900,14 @@
         "description": "A quiet page: a thin clock, the day as a hairline, one line about the phone and your most used apps as plain words"
       }
     },
+    "simonschubert/neon-coast": {
+      "name": "costa neon",
+      "description": "Um passeio noturno synthwave: relógio cromado sobre um sol listrado, uma estrada que acelera com a sua música e um painel com tanque, fita, mensagens e apps. Combina com a gaveta de apps",
+      "source": {
+        "name": "neon coast",
+        "description": "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
+      }
+    },
     "simonschubert/omarchy": {
       "name": "omarchy",
       "description": "Uma sessão Omarchy: uma barra, janelas lado a lado, fastfetch, commits do quattro e seus apps",
@@ -6148,6 +6156,14 @@
       "source": {
         "name": "letters",
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
+      }
+    },
+    "simonschubert/neon-coast": {
+      "name": "costa neon",
+      "description": "Uma gaveta de apps como o rádio de um carro dos anos 80: teclas neon, os mais usados na pista rápida e um dial perto do polegar que sintoniza a letra. Combina com a página costa neon",
+      "source": {
+        "name": "neon coast",
+        "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
       }
     },
     "simonschubert/riffle": {

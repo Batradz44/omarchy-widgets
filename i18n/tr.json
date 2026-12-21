@@ -5900,6 +5900,14 @@
         "description": "A quiet page: a thin clock, the day as a hairline, one line about the phone and your most used apps as plain words"
       }
     },
+    "simonschubert/neon-coast": {
+      "name": "neon sahil",
+      "description": "Synthwave bir gece sürüşü: çizgili güneşin üstünde krom saat, müziğinle hızlanan yol ve yakıt, kaset, mesaj ve uygulamalarla bir gösterge paneli. Neon sahil uygulama çekmecesiyle uyumlu",
+      "source": {
+        "name": "neon coast",
+        "description": "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
+      }
+    },
     "simonschubert/omarchy": {
       "name": "omarchy",
       "description": "Bir Omarchy oturumu: bir çubuk, döşenmiş pencereler, fastfetch, quattro commit'leri ve uygulamaların",
@@ -6148,6 +6156,14 @@
       "source": {
         "name": "letters",
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
+      }
+    },
+    "simonschubert/neon-coast": {
+      "name": "neon sahil",
+      "description": "80'lerin araba radyosu gibi bir uygulama çekmecesi: neon tuşlar, en çok kullanılanlar sol şeritte ve başparmağının altında harfe ayarlanan bir kadran. Neon sahil sayfasıyla uyumlu",
+      "source": {
+        "name": "neon coast",
+        "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
       }
     },
     "simonschubert/riffle": {

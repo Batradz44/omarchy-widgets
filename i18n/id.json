@@ -5900,6 +5900,14 @@
         "description": "A quiet page: a thin clock, the day as a hairline, one line about the phone and your most used apps as plain words"
       }
     },
+    "simonschubert/neon-coast": {
+      "name": "pesisir neon",
+      "description": "Perjalanan malam synthwave: jam krom di atas matahari bergaris, jalan yang melaju bersama musikmu, dan dasbor berisi bensin, kaset, pesan, dan aplikasi. Serasi dengan laci aplikasinya",
+      "source": {
+        "name": "neon coast",
+        "description": "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
+      }
+    },
     "simonschubert/omarchy": {
       "name": "omarchy",
       "description": "Sesi Omarchy: bar, jendela tiling, fastfetch, commit quattro, dan aplikasimu",
@@ -6148,6 +6156,14 @@
       "source": {
         "name": "letters",
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
+      }
+    },
+    "simonschubert/neon-coast": {
+      "name": "pesisir neon",
+      "description": "Laci aplikasi seperti radio mobil 80-an: aplikasi jadi tombol neon, yang paling sering dipakai di jalur cepat, dan tuner di dekat jempol untuk mencari huruf. Serasi dengan pesisir neon",
+      "source": {
+        "name": "neon coast",
+        "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
       }
     },
     "simonschubert/riffle": {
