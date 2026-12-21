@@ -1680,6 +1680,14 @@
         "description": "Upcoming SpaceX launches, booster landings, dockings and splashdowns, with the webcast when one is on."
       }
     },
+    "jeboaa/labe": {
+      "name": "Labe",
+      "description": "此刻你头顶的银河、太阳、月亮和行星，像素画风格，配有装饰性星星和地平线上的朝拜方向。随指南针转动；点按可环顾四周。",
+      "source": {
+        "name": "Labe",
+        "description": "The Milky Way, Sun, Moon and planets over you now, as pixel art with decorative stars and the Qibla on the horizon. Turns with the compass; tap to look around."
+      }
+    },
     "jeboaa/magic-globe": {
       "name": "魔法地球仪",
       "description": "你的应用排列在一个可用手指转动的 3D 球上。松手后最前面的应用会移到中央；3 秒内点按即可打开。",
@@ -2352,6 +2360,14 @@
         "description": "Open Instagram only through this: 10 opens a day, a nudge every 10 minutes with the time it costs, better things to do, and a pixel buddy that cheers once you delete the app"
       }
     },
+    "mt0wa1ther/english-tutor": {
+      "name": "英语助教",
+      "description": "面向俄语使用者的英语单词：2500 个单词，间隔重复、双向拼写测验、难度等级和每日目标",
+      "source": {
+        "name": "english-tutor",
+        "description": "English words for Russian speakers: 2,500 words with spaced repetition, a typing quiz both ways, difficulty levels and daily goals"
+      }
+    },
     "mtolhuys/amp": {
       "name": "amp",
       "description": "Amp 编程代理：实时线程及其进展、用量池、近期活动，线程完成时发送通知",
@@ -2502,6 +2518,14 @@
       "source": {
         "name": "VPN traffic",
         "description": "Generic Android VPN interface status, live network speed and traffic totals."
+      }
+    },
+    "noambh-sec/circuits": {
+      "name": "电路板",
+      "description": "6x2 动态电路板展示（主板、GPU、MCU、SDR、DAC、电源），点阵与 ASCII 两种风格，带实时信号脉冲",
+      "source": {
+        "name": "circuits",
+        "description": "Animated 6x2 showcase of electronic boards (motherboard, GPU, MCU, SDR, DAC, PSU) in dot-matrix and ASCII styles with live signal pulses"
       }
     },
     "noor-shalaby/hijri-days-until": {
@@ -5842,6 +5866,14 @@
       "source": {
         "name": "koi garden",
         "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
+      }
+    },
+    "seanhsimpson/living-scripture": {
+      "name": "Living Scripture",
+      "description": "42 段配图 BSB 经文，每天轮换六次。自定义倒计时、快捷应用、通知，可选天气和活动。点按日期打开设置。",
+      "source": {
+        "name": "Living Scripture",
+        "description": "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."
       }
     },
     "sifi11/christmas-tree": {

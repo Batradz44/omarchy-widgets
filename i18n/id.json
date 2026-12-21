@@ -1680,6 +1680,14 @@
         "description": "Upcoming SpaceX launches, booster landings, dockings and splashdowns, with the webcast when one is on."
       }
     },
+    "jeboaa/labe": {
+      "name": "Labe",
+      "description": "Bima Sakti, Matahari, Bulan, dan planet di atasmu saat ini, dalam pixel art dengan bintang hiasan dan arah kiblat di cakrawala. Berputar mengikuti kompas; ketuk untuk melihat sekeliling.",
+      "source": {
+        "name": "Labe",
+        "description": "The Milky Way, Sun, Moon and planets over you now, as pixel art with decorative stars and the Qibla on the horizon. Turns with the compass; tap to look around."
+      }
+    },
     "jeboaa/magic-globe": {
       "name": "bola ajaib",
       "description": "Aplikasimu di bola 3D yang kamu putar dengan jari. Lepaskan dan aplikasi terdepan bergeser ke tengah; ketuk dalam 3 detik untuk membukanya.",
@@ -2352,6 +2360,14 @@
         "description": "Open Instagram only through this: 10 opens a day, a nudge every 10 minutes with the time it costs, better things to do, and a pixel buddy that cheers once you delete the app"
       }
     },
+    "mt0wa1ther/english-tutor": {
+      "name": "tutor bahasa inggris",
+      "description": "Kata bahasa Inggris untuk penutur bahasa Rusia: 2.500 kata dengan pengulangan berjarak, kuis mengetik dua arah, tingkat kesulitan, dan target harian",
+      "source": {
+        "name": "english-tutor",
+        "description": "English words for Russian speakers: 2,500 words with spaced repetition, a typing quiz both ways, difficulty levels and daily goals"
+      }
+    },
     "mtolhuys/amp": {
       "name": "amp",
       "description": "Agen coding Amp: thread live dan apa yang dikerjakannya, kolam pemakaian, aktivitas terbaru, dan notifikasi saat thread selesai",
@@ -2502,6 +2518,14 @@
       "source": {
         "name": "VPN traffic",
         "description": "Generic Android VPN interface status, live network speed and traffic totals."
+      }
+    },
+    "noambh-sec/circuits": {
+      "name": "sirkuit",
+      "description": "Pameran animasi 6x2 papan elektronik (motherboard, GPU, MCU, SDR, DAC, PSU) bergaya dot-matrix dan ASCII dengan denyut sinyal yang bergerak",
+      "source": {
+        "name": "circuits",
+        "description": "Animated 6x2 showcase of electronic boards (motherboard, GPU, MCU, SDR, DAC, PSU) in dot-matrix and ASCII styles with live signal pulses"
       }
     },
     "noor-shalaby/hijri-days-until": {
@@ -5842,6 +5866,14 @@
       "source": {
         "name": "koi garden",
         "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
+      }
+    },
+    "seanhsimpson/living-scripture": {
+      "name": "Living Scripture",
+      "description": "42 ayat BSB bergambar berganti enam kali sehari. Hitung mundur, aplikasi cepat, notifikasi, serta cuaca dan aktivitas opsional. Ketuk tanggal untuk pengaturan.",
+      "source": {
+        "name": "Living Scripture",
+        "description": "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."
       }
     },
     "sifi11/christmas-tree": {

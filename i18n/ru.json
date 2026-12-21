@@ -1680,6 +1680,14 @@
         "description": "Upcoming SpaceX launches, booster landings, dockings and splashdowns, with the webcast when one is on."
       }
     },
+    "jeboaa/labe": {
+      "name": "Labe",
+      "description": "Млечный Путь, Солнце, Луна и планеты над вами сейчас: пиксель-арт с декоративными звёздами и киблой на горизонте. Поворачивается по компасу; коснитесь, чтобы осмотреться.",
+      "source": {
+        "name": "Labe",
+        "description": "The Milky Way, Sun, Moon and planets over you now, as pixel art with decorative stars and the Qibla on the horizon. Turns with the compass; tap to look around."
+      }
+    },
     "jeboaa/magic-globe": {
       "name": "волшебный глобус",
       "description": "Ваши приложения на 3D-глобусе, который вращается пальцем. Отпустите — переднее приложение встанет в центр; нажмите в течение 3 секунд, чтобы открыть его.",
@@ -2352,6 +2360,14 @@
         "description": "Open Instagram only through this: 10 opens a day, a nudge every 10 minutes with the time it costs, better things to do, and a pixel buddy that cheers once you delete the app"
       }
     },
+    "mt0wa1ther/english-tutor": {
+      "name": "учитель английского",
+      "description": "Английские слова для говорящих по-русски: 2500 слов с интервальным повторением, письменный тренажёр в обе стороны, уровни сложности и дневные цели",
+      "source": {
+        "name": "english-tutor",
+        "description": "English words for Russian speakers: 2,500 words with spaced repetition, a typing quiz both ways, difficulty levels and daily goals"
+      }
+    },
     "mtolhuys/amp": {
       "name": "amp",
       "description": "Агент Amp: активные треды и что они делают, пулы использования, недавняя активность и уведомление, когда тред завершён",
@@ -2502,6 +2518,14 @@
       "source": {
         "name": "VPN traffic",
         "description": "Generic Android VPN interface status, live network speed and traffic totals."
+      }
+    },
+    "noambh-sec/circuits": {
+      "name": "платы",
+      "description": "Анимированная витрина 6x2 с электронными платами (материнская плата, GPU, MCU, SDR, DAC, блок питания) в точечном и ASCII-стиле, с бегущими сигналами",
+      "source": {
+        "name": "circuits",
+        "description": "Animated 6x2 showcase of electronic boards (motherboard, GPU, MCU, SDR, DAC, PSU) in dot-matrix and ASCII styles with live signal pulses"
       }
     },
     "noor-shalaby/hijri-days-until": {
@@ -5842,6 +5866,14 @@
       "source": {
         "name": "koi garden",
         "description": "Feed koi in a full-screen pixel art garden that follows the time of day and the weather from wttr.in. Find the hidden games: Koi Dive, Frog Crossing and Heron Flight."
+      }
+    },
+    "seanhsimpson/living-scripture": {
+      "name": "Living Scripture",
+      "description": "42 иллюстрированных отрывка из BSB сменяются шесть раз в день. Обратный отсчёт, быстрые приложения, уведомления, по желанию погода и активность. Настройки — по касанию даты.",
+      "source": {
+        "name": "Living Scripture",
+        "description": "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."
       }
     },
     "sifi11/christmas-tree": {
