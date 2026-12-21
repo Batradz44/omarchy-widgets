@@ -2,7 +2,7 @@ widget "model availability" {
   meta {
     owl: 19
     description: "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
-    version: "1.1"
+    version: "1.1.1"
     license: "MIT"
     category: "dev"
   }
@@ -178,21 +178,22 @@ widget "model availability" {
       rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
       themeCycle: "THEME"
       themeStd: "STANDARD"
-      themeLight: "EVA LIGHT"
-      themeDark: "EVA NIGHT"
+      themeLight: "PAPER"
+      themeDark: "AMBER"
       themeStdShort: "STD"
-      themeLightShort: "EVA-L"
-      themeDarkShort: "EVA-O"
-      evaSync: "SYNCHRO"
+      themeLightShort: "PAPER"
+      themeDarkShort: "AMBER"
+      evaSync: "SYNC"
       evaUnit: "UNIT KESTREL-04"
-      evaStatusPlate: "STATUS PLATE"
-      evaSynchroRatio: "SYNCHRO RATIO"
-      evaCountdown: "COUNTDOWN"
+      evaStatusPlate: "STATUS"
+      evaSynchroRatio: "AVAILABLE"
+      evaCountdown: "LAST CHECK"
+      evaNow: "NOW"
       evaConnectors: "CONNECTORS"
       evaWaveform: "WAVEFORM"
       evaHexField: "HEX FIELD"
-      evaField: "A.T. FIELD"
-      evaPatternBlue: "PATTERN BLUE"
+      evaField: "SLOT"
+      evaPatternBlue: "ENABLED"
       evaStandby: "STANDBY"
       evaCritical: "CRITICAL"
       evaActive: "ACTIVE"
@@ -364,21 +365,22 @@ widget "model availability" {
       rowCopyBad: (m, msg, desc) => "${m}: ${msg}\n${desc}"
       themeCycle: "ТЕМА"
       themeStd: "СТАНДАРТ"
-      themeLight: "EVA СВЕТ"
-      themeDark: "EVA НОЧЬ"
+      themeLight: "БУМАГА"
+      themeDark: "ЯНТАРЬ"
       themeStdShort: "СТД"
-      themeLightShort: "EVA-С"
-      themeDarkShort: "EVA-О"
+      themeLightShort: "БУМАГА"
+      themeDarkShort: "ЯНТАРЬ"
       evaSync: "СИНХРО"
       evaUnit: "UNIT KESTREL-04"
-      evaStatusPlate: "СТАТУС-ПЛАТА"
-      evaSynchroRatio: "СИНХРОНИЗАЦИЯ"
-      evaCountdown: "ОБРАТНЫЙ ОТСЧЁТ"
+      evaStatusPlate: "СТАТУС"
+      evaSynchroRatio: "ДОСТУПНО"
+      evaCountdown: "ПРОВЕРКА"
+      evaNow: "СЕЙЧАС"
       evaConnectors: "КОННЕКТОРЫ"
       evaWaveform: "ФОРМА СИГНАЛА"
       evaHexField: "HEX-ПОЛЕ"
-      evaField: "ПОЛЕ A.T."
-      evaPatternBlue: "СИНИЙ ШАБЛОН"
+      evaField: "СЛОТ"
+      evaPatternBlue: "ВКЛЮЧЁН"
       evaStandby: "ОЖИДАНИЕ"
       evaCritical: "КРИТИЧНО"
       evaActive: "АКТИВЕН"
@@ -424,8 +426,8 @@ widget "model availability" {
   state cfgOpen = false
 
   state page = 0 persist
-  // Colour scheme: 0 keeps the launcher theme, 1 is EVA light, 2 is the
-  // original EVA-UI amber-on-black treatment.
+  // Colour scheme: 0 keeps the launcher theme, 1 is paper (warm light),
+  // 2 is amber on black.
   state evaTheme = 0 persist
   state modelFilter = "all"
   state busy1 = 0
@@ -453,8 +455,8 @@ widget "model availability" {
   state historyAt2 = 0 persist
   state historyAt3 = 0 persist
 
-  // Palette: standard mode keeps the launcher colours; EVA light uses warm
-  // paper with ink and vermilion; EVA night matches the reference terminal.
+  // Palette: standard mode keeps the launcher colours; paper is warm
+  // with ink and vermilion; amber is a dark terminal.
   let evaMode = evaTheme == 1 ? 1 : evaTheme == 2 ? 2 : 0
   let evaOn = evaMode > 0
   let evaLight = evaMode == 1
@@ -3071,7 +3073,7 @@ if __name__ == "__main__":
             clip: true
             animate background: tween(300ms, "ease")
             Text { text: str.evaCountdown; font: mono; fontSize: 7; color: uiMuted; letterSpacing: 0.4; maxLines: 1 }
-            Text { text: !pOn ? str.evaStandby : pRun ? str.evaActive : pAge != null ? (pAge == "now" ? str.evaNominal : pAge) : str.noData; font: mono; fontSize: 8; bold: true; color: pRun ? uiYellow : pAge != null ? uiGreen : uiMuted; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
+            Text { text: !pOn ? str.evaStandby : pRun ? str.evaActive : pAge != null ? (pAge == "now" ? str.evaNow : pAge) : str.noData; font: mono; fontSize: 8; bold: true; color: pRun ? uiYellow : pAge != null ? uiGreen : uiMuted; letterSpacing: 0.2; maxLines: 1; animate color: tween(300ms, "ease") }
           }
           Column {
             weight: 1

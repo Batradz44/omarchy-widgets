@@ -52,20 +52,22 @@ the widget, and the helper does not write keys to disk or logs.
 ## Themes
 
 Tap the theme button on the tile header or the full-screen header to cycle
-through the launcher's Standard theme, **EVA Light** and **EVA Night**. The EVA
-themes restyle both views after the UNIT KESTREL-04 tactical monitor: status
-plate, synchro ratio, countdown, A.T. field, waveform, hex field, animated
-connectors and system map, radar sweep, pulses and scanlines. Animation runs
-only in the open full-screen view; the home tile stays static.
+through the launcher's Standard theme, **Paper** (warm and light) and **Amber**
+(amber on black). Animation runs only in the open full-screen view; the home
+tile stays static.
 
 ## Changelog
 
+### 1.1.1
+
+- Renamed the themes to Paper and Amber, and gave the status plates plain
+  labels: status, available, last check and slot.
+
 ### 1.1
 
-- Added switchable Standard, EVA Light and EVA Night themes.
-- Added tactical EVA chrome: UNIT KESTREL-04, status plate, synchro ratio,
-  countdown, A.T. field, hex field, waveform, connectors, system map, radar
-  sweep, pulses and scanlines.
+- Added switchable Standard, light and dark themes.
+- Added status plates, a waveform, connectors, an animated system map, a radar
+  sweep, pulses and scanlines to the full-screen view.
 - Compacted the full-screen header and status plates so the availability,
   latency and model sections sit higher on screen.
 - Kept the three slots, English/Russian localization, helper protocol, cache
