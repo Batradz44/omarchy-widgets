@@ -1,0 +1,6 @@
+# The store's wallpapers, best first, with their Elo, as tools/rank.py --wallpapers rates them; CI publishes
+# them in this order after order.txt's pins, and puts wallpapers not in it yet in the middle.
+# Generated, don't edit.
+simonschubert/event-horizon  # 1666
+simonschubert/rainy-window  # 1553
+simonschubert/fireflies  # 1281
