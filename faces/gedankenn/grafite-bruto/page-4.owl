@@ -6,6 +6,7 @@ face "Terminal and koi" {
   source modes = android.modes
   padding: 0
 
+  // The pond is simonschubert/koi-pond (MIT), under a terminal.
   // Pixel-art koi in theme colors. A Canvas keeps nothing between frames, so
   // every koi is a function of `time`: the head swims a path, and the body is
   // drawn where the head was a moment ago, as blocky discs on a pixel grid.
@@ -329,5 +330,6 @@ face "Terminal and koi" {
       }
     }
   }
+  Spacer { height: screenInset }
 }
 }

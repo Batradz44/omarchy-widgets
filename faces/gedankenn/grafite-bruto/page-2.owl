@@ -104,10 +104,11 @@ PY
   """) every 30m json timeout 25s optional
 
   // Codex, from the live usage the ChatGPT account behind `codex login` reports: both windows, fresh.
+  // The request follows hermes-os/glasshaus (MIT).
   // The last good answer stays in ~/.cache, so a failed fetch shows the old numbers rather than nothing.
   source codex = cmd("""
     a=$(tr -d '\n' 2>/dev/null < "${CODEX_HOME:-$HOME/.codex}/auth.json")
-    c=~/.cache/arasaka-codex-usage.json
+    c=~/.cache/grafite-bruto-codex-usage.json
     mkdir -p ~/.cache
     t=$(printf '%s' "$a" | grep -o '"access_token" *: *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
     u=$(printf '%s' "$a" | grep -o '"account_id" *: *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
@@ -273,6 +274,7 @@ PY
       Text { text: "03 APPS"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }
       Text { text: "04 TERM"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }
     }
+    Spacer { height: screenInset }
   }
 
   screen {

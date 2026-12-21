@@ -198,6 +198,7 @@ face "Apps and system" {
       Text { text: "03 APPS"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: "#0C0D0D"; background: hot }
       Text { text: "04 TERM"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }
     }
+    Spacer { height: screenInset }
   }
 
   screen {
