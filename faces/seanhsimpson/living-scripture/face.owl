@@ -1,5 +1,5 @@
 face "Living Scripture" {
-  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1"; license: "MIT"; category: "time" }
+  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1.1"; license: "MIT"; category: "time" }
   // Scripture from the Berean Standard Bible (BSB), public domain.
   edge: true
   statusBar: false
@@ -292,7 +292,7 @@ face "Living Scripture" {
         }
       }
       Rule {}
-      Input { placeholder: "Search the web"; clear: true; onSubmit: if trim(value) != "" { url("https://www.google.com/search?q=${enc(value)}") } }
+      Input { placeholder: "Search the web"; color: fg; clear: true; onSubmit: if trim(value) != "" { url("https://www.google.com/search?q=${enc(value)}") } }
       Spacer { height: screenInset }
     }
   }
