@@ -7,7 +7,7 @@ widget "air" {
   meta {
     owl: 19
     description: "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "world"
   }
@@ -17,7 +17,7 @@ widget "air" {
   strings {
     en {
       searching: "searching…"; screenTitle: "Air quality"; airQuality: "AIR QUALITY"
-      noData: "no data"; mainPrefix: "main"; aboveWho: "× WHO"; allNorm: "all pollutants within WHO limits"
+      noData: "no data"; mainPrefix: "main"; aboveWho: "× WHO"; allNorm: "all within WHO limits"
       noConnection: "no connection"; loading: "loading…"; cleanAir: "clean air"; moderate: "moderate"
       sensitive: "unhealthy for sensitive"; unhealthy: "unhealthy"; veryUnhealthy: "very unhealthy"; hazardous: "hazardous"
       sourceUnavailable: "source unavailable"; requesting: "requesting data…"; updated: "updated"; noConnectionTo: "no connection to Open-Meteo"
@@ -49,7 +49,7 @@ widget "air" {
   state langMode = "auto" persist
   let en = {
     searching: "searching…"; screenTitle: "Air quality"; airQuality: "AIR QUALITY"
-    noData: "no data"; mainPrefix: "main"; aboveWho: "× WHO"; allNorm: "all pollutants within WHO limits"
+    noData: "no data"; mainPrefix: "main"; aboveWho: "× WHO"; allNorm: "all within WHO limits"
     noConnection: "no connection"; loading: "loading…"; cleanAir: "clean air"; moderate: "moderate"
     sensitive: "unhealthy for sensitive"; unhealthy: "unhealthy"; veryUnhealthy: "very unhealthy"; hazardous: "hazardous"
     sourceUnavailable: "source unavailable"; requesting: "requesting data…"; updated: "updated"; noConnectionTo: "no connection to Open-Meteo"
