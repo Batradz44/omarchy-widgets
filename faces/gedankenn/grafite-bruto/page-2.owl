@@ -257,7 +257,7 @@ PY
       }
       for a in take(filter(agents.installed ?? [],a => lower(a.bin) != "grok"),5) key a.key {
         Row { align: center; gap: 4; padding: 6; border: 2; borderColor: "#505255"; onTap: open(a.key)
-          Image { src: a.icon; size: 16; tint: ink; label: a.name }
+          Image { src: replace(a.icon, "icon:", "mask:"); size: 16; tint: ink; label: a.name }
           Text { text: upper(a.bin); weight: 1; fontSize: 11; bold: true; color: ink; maxLines: 1 }
         }
       }

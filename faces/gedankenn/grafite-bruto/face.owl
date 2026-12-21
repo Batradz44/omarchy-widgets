@@ -1,5 +1,5 @@
 face "Grafite Bruto" {
-  meta { owl: 27; version: "1.0.1"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
+  meta { owl: 27; version: "1.0.2"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
   padding: 0
   statusBar: false
   source now = clock every 1m
@@ -36,6 +36,11 @@ face "Grafite Bruto" {
   let cur = wx != null && wx.ok ? wx.out.current_condition[0] : null
 
   let desk = find(apps ?? [], a => contains(a.package,"clock") || contains(lower(a.name),"relógio"))
+
+  // How many events and notifications fit above the labels, by the page's height.
+  let room = (tileHeight ?? 900) - screenInset
+  let maxEvents = room >= 738 ? 3 : room >= 704 ? 2 : 1
+  let maxNotes = room >= 832 ? 3 : room >= 785 ? 2 : 1
 
   let ink = "#B9B9B2"
   let paper = "#101112"
@@ -122,7 +127,7 @@ face "Grafite Bruto" {
     } else if len(cal.events) == 0 {
       Text { text: "Agenda livre   +"; color: ink; padding: 8; onTap: calendar("open") }
     } else {
-      for e in take(filter(cal.events, e => find(cal.events, d => d.start == e.start && d.end == e.end && d.title == e.title && d.allDay == e.allDay).id == e.id),3) key e.id {
+      for e in take(filter(cal.events, e => find(cal.events, d => d.start == e.start && d.end == e.end && d.title == e.title && d.allDay == e.allDay).id == e.id),maxEvents) key e.id {
         Row { fill: width; gap: 9; align: center; onTap: calendar("open",e)
           Text { text: fmtTime(e.start,e.allDay ? "dd/MM" : "dd/MM HH:mm"); color: "#0C0D0D"; background: hot; padding: 5; fontSize: 12; bold: true }
           Text { text: e.title != "" ? e.title : "Sem título"; color: ink; weight: 1; maxLines: 1; fontSize: 14; font: sans; bold: true }
@@ -135,10 +140,11 @@ face "Grafite Bruto" {
     } else if len(n.items) == 0 {
       Text { text: "Sem novos avisos"; color: ink; padding: 8 }
     } else {
-      for m in take(n.items,3) key m.key {
+      for m in take(n.items,maxNotes) key m.key {
         Row { fill: width; gap: 9; align: center
           Row { weight: 1; gap: 10; align: center; onTap: notification("open",m.key)
-            Image { src: m.icon; size: 26; tint: ink; label: m.app }
+            let owner = find(apps ?? [], a => a.package == m.package)
+            Image { src: owner != null ? "mask:a:${owner.key}" : m.icon; size: 26; tint: owner != null ? ink : null; label: m.app }
             Column { weight: 1
               Text { text: m.title != "" ? m.title : m.app; color: ink; bold: true; fontSize: 14; font: sans; maxLines: 1 }
               Text { text: m.text; color: ink; fontSize: 12; font: sans; maxLines: 1 }

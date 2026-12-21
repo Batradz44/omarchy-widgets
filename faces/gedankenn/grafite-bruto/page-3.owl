@@ -131,7 +131,7 @@ face "Apps and system" {
     Grid { columns: 4; gap: 5
       for a in take(sortBy(apps ?? [], a => -(a.score ?? 0)),12) key a.key {
         Column { align: center; gap: 5; padding: [3,6]; border: 2; borderColor: "#505255"; onTap: androidApp(a.key)
-          Image { src: a.icon; size: 30; tint: ink; label: a.name }
+          Image { src: "mask:a:${a.key}"; size: 30; tint: ink; label: a.name }
           Text { text: a.name; font: sans; fontSize: 12; bold: true; color: ink; maxLines: 1 }
         }
       }
