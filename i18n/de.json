@@ -6214,5 +6214,31 @@
         "description": "Cassette deck faceplate: clock, VU meters, fader, keys"
       }
     }
+  },
+  "wallpapers": {
+    "simonschubert/event-horizon": {
+      "name": "ereignishorizont",
+      "description": "Ein schwarzes Loch, um das sich eine glühende Scheibe dreht, heißer während das Handy lädt",
+      "source": {
+        "name": "event horizon",
+        "description": "A black hole with a glowing disk turning around it, hotter while the phone charges"
+      }
+    },
+    "simonschubert/fireflies": {
+      "name": "glühwürmchen",
+      "description": "Glühwürmchen über einer nebligen Waldlichtung, die bei Musik im Takt miteinander blinken",
+      "source": {
+        "name": "fireflies",
+        "description": "Fireflies over a misty forest clearing, blinking together while music plays"
+      }
+    },
+    "simonschubert/rainy-window": {
+      "name": "verregnetes fenster",
+      "description": "Regen läuft nachts ein Fenster hinunter, dahinter die Farben deines Themes als Lichter der Stadt",
+      "source": {
+        "name": "rainy window",
+        "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    }
   }
 }

@@ -6214,5 +6214,31 @@
         "description": "Cassette deck faceplate: clock, VU meters, fader, keys"
       }
     }
+  },
+  "wallpapers": {
+    "simonschubert/event-horizon": {
+      "name": "horizonte de eventos",
+      "description": "Um buraco negro com um disco brilhante girando ao redor, mais quente enquanto o celular carrega",
+      "source": {
+        "name": "event horizon",
+        "description": "A black hole with a glowing disk turning around it, hotter while the phone charges"
+      }
+    },
+    "simonschubert/fireflies": {
+      "name": "vaga-lumes",
+      "description": "Vaga-lumes sobre uma clareira enevoada na floresta, piscando juntos enquanto toca música",
+      "source": {
+        "name": "fireflies",
+        "description": "Fireflies over a misty forest clearing, blinking together while music plays"
+      }
+    },
+    "simonschubert/rainy-window": {
+      "name": "janela chuvosa",
+      "description": "Chuva escorrendo por uma janela à noite, com as cores do seu tema como luzes da cidade ao fundo",
+      "source": {
+        "name": "rainy window",
+        "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    }
   }
 }

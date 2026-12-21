@@ -6214,5 +6214,31 @@
         "description": "Cassette deck faceplate: clock, VU meters, fader, keys"
       }
     }
+  },
+  "wallpapers": {
+    "simonschubert/event-horizon": {
+      "name": "事件视界",
+      "description": "黑洞周围有发光的圆盘旋转，手机充电时更加炽热",
+      "source": {
+        "name": "event horizon",
+        "description": "A black hole with a glowing disk turning around it, hotter while the phone charges"
+      }
+    },
+    "simonschubert/fireflies": {
+      "name": "萤火虫",
+      "description": "雾气弥漫的林间空地上的萤火虫，播放音乐时一起闪烁",
+      "source": {
+        "name": "fireflies",
+        "description": "Fireflies over a misty forest clearing, blinking together while music plays"
+      }
+    },
+    "simonschubert/rainy-window": {
+      "name": "雨窗",
+      "description": "夜晚雨水顺着窗户流下，窗外是主题配色的城市灯光",
+      "source": {
+        "name": "rainy window",
+        "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    }
   }
 }

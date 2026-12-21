@@ -6214,5 +6214,31 @@
         "description": "Cassette deck faceplate: clock, VU meters, fader, keys"
       }
     }
+  },
+  "wallpapers": {
+    "simonschubert/event-horizon": {
+      "name": "olay ufku",
+      "description": "Çevresinde parlayan bir disk dönen kara delik; telefon şarj olurken daha da kızışır",
+      "source": {
+        "name": "event horizon",
+        "description": "A black hole with a glowing disk turning around it, hotter while the phone charges"
+      }
+    },
+    "simonschubert/fireflies": {
+      "name": "ateş böcekleri",
+      "description": "Sisli bir orman açıklığında ateş böcekleri; müzik çalarken hep birlikte yanıp sönerler",
+      "source": {
+        "name": "fireflies",
+        "description": "Fireflies over a misty forest clearing, blinking together while music plays"
+      }
+    },
+    "simonschubert/rainy-window": {
+      "name": "yağmurlu pencere",
+      "description": "Gece pencereden süzülen yağmur, arkasında temanızın renklerinde şehir ışıkları",
+      "source": {
+        "name": "rainy window",
+        "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    }
   }
 }
