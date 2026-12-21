@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-cyber-iris": {
+      "name": "ASCII-Cyber-Iris",
+      "description": "Transparentes 3D-ASCII-Cyberpunk-Auge mit 8 eigenen geometrischen Iris-Designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), Blick und Drehung per Gyro und Einstellungen.",
+      "source": {
+        "name": "ASCII Cyber Iris",
+        "description": "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
+      }
+    },
     "aikudev/ascii-music": {
       "name": "ASCII-Musik",
       "description": "Farbiger ASCII-Musikplayer mit Live-Cover oder drehender Schallplatte, animiertem Equalizer, Spulen und Steuerung, Neigungseffekt, Regen und Energiesparoptionen.",
@@ -568,6 +576,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "ciugiu/immich-memories": {
+      "name": "immich-Erinnerungen",
+      "description": "Deine Immich-Fotos: die Erinnerungen von heute, sonst zufällige. Tippen für das nächste. Braucht Linux (curl) und einen API-Schlüssel; zum Öffnen in der App Immich 1.136+.",
+      "source": {
+        "name": "immich memories",
+        "description": "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
+      }
+    },
     "cmw-max/brook-trout": {
       "name": "bachsaibling",
       "description": "Ein rauschender Gebirgsbach mit Pixel-Bachsaiblingen, moosigen Felsen und einem umgestürzten Ast. Tippen lässt eine Eintagsfliege fallen, nach der sie aufsteigen",
@@ -726,6 +742,14 @@
       "source": {
         "name": "hootling",
         "description": "A pixel owl virtual pet: feed, play, clean, bathe and cure it. Earn coins, xp and badges; buy treats, outfits, homes, toys and decor, and hatch animal friends to keep it company"
+      }
+    },
+    "djoystick/model-status-monitor": {
+      "name": "Modellverfügbarkeit",
+      "description": "Verfügbarkeit und TTFT von Modellen bei bis zu drei OpenAI-kompatiblen API-Anbietern überwachen; jeder Platz hat eigene Base URL, Schlüssel und Threads",
+      "source": {
+        "name": "model availability",
+        "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
     "doodlewhale/auto-theme-switcher": {
@@ -4652,10 +4676,10 @@
     },
     "mp5k/cube-timer": {
       "name": "würfeltimer",
-      "description": "Ein Timer für den Zauberwürfel: 15 s Inspektion, 3D-Scrambles, Statistik, Farbthemen und Training für Cross, F2L, OLL und PLL mit animierten, austauschbaren Algorithmen, Zufallstrainer und PLL-Quiz",
+      "description": "Ein Timer für den Zauberwürfel: 15 s Inspektion, 3D-Scrambles, Statistiken, Farbthemen, Training für Cross, F2L, OLL und PLL mit animierten Algorithmen, ein PLL-Quiz und Weihnachtsschmuck im Dezember",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, practice for cross, F2L, OLL and PLL with animated algorithms, a PLL quiz, and holiday decorations in December"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5978,6 +6002,14 @@
       "source": {
         "name": "Holo Engine",
         "description": "Modular fullscreen sci-fi holographic face with 8 interactive modes (Clock, Phantom, Singularity, Swarm, Terra, Reactor, Orbital, Cube), 10 themes & 3D gyroscope."
+      }
+    },
+    "v-yagutkin/phosphor": {
+      "name": "PHOSPHOR",
+      "description": "Industriewüste und verschneite Stadt mit Katzen, Lieblings-Apps, gruppierten Benachrichtigungen, einem Zwei-Wochen-Planer und Systemsteuerung.",
+      "source": {
+        "name": "PHOSPHOR",
+        "description": "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."
       }
     },
     "virrann/daily-learning": {

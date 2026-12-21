@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-cyber-iris": {
+      "name": "ASCII-кибер-радужка",
+      "description": "Прозрачный 3D ASCII-глаз в стиле киберпанк с 8 собственными геометрическими радужками (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), взглядом и вращением от гироскопа и настройками.",
+      "source": {
+        "name": "ASCII Cyber Iris",
+        "description": "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
+      }
+    },
     "aikudev/ascii-music": {
       "name": "ASCII-музыка",
       "description": "Цветной ASCII-плеер с живой обложкой альбома или крутящимся винилом, анимированным эквалайзером, перемоткой и управлением, эффектом наклона, дождём и экономией батареи.",
@@ -568,6 +576,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "ciugiu/immich-memories": {
+      "name": "воспоминания immich",
+      "description": "Ваши фото из Immich: воспоминания этого дня, иначе случайные. Нажмите для следующего. Нужны Linux (curl) и API-ключ; открыть в приложении можно с Immich 1.136+.",
+      "source": {
+        "name": "immich memories",
+        "description": "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
+      }
+    },
     "cmw-max/brook-trout": {
       "name": "ручьевая форель",
       "description": "Бурный горный ручей с пиксельной форелью, замшелыми валунами и упавшей веткой. Коснитесь, чтобы бросить подёнку, и рыбы поднимутся за ней",
@@ -726,6 +742,14 @@
       "source": {
         "name": "hootling",
         "description": "A pixel owl virtual pet: feed, play, clean, bathe and cure it. Earn coins, xp and badges; buy treats, outfits, homes, toys and decor, and hatch animal friends to keep it company"
+      }
+    },
+    "djoystick/model-status-monitor": {
+      "name": "доступность моделей",
+      "description": "Следит за доступностью и TTFT моделей у трёх OpenAI-совместимых API-провайдеров; у каждого слота свои Base URL, ключ и потоки",
+      "source": {
+        "name": "model availability",
+        "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
     "doodlewhale/auto-theme-switcher": {
@@ -4652,10 +4676,10 @@
     },
     "mp5k/cube-timer": {
       "name": "таймер кубика",
-      "description": "Таймер для кубика Рубика: 15 с осмотра, скрамблы в 3D, статистика, цветовые темы и тренировка креста, F2L, OLL и PLL с анимированными сменными алгоритмами, случайный тренажёр и викторина PLL",
+      "description": "Таймер для кубика Рубика: 15 с осмотра, 3D-скрамблы, статистика, цветовые темы, тренировка креста, F2L, OLL и PLL с анимированными алгоритмами, PLL-викторина и новогодние украшения в декабре",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, practice for cross, F2L, OLL and PLL with animated algorithms, a PLL quiz, and holiday decorations in December"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5978,6 +6002,14 @@
       "source": {
         "name": "Holo Engine",
         "description": "Modular fullscreen sci-fi holographic face with 8 interactive modes (Clock, Phantom, Singularity, Swarm, Terra, Reactor, Orbital, Cube), 10 themes & 3D gyroscope."
+      }
+    },
+    "v-yagutkin/phosphor": {
+      "name": "PHOSPHOR",
+      "description": "Индустриальная пустыня и заснеженный город с котами, любимые приложения, сгруппированные уведомления, планер на две недели и системные настройки.",
+      "source": {
+        "name": "PHOSPHOR",
+        "description": "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."
       }
     },
     "virrann/daily-learning": {

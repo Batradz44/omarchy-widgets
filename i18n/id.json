@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-cyber-iris": {
+      "name": "iris siber ASCII",
+      "description": "Mata cyberpunk ASCII 3D transparan dengan 8 desain iris geometris orisinal (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), tatapan dan putaran lewat giroskop, serta pengaturan.",
+      "source": {
+        "name": "ASCII Cyber Iris",
+        "description": "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
+      }
+    },
     "aikudev/ascii-music": {
       "name": "musik ASCII",
       "description": "Pemutar musik ASCII penuh warna dengan sampul album langsung atau piringan berputar, ekualizer animasi, geser posisi dan kontrol, efek kemiringan, hujan, dan penghemat baterai.",
@@ -568,6 +576,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "ciugiu/immich-memories": {
+      "name": "kenangan immich",
+      "description": "Foto Immich-mu: kenangan hari ini, kalau tidak ada foto acak. Ketuk untuk berikutnya. Perlu Linux (curl) dan kunci API; membuka di aplikasi perlu Immich 1.136+.",
+      "source": {
+        "name": "immich memories",
+        "description": "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
+      }
+    },
     "cmw-max/brook-trout": {
       "name": "ikan trout sungai",
       "description": "Sungai gunung yang deras dengan ikan trout pixel art, batu berlumut, dan dahan tumbang. Ketuk untuk menjatuhkan lalat capung yang akan mereka santap di permukaan",
@@ -726,6 +742,14 @@
       "source": {
         "name": "hootling",
         "description": "A pixel owl virtual pet: feed, play, clean, bathe and cure it. Earn coins, xp and badges; buy treats, outfits, homes, toys and decor, and hatch animal friends to keep it company"
+      }
+    },
+    "djoystick/model-status-monitor": {
+      "name": "ketersediaan model",
+      "description": "Pantau ketersediaan dan TTFT model di hingga tiga penyedia API yang kompatibel dengan OpenAI; tiap slot punya Base URL, kunci, dan thread sendiri",
+      "source": {
+        "name": "model availability",
+        "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
     "doodlewhale/auto-theme-switcher": {
@@ -4652,10 +4676,10 @@
     },
     "mp5k/cube-timer": {
       "name": "timer kubus",
-      "description": "Timer kubus Rubik: inspeksi 15 dtk, acakan 3D, statistik, tema warna, dan latihan cross, F2L, OLL, dan PLL dengan algoritma beranimasi yang bisa diganti, pelatih acak, dan kuis PLL",
+      "description": "Timer kubus Rubik: inspeksi 15 dtk, acakan 3D, statistik, tema warna, latihan cross, F2L, OLL dan PLL dengan algoritma beranimasi, kuis PLL, dan hiasan Natal di bulan Desember",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, practice for cross, F2L, OLL and PLL with animated algorithms, a PLL quiz, and holiday decorations in December"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5978,6 +6002,14 @@
       "source": {
         "name": "Holo Engine",
         "description": "Modular fullscreen sci-fi holographic face with 8 interactive modes (Clock, Phantom, Singularity, Swarm, Terra, Reactor, Orbital, Cube), 10 themes & 3D gyroscope."
+      }
+    },
+    "v-yagutkin/phosphor": {
+      "name": "PHOSPHOR",
+      "description": "Gurun industri dan kota bersalju dengan kucing, aplikasi favorit, notifikasi berkelompok, agenda dua minggu, dan kontrol sistem.",
+      "source": {
+        "name": "PHOSPHOR",
+        "description": "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."
       }
     },
     "virrann/daily-learning": {

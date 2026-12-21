@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-cyber-iris": {
+      "name": "ASCII 赛博虹膜",
+      "description": "透明的 3D ASCII 赛博朋克之眼，8 种原创几何虹膜（Aperture、Target Lock、Hex Reactor、Chronos、Prism Star、Radar），陀螺仪控制视线和旋转，并可设置。",
+      "source": {
+        "name": "ASCII Cyber Iris",
+        "description": "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
+      }
+    },
     "aikudev/ascii-music": {
       "name": "ASCII 音乐",
       "description": "全彩 ASCII 音乐播放器：实时专辑封面或旋转黑胶、动画均衡器、进度拖动与播放控制、倾斜效果、雨滴动画和省电设置。",
@@ -568,6 +576,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "ciugiu/immich-memories": {
+      "name": "immich 回忆",
+      "description": "你的 Immich 照片：今天的回忆，没有则随机显示。轻点换下一张。需要 Linux（curl）和 API 密钥；在应用中打开需要 Immich 1.136+。",
+      "source": {
+        "name": "immich memories",
+        "description": "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
+      }
+    },
     "cmw-max/brook-trout": {
       "name": "溪鳟",
       "description": "奔流的山间溪水，有像素风溪鳟、长满青苔的巨石和倒下的树枝。轻点投下一只蜉蝣，它们会浮上来吃",
@@ -726,6 +742,14 @@
       "source": {
         "name": "hootling",
         "description": "A pixel owl virtual pet: feed, play, clean, bathe and cure it. Earn coins, xp and badges; buy treats, outfits, homes, toys and decor, and hatch animal friends to keep it company"
+      }
+    },
+    "djoystick/model-status-monitor": {
+      "name": "模型可用性",
+      "description": "监测最多三个兼容 OpenAI 的 API 服务商上模型的可用性和 TTFT；每个槽位有自己的 Base URL、密钥和线程数",
+      "source": {
+        "name": "model availability",
+        "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
     "doodlewhale/auto-theme-switcher": {
@@ -4652,10 +4676,10 @@
     },
     "mp5k/cube-timer": {
       "name": "魔方计时器",
-      "description": "魔方计时器：15 秒观察、3D 打乱、统计、配色主题，以及十字、F2L、OLL 和 PLL 练习，带可替换的动画公式、随机训练和 PLL 识别测验",
+      "description": "魔方计时器：15 秒观察、3D 打乱、统计、配色主题，带动画公式的十字、F2L、OLL 和 PLL 练习，PLL 测验，以及 12 月的节日装饰",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, practice for cross, F2L, OLL and PLL with animated algorithms, a PLL quiz, and holiday decorations in December"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5978,6 +6002,14 @@
       "source": {
         "name": "Holo Engine",
         "description": "Modular fullscreen sci-fi holographic face with 8 interactive modes (Clock, Phantom, Singularity, Swarm, Terra, Reactor, Orbital, Cube), 10 themes & 3D gyroscope."
+      }
+    },
+    "v-yagutkin/phosphor": {
+      "name": "PHOSPHOR",
+      "description": "带猫的工业沙漠和雪城场景、常用应用、分组通知、两周计划表和系统控制。",
+      "source": {
+        "name": "PHOSPHOR",
+        "description": "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."
       }
     },
     "virrann/daily-learning": {

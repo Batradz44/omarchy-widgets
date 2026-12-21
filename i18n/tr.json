@@ -88,6 +88,14 @@
         "description": "Solar activity in pixel art: sunspots, flares, solar wind flow toward Earth and geomagnetic storms"
       }
     },
+    "aikudev/ascii-cyber-iris": {
+      "name": "ASCII siber iris",
+      "description": "8 özgün geometrik iris tasarımlı (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar) şeffaf 3B ASCII siberpunk göz; jiroskopla bakış ve dönüş, ayarlar.",
+      "source": {
+        "name": "ASCII Cyber Iris",
+        "description": "Transparent 3D ASCII cyberpunk eye with 8 original geometric iris designs (Aperture, Target Lock, Hex Reactor, Chronos, Prism Star, Radar), gyro gaze & rotation, and settings."
+      }
+    },
     "aikudev/ascii-music": {
       "name": "ASCII müzik",
       "description": "Canlı albüm kapağı veya dönen plakla renkli ASCII müzik çalar: animasyonlu ekolayzer, ileri sarma ve kontroller, eğim efekti, yağmur ve pil tasarrufu ayarları.",
@@ -568,6 +576,14 @@
         "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
       }
     },
+    "ciugiu/immich-memories": {
+      "name": "immich anıları",
+      "description": "Immich fotoğrafların: bugünün anıları, yoksa rastgele fotoğraflar. Sonraki için dokun. Linux (curl) ve API anahtarı gerekir; uygulamada açmak için Immich 1.136+.",
+      "source": {
+        "name": "immich memories",
+        "description": "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
+      }
+    },
     "cmw-max/brook-trout": {
       "name": "dere alabalığı",
       "description": "Piksel alabalıklar, yosunlu kayalar ve devrilmiş bir dalla coşkun bir dağ deresi. Dokununca bir mayıs sineği düşer, balıklar yemek için yüzeye çıkar",
@@ -726,6 +742,14 @@
       "source": {
         "name": "hootling",
         "description": "A pixel owl virtual pet: feed, play, clean, bathe and cure it. Earn coins, xp and badges; buy treats, outfits, homes, toys and decor, and hatch animal friends to keep it company"
+      }
+    },
+    "djoystick/model-status-monitor": {
+      "name": "model erişilebilirliği",
+      "description": "OpenAI uyumlu en fazla üç API sağlayıcısında modellerin erişilebilirliğini ve TTFT'sini izler; her yuvanın kendi Base URL'si, anahtarı ve iş parçacıkları var",
+      "source": {
+        "name": "model availability",
+        "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
     "doodlewhale/auto-theme-switcher": {
@@ -4652,10 +4676,10 @@
     },
     "mp5k/cube-timer": {
       "name": "küp zamanlayıcı",
-      "description": "Rubik küpü zamanlayıcısı: 15 sn inceleme, 3D karıştırmalar, istatistikler, renk temaları ve değiştirilebilen animasyonlu algoritmalarla cross, F2L, OLL, PLL alıştırması, rastgele antrenör, PLL testi",
+      "description": "Rubik küpü sayacı: 15 sn inceleme, 3B karıştırmalar, istatistikler, renk temaları, animasyonlu algoritmalarla cross, F2L, OLL ve PLL çalışması, PLL testi ve aralıkta yılbaşı süsleri",
       "source": {
         "name": "cube timer",
-        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, and practice for cross, F2L, OLL and PLL with animated algorithms you can replace, a random trainer and a PLL quiz"
+        "description": "A Rubik's cube timer: 15 s inspection, 3D scrambles, stats, colour themes, practice for cross, F2L, OLL and PLL with animated algorithms, a PLL quiz, and holiday decorations in December"
       }
     },
     "nikitaseroun-ux/now-playing": {
@@ -5978,6 +6002,14 @@
       "source": {
         "name": "Holo Engine",
         "description": "Modular fullscreen sci-fi holographic face with 8 interactive modes (Clock, Phantom, Singularity, Swarm, Terra, Reactor, Orbital, Cube), 10 themes & 3D gyroscope."
+      }
+    },
+    "v-yagutkin/phosphor": {
+      "name": "PHOSPHOR",
+      "description": "Kedili endüstriyel çöl ve karlı şehir sahneleri, favori uygulamalar, gruplanmış bildirimler, iki haftalık planlayıcı ve sistem kontrolleri.",
+      "source": {
+        "name": "PHOSPHOR",
+        "description": "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."
       }
     },
     "virrann/daily-learning": {
