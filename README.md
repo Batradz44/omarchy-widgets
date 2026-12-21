@@ -216,10 +216,23 @@ Check it with `java -jar tools/owl.jar review . wallpapers/<you>/<name>/wallpape
 stills of the whole screen, which `scripts/store-previews.sh` makes too. Launchers from before the
 wallpaper store only read the other catalogs, so they never see one.
 
+## Things that go together
+
+A face and the drawer made for it, say, can be installed in one go. Put a `with.txt` beside one of them that names the
+other's folder, one per line:
+
+```
+panels/<you>/<name>
+```
+
+Each then shows the other on its store page, ticked, with one button that installs both; people can untick it. One
+`with.txt` is enough for the pair. It can only name entries of your own. They stay separate entries, each with its own
+version, and launchers from before this install just the one that was picked.
+
 ## Rules
 
-- One folder per widget, and only `widget.owl`, `preview.png`, `README.md`, `previews/<theme>.webp`, `screens.txt`
-  and `screens/<n>/<theme>.webp` in it (`face.owl` for a face, with its `page-2.owl`, ... if it has several pages;
+- One folder per widget, and only `widget.owl`, `preview.png`, `README.md`, `previews/<theme>.webp`, `screens.txt`,
+  `with.txt` and `screens/<n>/<theme>.webp` in it (`face.owl` for a face, with its `page-2.owl`, ... if it has several pages;
   `app.owl` for an app, `panel.owl` for a panel, `wallpaper.owl` for an animated wallpaper).
 - You can only add or change widgets, faces, apps, panels and wallpapers under your own username.
 - `meta` needs a `description` (10-200 characters), a `version` and a `license`. Add a `category`
