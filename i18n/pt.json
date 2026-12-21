@@ -72,12 +72,28 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/air": {
+      "name": "ar",
+      "description": "Qualidade do ar em pixel art: uma caveira quando o ar está perigoso, uma folha verde quando está limpo, com AQI, poluentes e composição do ar, em russo e inglês",
+      "source": {
+        "name": "air",
+        "description": "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
+      }
+    },
     "aici-droid/compass": {
       "name": "bússola",
       "description": "Bússola em pixel art: um mostrador que gira com o celular, uma agulha vermelha para o norte, rumo, precisão e campo magnético, em russo e inglês",
       "source": {
         "name": "compass",
         "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
+    "aici-droid/robot": {
+      "name": "robô",
+      "description": "Um robozinho de pixels na sua tela inicial: dorme à noite, joga bola e videogame, conserta coisas, persegue borboletas, recarrega e dança com a sua música",
+      "source": {
+        "name": "robot",
+        "description": "A little pixel robot living on your home screen: it sleeps at night, plays ball, games, tinkers, chases butterflies, charges and dances to your music"
       }
     },
     "aici-droid/sun": {

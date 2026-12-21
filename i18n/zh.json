@@ -72,12 +72,28 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/air": {
+      "name": "空气",
+      "description": "像素风空气质量：空气危险时显示骷髅，洁净时显示绿叶，并显示 AQI、污染物和空气成分，支持俄语和英语",
+      "source": {
+        "name": "air",
+        "description": "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
+      }
+    },
     "aici-droid/compass": {
       "name": "指南针",
       "description": "像素风指南针：随手机转动的像素表盘、红色指北针、方位角、精度和磁场强度，支持俄语和英语",
       "source": {
         "name": "compass",
         "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
+    "aici-droid/robot": {
+      "name": "机器人",
+      "description": "住在主屏幕上的像素小机器人：夜里睡觉，会玩球、打游戏、捣鼓小玩意、追蝴蝶、充电，还会随着你的音乐跳舞",
+      "source": {
+        "name": "robot",
+        "description": "A little pixel robot living on your home screen: it sleeps at night, plays ball, games, tinkers, chases butterflies, charges and dances to your music"
       }
     },
     "aici-droid/sun": {

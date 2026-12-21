@@ -72,12 +72,28 @@
         "description": "Popular movies and series from Cinemeta, with quick links to open them in Nuvio"
       }
     },
+    "aici-droid/air": {
+      "name": "udara",
+      "description": "Kualitas udara dalam pixel art: tengkorak saat udara berbahaya, daun hijau saat bersih, dengan AQI, polutan, dan komposisi udara, dalam bahasa Rusia dan Inggris",
+      "source": {
+        "name": "air",
+        "description": "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
+      }
+    },
     "aici-droid/compass": {
       "name": "kompas",
       "description": "Kompas pixel art: piringan piksel yang berputar mengikuti ponsel, jarum utara merah, arah, akurasi, dan medan magnet, dalam bahasa Rusia dan Inggris",
       "source": {
         "name": "compass",
         "description": "Pixel-art compass: a pixel dial that turns with the phone, a red north needle, heading, accuracy and magnetic field, in Russian and English"
+      }
+    },
+    "aici-droid/robot": {
+      "name": "robot",
+      "description": "Robot piksel kecil di layar utama: tidur di malam hari, main bola, main gim, mengutak-atik, mengejar kupu-kupu, mengisi daya, dan menari mengikuti musikmu",
+      "source": {
+        "name": "robot",
+        "description": "A little pixel robot living on your home screen: it sleeps at night, plays ball, games, tinkers, chases butterflies, charges and dances to your music"
       }
     },
     "aici-droid/sun": {
