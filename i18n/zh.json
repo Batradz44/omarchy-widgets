@@ -5940,6 +5940,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/soft-plaza": {
+      "name": "柔光广场",
+      "description": "大理石与棋盘格地面的蒸汽波庭院，上面开着一个老式桌面：镀铬球，音乐、天空和消息窗口，还有拖动时会留下残影的时钟。与同名应用抽屉搭配",
+      "source": {
+        "name": "soft plaza",
+        "description": "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
+      }
+    },
     "simonschubert/star-signal": {
       "name": "星之信号",
       "description": "魔法少女的粉彩电台：身后是大大的时钟，你的音乐正在直播，通知化作粉丝来信，电量是为法杖供能的星星",
@@ -6172,6 +6180,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/soft-plaza": {
+      "name": "柔光广场",
+      "description": "像老式桌面文件管理器的应用抽屉：每个字母一个文件夹，常用应用在顶部，拇指旁是带字母的滚动条。与柔光广场主屏搭配",
+      "source": {
+        "name": "soft plaza",
+        "description": "An app drawer like an old desktop's file manager: apps in a folder per letter, your most used on top, and a chunky scrollbar of letters by your thumb. Matches the soft plaza face"
       }
     },
     "simonschubert/sorted": {

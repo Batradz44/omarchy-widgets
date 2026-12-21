@@ -5940,6 +5940,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/soft-plaza": {
+      "name": "praça suave",
+      "description": "Um pátio vaporwave de mármore e xadrez com um desktop antigo: bola cromada, janelas de música, céu e mensagens, e um relógio que deixa rastro ao ser arrastado. Combina com a gaveta de apps",
+      "source": {
+        "name": "soft plaza",
+        "description": "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
+      }
+    },
     "simonschubert/star-signal": {
       "name": "sinal estelar",
       "description": "O programa de rádio de uma heroína mágica em tons pastel: um relógio grande atrás dela, sua música no ar, notificações como cartas de fãs e a bateria como as estrelas do seu cajado",
@@ -6172,6 +6180,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/soft-plaza": {
+      "name": "praça suave",
+      "description": "Uma gaveta de apps como o gerenciador de arquivos de um desktop antigo: uma pasta por letra, os apps mais usados no topo e uma barra de letras no polegar. Combina com a face praça suave",
+      "source": {
+        "name": "soft plaza",
+        "description": "An app drawer like an old desktop's file manager: apps in a folder per letter, your most used on top, and a chunky scrollbar of letters by your thumb. Matches the soft plaza face"
       }
     },
     "simonschubert/sorted": {

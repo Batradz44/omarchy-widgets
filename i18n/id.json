@@ -5940,6 +5940,14 @@
         "description": "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
       }
     },
+    "simonschubert/soft-plaza": {
+      "name": "plaza lembut",
+      "description": "Pelataran vaporwave dari pualam dan lantai catur dengan desktop lama: bola krom, jendela musik, langit, dan pesan, serta jam yang meninggalkan jejak saat diseret. Cocok dengan laci aplikasinya",
+      "source": {
+        "name": "soft plaza",
+        "description": "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
+      }
+    },
     "simonschubert/star-signal": {
       "name": "sinyal bintang",
       "description": "Siaran radio pahlawan ajaib bernuansa pastel: jam besar di belakangnya, musikmu mengudara, notifikasi jadi surat penggemar, dan baterai jadi bintang sumber daya tongkatnya",
@@ -6172,6 +6180,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/soft-plaza": {
+      "name": "plaza lembut",
+      "description": "Laci aplikasi seperti pengelola berkas desktop lama: satu folder per huruf, aplikasi tersering di atas, dan bilah gulir huruf di dekat jempol. Cocok dengan face plaza lembut",
+      "source": {
+        "name": "soft plaza",
+        "description": "An app drawer like an old desktop's file manager: apps in a folder per letter, your most used on top, and a chunky scrollbar of letters by your thumb. Matches the soft plaza face"
       }
     },
     "simonschubert/sorted": {
