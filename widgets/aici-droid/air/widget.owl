@@ -7,7 +7,7 @@ widget "air" {
   meta {
     owl: 19
     description: "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "world"
   }
@@ -85,14 +85,17 @@ widget "air" {
   source geo = http("https://wttr.in/?format=j1") every 12h timeout 10s json status
 
   let spot = geo != null && geo.ok ? first(geo.out.nearest_area ?? []) : null
-  let lat = here.lat ?? spot.latitude
-  let lon = here.lon ?? spot.longitude
+  // Two decimals (about a kilometre) are plenty for air quality, so nothing finer is sent.
+  let latRaw = here.lat ?? spot.latitude
+  let lonRaw = here.lon ?? spot.longitude
+  let lat = latRaw == null ? null : fixed(num(latRaw), 2)
+  let lon = lonRaw == null ? null : fixed(num(lonRaw), 2)
 
   // Название города на языке телефона по координатам (Open-Meteo город не возвращает).
   source rev = http(lat == null || lon == null ? null : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${enc(lat)}&longitude=${enc(lon)}&localityLanguage=${enc(effLang)}") every 12h timeout 10s json status
   let revCity = rev != null && rev.ok ? (rev.out.city ?? rev.out.locality ?? rev.out.principalSubdivision ?? "") : ""
   let fallbackCity = spot == null ? "" : (first(spot.areaName ?? []) ?? {}).value ?? ""
-  let place = revCity != "" ? revCity : fallbackCity != "" ? fallbackCity : lat != null && lon != null ? "${fixed(lat, 2)}°, ${fixed(lon, 2)}°" : (auto ? str.searching : T.searching)
+  let place = revCity != "" ? revCity : fallbackCity != "" ? fallbackCity : lat != null && lon != null ? "${lat}°, ${lon}°" : (auto ? str.searching : T.searching)
 
   source air = http(lat == null || lon == null ? null : "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${enc(lat)}&longitude=${enc(lon)}&current=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,ozone,carbon_monoxide,ammonia,dust,uv_index,aerosol_optical_depth&hourly=us_aqi,pm2_5&forecast_days=2&timezone=auto") every 20m timeout 15s json status
 
@@ -497,38 +500,41 @@ widget "air" {
           }
         }
 
-        Column {
-          fill: width
-          gap: 4
-          Row {
+        // The composition never changes: only where a tall tile has room, and always on the screen.
+        if (tileHeight ?? 0) >= 260 {
+          Column {
             fill: width
-            align: center
-            justify: spaceBetween
-            Text { text: (auto ? str.airComposition : T.airComposition); font: mono; fontSize: 9; bold: true; letterSpacing: 0.8; color: "#8ea0be"; maxLines: 1 }
-            Text { text: (auto ? str.dryByVolume : T.dryByVolume); font: mono; fontSize: 8.5; color: "#6f83a3"; maxLines: 1 }
-          }
-          Canvas {
-            fill: width
-            height: 8
-            let g = 1.5
-            let nw = width * 0.7808
-            let ow = width * 0.2095
-            let aw = max(2.5, width * 0.0093)
-            let cw = max(2.5, width * 0.0004)
-            let k = (width - 3 * g) / (nw + ow + aw + cw)
-            rect(0, 1, nw * k, 6, fill: "#4f9cf7", radius: 1.5)
-            rect(nw * k + g, 1, ow * k, 6, fill: "#48d17a", radius: 1.5)
-            rect((nw + ow) * k + 2 * g, 1, max(aw * k, 1.5), 6, fill: "#b07cf5", radius: 1.5)
-            rect((nw + ow + aw) * k + 3 * g, 1, max(cw * k, 1.5), 6, fill: "#f0c94a", radius: 1.5)
-          }
-          Grid {
-            fill: width
-            columns: 2
-            gap: 3
-            Legend { label: "N₂"; val: "78.08%"; col: "#4f9cf7" }
-            Legend { label: "O₂"; val: "20.95%"; col: "#48d17a" }
-            Legend { label: "Ar"; val: "0.93%"; col: "#b07cf5" }
-            Legend { label: "CO₂"; val: "0.04%"; col: "#f0c94a" }
+            gap: 4
+            Row {
+              fill: width
+              align: center
+              justify: spaceBetween
+              Text { text: (auto ? str.airComposition : T.airComposition); font: mono; fontSize: 9; bold: true; letterSpacing: 0.8; color: "#8ea0be"; maxLines: 1 }
+              Text { text: (auto ? str.dryByVolume : T.dryByVolume); font: mono; fontSize: 8.5; color: "#6f83a3"; maxLines: 1 }
+            }
+            Canvas {
+              fill: width
+              height: 8
+              let g = 1.5
+              let nw = width * 0.7808
+              let ow = width * 0.2095
+              let aw = max(2.5, width * 0.0093)
+              let cw = max(2.5, width * 0.0004)
+              let k = (width - 3 * g) / (nw + ow + aw + cw)
+              rect(0, 1, nw * k, 6, fill: "#4f9cf7", radius: 1.5)
+              rect(nw * k + g, 1, ow * k, 6, fill: "#48d17a", radius: 1.5)
+              rect((nw + ow) * k + 2 * g, 1, max(aw * k, 1.5), 6, fill: "#b07cf5", radius: 1.5)
+              rect((nw + ow + aw) * k + 3 * g, 1, max(cw * k, 1.5), 6, fill: "#f0c94a", radius: 1.5)
+            }
+            Grid {
+              fill: width
+              columns: 2
+              gap: 3
+              Legend { label: "N₂"; val: "78.08%"; col: "#4f9cf7" }
+              Legend { label: "O₂"; val: "20.95%"; col: "#48d17a" }
+              Legend { label: "Ar"; val: "0.93%"; col: "#b07cf5" }
+              Legend { label: "CO₂"; val: "0.04%"; col: "#f0c94a" }
+            }
           }
         }
       }
