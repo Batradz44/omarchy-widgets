@@ -747,24 +747,31 @@ def rounds(n):
 
 
 def add(ids):
-    votes = load()
-    rating, _ = ratings(votes)
-    rated = sorted({i for v in votes for i in (v["a"], v["b"])} - set(ids), key=lambda i: rating[i])
-    played = {frozenset((v["a"], v["b"])) for v in votes}
-    pairs, skipped = [], 0
     for i in ids:
         if i not in W:
             sys.exit(f"{i}: not in {KIND if KIND != 'widgets' else 'index'}.json, or has no preview "
                      f"(run java -jar tools/owl.jar index .{'' if KIND == 'widgets' else ' --' + KIND} first)")
+    votes = load()
+    rating, _ = ratings(votes)
+    rated = sorted({i for v in votes for i in (v["a"], v["b"])} - set(ids), key=lambda i: rating[i])
+    # A kind with fewer than 10 rated entries, such as a new one, has its new entries meet each other too.
+    field = rated if len(rated) >= 10 else sorted({*rated, *ids}, key=lambda i: rating[i])
+    played = {frozenset((v["a"], v["b"])) for v in votes}
+    pairs, asked, skipped = [], set(), 0
+    for i in ids:
         # Opponents spread evenly over the rating range: 7 from its category, the rest from anywhere.
-        same = [j for j in rated if W[j].get("category") == W[i].get("category")]
+        others = [j for j in field if j != i]
+        same = [j for j in others if W[j].get("category") == W[i].get("category")]
         pick = [same[round(k * (len(same) - 1) / 6)] for k in range(7)] if len(same) >= 7 else same
-        rest = [j for j in rated if j not in pick]
-        pick += [rest[round(k * (len(rest) - 1) / (9 - len(pick)))] for k in range(10 - len(pick))]
+        rest = [j for j in others if j not in pick]
+        if rest:
+            pick += [rest[round(k * (len(rest) - 1) / (9 - len(pick)))] for k in range(10 - len(pick))]
         for j in dict.fromkeys(pick):
-            if frozenset((i, j)) in played:
+            pair = frozenset((i, j))
+            if pair in played:
                 skipped += 1
-            else:
+            elif pair not in asked:
+                asked.add(pair)
                 pairs.append((i, j))
     rnd = max((v["round"] for v in votes), default=0) + 1
     print(f"{len(pairs)} pairs, {skipped} already voted", flush=True)
