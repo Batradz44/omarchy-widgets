@@ -1,13 +1,11 @@
 widget "signal-clock" {
-  page: 1
-  order: 5
   size: 6x3
   minSize: 5x3
 
   meta {
     owl: 31
-    description: "Signal OS // oscilloscope terminal clock & lyric waveform widget"
-    version: "1.0.0"
+    description: "A terminal clock with an oscilloscope that writes the lyrics of the playing song into its wave. Song and artist go to LRCLIB for the lyrics, your rough location to wttr.in for the weather"
+    version: "1.0.1"
     license: "MIT"
     category: "time"
   }
@@ -129,7 +127,7 @@ widget "signal-clock" {
     : "https://wttr.in/?format=j1"
   ) every 30m timeout 10s json
 
-  fps: modes.saver ? 10 : 60
+  fps: modes.saver ? 10 : media.playing == true ? 30 : 20
 
   state quoteIdx = 0
   state showOperator = false
@@ -607,7 +605,10 @@ widget "signal-clock" {
     : !net.connected ? 2.2
     : 1.2
 
-  let waveColor = isLowBat ? red : alpha(foreground, !net.connected ? 0.50 : 0.85)
+  // The scope is dark in every theme, so what it draws is light in every theme.
+  let scopeInk = #e4e6ea
+  let scopeDim = #9aa0ab
+  let waveColor = isLowBat ? #ff6b6b : alpha(scopeInk, !net.connected ? 0.50 : 0.85)
 
   let winBg = alpha(background, 0.92)
   let winBorder = alpha(muted, 0.50)
@@ -693,7 +694,7 @@ widget "signal-clock" {
       }
     }
 
-    // Main NAVI // TERMINAL_01 panel
+    // Main panel
     Column {
       fill: width
       weight: 1
@@ -703,7 +704,7 @@ widget "signal-clock" {
       radius: 0
       gap: 0
 
-      // Title bar with square icon, pinstripes and LAYER 07
+      // Title bar with square icon and pinstripes
       Row {
         fill: width
         background: barBg
@@ -888,7 +889,7 @@ widget "signal-clock" {
             }
           }
 
-          // Waveform / ASCII Lain box (tap to toggle ASCII Lain)
+          // Waveform / operator box (tap to switch)
           Box {
             fill: width
             weight: 1
@@ -925,11 +926,11 @@ widget "signal-clock" {
                     line(0, s, width, s, color: alpha(#000000, 0.25), width: 1)
                   }
 
-                  // NAVI diagnostic readout on the right
+                  // Diagnostic readout on the right
                   let rx = width - 12
-                  text("SUBJECT: OPERATOR_01", rx, height * 0.24, size: 9, font: "mono", color: foreground, align: "end")
-                  text("NODE: SCOPE_01 // ${net.connected ? 'ONLINE' : 'ISOLATED'}", rx, height * 0.50, size: 8.5, font: "mono", color: muted, align: "end")
-                  text("BAT: ${batLvl}% · [TAP TO CLOSE]", rx, height * 0.76, size: 8.5, font: "mono", color: alpha(muted, 0.85), align: "end")
+                  text("SUBJECT: OPERATOR_01", rx, height * 0.24, size: 9, font: "mono", color: scopeInk, align: "end")
+                  text("NODE: SCOPE_01 // ${net.connected ? 'ONLINE' : 'ISOLATED'}", rx, height * 0.50, size: 8.5, font: "mono", color: scopeDim, align: "end")
+                  text("BAT: ${batLvl}% · [TAP TO CLOSE]", rx, height * 0.76, size: 8.5, font: "mono", color: alpha(scopeDim, 0.85), align: "end")
                 }
 
                 // Tap [GIF] to pick an animated GIF from Android's picker
@@ -940,10 +941,10 @@ widget "signal-clock" {
                     text: "[GIF]"
                     font: mono
                     fontSize: 8
-                    color: alpha(foreground, 0.85)
+                    color: alpha(scopeInk, 0.85)
                     background: alpha(#000000, 0.70)
                     border: 1
-                    borderColor: alpha(muted, 0.55)
+                    borderColor: alpha(scopeDim, 0.55)
                     padding: [5, 2]
                     maxLines: 1
                     onTap: customArt = pickImage()
@@ -958,10 +959,10 @@ widget "signal-clock" {
                 let waveMidY = playing ? height / 2 + 5 : height / 2
 
                 // Subtle oscilloscope zero-axis & ticks
-                line(0, waveMidY, width, waveMidY, color: alpha(muted, 0.14), width: 1)
+                line(0, waveMidY, width, waveMidY, color: alpha(scopeDim, 0.14), width: 1)
                 for t in range(1, 8) {
                   let tx = width * t / 8
-                  line(tx, waveMidY - 3, tx, waveMidY + 3, color: alpha(muted, 0.12), width: 1)
+                  line(tx, waveMidY - 3, tx, waveMidY + 3, color: alpha(scopeDim, 0.12), width: 1)
                 }
 
                 // Active lyric line (rendered as ONE continuous single-stroke vector polyline)
@@ -1098,7 +1099,7 @@ widget "signal-clock" {
                           // Matching phosphor bloom halo around hairline glyph
                           text(ex.ch, exX + exDx, exY, size: cjkSize + 0.8, font: "mono", fontWeight: 200, color: alpha(waveColor, bloomAlpha * 1.35 * exM), align: "center")
                           // Crisp bright core matching the path() stroke
-                          text(ex.ch, exX + exDx, exY, size: cjkSize, font: "mono", fontWeight: 200, color: alpha(foreground, 0.96 * exM), align: "center")
+                          text(ex.ch, exX + exDx, exY, size: cjkSize, font: "mono", fontWeight: 200, color: alpha(scopeInk, 0.96 * exM), align: "center")
                         }
                       }
                     }
@@ -1106,7 +1107,7 @@ widget "signal-clock" {
 
                   // Exact noise_line_widget.html style: ONE unbroken line with reactive phosphor bloom + crisp core
                   path(fullPts, stroke: alpha(waveColor, bloomAlpha), width: clamp(2.8 + (0.7 * kick + 0.6 * snare + 0.2 * hihat) * tailAmp, 2.8, 4.5), cap: round)
-                  path(fullPts, stroke: alpha(foreground, 0.96), width: 1.55, cap: round)
+                  path(fullPts, stroke: alpha(scopeInk, 0.96), width: 1.55, cap: round)
                 } else {
                   let n = 64
                   let invN = 1 / (n - 1)
@@ -1150,9 +1151,12 @@ widget "signal-clock" {
                 }
 
                 rect(0, 0, width, 15, fill: linear(0, 0, 0, 15, [alpha(#000000, 0.72), alpha(#000000, 0.0)]))
-                text(demoText != "" ? "SIG:AUDIO · MONOLINE" : sigLabel, 8, 9, size: 8, font: "mono", color: alpha(muted, 0.88), align: "start")
+                text(demoText != "" ? "SIG:AUDIO · MONOLINE" : sigLabel, 8, 9, size: 8, font: "mono", color: alpha(scopeDim, 0.88), align: "start")
                 if media.playing == true && media.title != null {
-                  text(media.title, width - 8, 9, size: 8, font: "mono", color: alpha(muted, 0.78), align: "end")
+                  // Monospace at 8 is about 4.9 wide: leave the label its room.
+                  let room = max(0, floor((width - 28) / 4.9) - len(sigLabel))
+                  let shownTitle = len(media.title) <= room ? media.title : room > 4 ? "${trim(sub(media.title, 0, room - 1))}…" : ""
+                  text(shownTitle, width - 8, 9, size: 8, font: "mono", color: alpha(scopeDim, 0.78), align: "end")
                 }
               }
             }
