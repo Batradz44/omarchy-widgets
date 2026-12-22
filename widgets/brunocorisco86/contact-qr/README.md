@@ -1,6 +1,6 @@
-# WhatsApp QR
+# Contact QR
 
-Tactical QR code widget for Omalauncher to quickly share your WhatsApp chat link or save your contact directly to someone's phone (vCard 3.0), styled with a sci-fi terminal aesthetic inspired by *Death Stranding*.
+Tactical QR code widget for Omalauncher to quickly share your WhatsApp chat link or save your contact directly to someone's phone (vCard 3.0), styled like a sci-fi terminal.
 
 ## Features
 

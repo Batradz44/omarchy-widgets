@@ -1,11 +1,11 @@
-widget "whatsapp qr" {
+widget "contact qr" {
   size: 3x4
   minSize: 2x2
 
   meta {
     owl: 29
-    description: "Tactical QR widget to share your WhatsApp chat link or save your contact (vCard)"
-    version: "1.0"
+    description: "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+    version: "1.0.1"
     license: "MIT"
     category: "productivity"
   }
@@ -14,8 +14,7 @@ widget "whatsapp qr" {
 
   strings {
     en {
-      title: "WHATSAPP // QR"
-      shortTitle: "WHATSAPP"
+      title: "CONTACT // QR"
       modeWa: "WHATSAPP"
       modeVcard: "SAVE CONTACT"
       badgeWa: "WA"
@@ -44,8 +43,7 @@ widget "whatsapp qr" {
       generating: "ENCODING QR…"
     }
     pt {
-      title: "QR // WHATSAPP"
-      shortTitle: "WHATSAPP"
+      title: "QR // CONTATO"
       modeWa: "WHATSAPP"
       modeVcard: "SALVAR CONTATO"
       badgeWa: "WA"
@@ -126,7 +124,7 @@ widget "whatsapp qr" {
       let gx = cx + pad
       let gy = cy + pad
 
-      // Subtle tactical corner brackets (Death Stranding / Bridges reticle)
+      // Corner brackets around the code
       let bLen = max(side * 0.09, 10)
       let sw = 1.6
       line(ox, oy + bLen, ox, oy, stroke: frameColor, width: sw)
