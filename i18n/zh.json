@@ -4556,10 +4556,10 @@
     },
     "dreamucxe/dino-hunter": {
       "name": "恐龙猎人",
-      "description": "俯视角恐龙生存射击：五个关卡加生存模式，有废墟、固定机枪、霸王龙、超龙、战机终章、首领、八种枪械、近战、特长、技能树和金币军械库。完全离线。",
+      "description": "俯视角恐龙生存射击：16 个关卡、生存模式，以及包含 16 个区域、97 个任务的故事模式；17 种恐龙、图鉴、14 把枪、I-V 级强化、18 个技能和 76 项成就。完全离线。",
       "source": {
         "name": "Dino Hunter",
-        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+        "description": "Top-down dino survival shooter: 16 stages, Survival and a 16-zone Story Mode with 97 quests; 17 dinos, a Bestiary, 14 guns, Tiers I-V, 18 skills and 76 achievements. Fully offline."
       }
     },
     "ghostonthe3rdfloor/bismuth": {
@@ -5362,6 +5362,14 @@
       "source": {
         "name": "hex nest",
         "description": "A theme-aware command deck above a Dragon-style hex nest: drag to launch, switch modes to zoom and pan. Based on druspect's Hex Command."
+      }
+    },
+    "cozygalvinism/news": {
+      "name": "新闻",
+      "description": "Google News：由你关注的主题、来源和搜索组成的专属信息流，外加头条新闻和各个版块",
+      "source": {
+        "name": "news",
+        "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
     "daniil43ru/digital-eye": {

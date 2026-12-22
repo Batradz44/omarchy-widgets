@@ -4556,10 +4556,10 @@
     },
     "dreamucxe/dino-hunter": {
       "name": "caçador de dinos",
-      "description": "Jogo de tiro visto de cima contra dinos: cinco fases e sobrevivência, ruínas, T. rex, Supersaurus, final de caça, chefes, oito armas, corpo a corpo, vantagens e habilidades. Totalmente offline.",
+      "description": "Tiro e sobrevivência com dinos vistos de cima: 16 fases, Sobrevivência e modo História com 16 zonas e 97 missões; 17 dinos, bestiário, 14 armas, níveis I-V, 18 habilidades e 76 conquistas. Offline.",
       "source": {
         "name": "Dino Hunter",
-        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+        "description": "Top-down dino survival shooter: 16 stages, Survival and a 16-zone Story Mode with 97 quests; 17 dinos, a Bestiary, 14 guns, Tiers I-V, 18 skills and 76 achievements. Fully offline."
       }
     },
     "ghostonthe3rdfloor/bismuth": {
@@ -5362,6 +5362,14 @@
       "source": {
         "name": "hex nest",
         "description": "A theme-aware command deck above a Dragon-style hex nest: drag to launch, switch modes to zoom and pan. Based on druspect's Hex Command."
+      }
+    },
+    "cozygalvinism/news": {
+      "name": "notícias",
+      "description": "Google News: seu próprio feed com os tópicos, fontes e buscas que você segue, além das principais notícias e seções",
+      "source": {
+        "name": "news",
+        "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
     "daniil43ru/digital-eye": {

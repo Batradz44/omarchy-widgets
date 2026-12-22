@@ -4556,10 +4556,10 @@
     },
     "dreamucxe/dino-hunter": {
       "name": "охотник на динозавров",
-      "description": "Шутер на выживание с видом сверху: пять этапов и режим выживания, руины, тираннозавр, суперзавр, финал на истребителе, боссы, восемь стволов, ближний бой и навыки. Полностью офлайн.",
+      "description": "Шутер на выживание с динозаврами, вид сверху: 16 уровней, выживание и сюжет на 16 зон с 97 заданиями; 17 динозавров, бестиарий, 14 пушек, ранги I-V, 18 навыков, 76 достижений. Офлайн.",
       "source": {
         "name": "Dino Hunter",
-        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+        "description": "Top-down dino survival shooter: 16 stages, Survival and a 16-zone Story Mode with 97 quests; 17 dinos, a Bestiary, 14 guns, Tiers I-V, 18 skills and 76 achievements. Fully offline."
       }
     },
     "ghostonthe3rdfloor/bismuth": {
@@ -5362,6 +5362,14 @@
       "source": {
         "name": "hex nest",
         "description": "A theme-aware command deck above a Dragon-style hex nest: drag to launch, switch modes to zoom and pan. Based on druspect's Hex Command."
+      }
+    },
+    "cozygalvinism/news": {
+      "name": "новости",
+      "description": "Google News: ваша лента из выбранных тем, источников и поисковых запросов, а также главные новости и рубрики",
+      "source": {
+        "name": "news",
+        "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
     "daniil43ru/digital-eye": {

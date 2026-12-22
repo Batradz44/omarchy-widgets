@@ -4556,10 +4556,10 @@
     },
     "dreamucxe/dino-hunter": {
       "name": "pemburu dino",
-      "description": "Game tembak bertahan hidup dari atas: lima tahap plus survival, reruntuhan, T. rex, Supersaurus, final jet, bos, delapan senjata, jarak dekat, perk, dan pohon skill. Sepenuhnya offline.",
+      "description": "Game tembak bertahan hidup lawan dino dari atas: 16 stage, Survival, dan Mode Cerita 16 zona dengan 97 misi; 17 dino, bestiari, 14 senjata, tingkat I-V, 18 skill, dan 76 pencapaian. Offline.",
       "source": {
         "name": "Dino Hunter",
-        "description": "Top-down dino survival shooter: five stages plus survival, ruins, mounted gun, T. rex, Supersaurus, jet finale, bosses, eight guns, melee, perks, skill trees and a coin armory. Fully offline."
+        "description": "Top-down dino survival shooter: 16 stages, Survival and a 16-zone Story Mode with 97 quests; 17 dinos, a Bestiary, 14 guns, Tiers I-V, 18 skills and 76 achievements. Fully offline."
       }
     },
     "ghostonthe3rdfloor/bismuth": {
@@ -5362,6 +5362,14 @@
       "source": {
         "name": "hex nest",
         "description": "A theme-aware command deck above a Dragon-style hex nest: drag to launch, switch modes to zoom and pan. Based on druspect's Hex Command."
+      }
+    },
+    "cozygalvinism/news": {
+      "name": "berita",
+      "description": "Google News: feed Anda sendiri dari topik, sumber, dan pencarian yang diikuti, plus berita utama dan rubrik",
+      "source": {
+        "name": "news",
+        "description": "Google News: your own feed from followed topics, sources and searches, plus top stories and sections"
       }
     },
     "daniil43ru/digital-eye": {
