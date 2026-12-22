@@ -68,6 +68,11 @@ tile remains static when idle.
 
 ## Changelog
 
+### 1.2.1
+
+- The ring, charts and provider map move only while a check runs, on the tile
+  and in the full-screen view, to save battery.
+
 ### 1.2
 
 - Replaced the idle home-tile graph animation with current availability
