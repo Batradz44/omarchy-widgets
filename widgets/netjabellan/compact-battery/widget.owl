@@ -1,7 +1,7 @@
 widget "Compact Battery" {
   meta {
     owl: 19
-    version: "2.0.0"
+    version: "2.0.1"
     license: "MIT"
     description: "Track charge, power and temperature with a compact, resizable pixel-art battery. Tap to view up to 24 hours of battery history, review charging sessions and customize the widget."
     category: "system"
@@ -390,7 +390,7 @@ widget "Compact Battery" {
   onTap: screen()
   let tileInk = themeColors ? ink : (b.level <= 15 ? #ff5055 : (b.level <= 30 ? #ffcd56 : #63ffad))
   let tileHeat = themeColors ? heat : (b.temp == null ? #c7cdda : (b.temp < 15 ? #74bfff : (b.temp < 35 ? #63ffad : (b.temp < 40 ? #ffda65 : (b.temp < 45 ? #ff973f : #ff5055)))))
-  let tileHeart = themeColors ? heartColor : (loss < 10 ? #63ffad : (loss < 20 ? #ffda65 : #ff5055))
+  let tileHeart = themeColors ? heartColor : loss == null ? #c7cdda : (loss < 10 ? #63ffad : (loss < 20 ? #ffda65 : #ff5055))
   let bolt = themeColors ? goldTone : #ffda65
   let tileText = themeColors ? foreground : #dbecff
   let rim = themeColors ? mix(background,foreground,0.75) : #a4c7ec
@@ -451,7 +451,7 @@ widget "Compact Battery" {
       let swap = centered && !tall && compactSwap
       let footer = !landscape && !tiny && (tall || w < 160)
       let ts = centered ? 18 : (tiny ? 14 : 10)
-      let tx = footer ? (showWear ? 8 : w/2-ts*(0.46+0.3*len(tempLabel))) : ((stripMode ? w*0.52 : (wide ? w*0.42 : (landscape ? w*0.55 : w/2))) - ts*(0.46+0.3*len(tempLabel)))
+      let tx = footer ? (showWear ? 8 : w/2-ts*(0.46+0.3*len(tempLabel))) : ((stripMode ? w*0.52 : (wide ? w*0.42 : (landscape ? w*0.52 : w/2))) - ts*(0.46+0.3*len(tempLabel)))
       let ty = tall && tiny ? h-inset-39 : (swap ? h-13-inset : (wide ? h-18 : (footer ? h-10-inset : mid)))
       if showTemp && (!swap || (alternate && b.temp != null)) {
         sprite([".aaa.",".a.a.",".ara.",".ara.",".ara.","arrra","arrra",".aaa."],tx,ty-ts*0.56,ts*0.14,palette: {a: shine,r: tileHeat})
