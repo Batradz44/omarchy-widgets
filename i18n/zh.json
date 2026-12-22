@@ -504,6 +504,14 @@
         "description": "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
       }
     },
+    "brunocorisco86/contact-qr": {
+      "name": "联系人二维码",
+      "description": "把你的联系方式变成二维码:扫一扫即可保存姓名和号码,或打开与你的 WhatsApp 聊天,还可预填消息",
+      "source": {
+        "name": "contact qr",
+        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+      }
+    },
     "brunozer0/cinearchive-recently-watched": {
       "name": "CineArchive — 最近观看",
       "description": "你在 Letterboxd 上记录的最近三部电影，来自其公开 RSS 订阅。",
@@ -2410,10 +2418,10 @@
     },
     "netjabellan/compact-battery": {
       "name": "紧凑电池",
-      "description": "小巧可调大小的像素风小部件，一眼查看电池电量、功率和温度。点按查看详细读数。",
+      "description": "用小巧、可调整大小的像素风电池查看电量、功率和温度。点按可查看最长 24 小时的电池历史、充电记录,并自定义小组件。",
       "source": {
         "name": "Compact Battery",
-        "description": "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
+        "description": "Track charge, power and temperature with a compact, resizable pixel-art battery. Tap to view up to 24 hours of battery history, review charging sessions and customize the widget."
       }
     },
     "netjabellan/fusion-4096": {
@@ -4166,6 +4174,14 @@
       "source": {
         "name": "weather & wear",
         "description": "Local weather and practical outfit suggestions with saved clothing preferences. Requires Codex installed and signed in."
+      }
+    },
+    "vplite/signal-clock": {
+      "name": "信号时钟",
+      "description": "终端风格时钟,示波器会把正在播放的歌词写进波形。歌名和歌手会发送到 LRCLIB 以获取歌词,大致位置会发送到 wttr.in 以获取天气",
+      "source": {
+        "name": "signal-clock",
+        "description": "A terminal clock with an oscilloscope that writes the lyrics of the playing song into its wave. Song and artist go to LRCLIB for the lyrics, your rough location to wttr.in for the weather"
       }
     },
     "w-m-hill/julia-lamp": {

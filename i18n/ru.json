@@ -504,6 +504,14 @@
         "description": "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
       }
     },
+    "brunocorisco86/contact-qr": {
+      "name": "контакт qr",
+      "description": "Ваш контакт в виде QR-кода: при сканировании сохраняются имя и номер или открывается чат с вами в WhatsApp, при желании с готовым сообщением",
+      "source": {
+        "name": "contact qr",
+        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+      }
+    },
     "brunozer0/cinearchive-recently-watched": {
       "name": "CineArchive — недавно просмотренное",
       "description": "Три последних фильма, отмеченных на Letterboxd, из его открытой RSS-ленты.",
@@ -2410,10 +2418,10 @@
     },
     "netjabellan/compact-battery": {
       "name": "компактная батарея",
-      "description": "Заряд, мощность и температура батареи с одного взгляда: компактный пиксельный виджет с изменяемым размером. Нажмите, чтобы увидеть подробные показания.",
+      "description": "Заряд, мощность и температура в компактной пиксельной батарее изменяемого размера. Нажмите, чтобы увидеть историю до 24 часов, сеансы зарядки и настройки виджета.",
       "source": {
         "name": "Compact Battery",
-        "description": "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
+        "description": "Track charge, power and temperature with a compact, resizable pixel-art battery. Tap to view up to 24 hours of battery history, review charging sessions and customize the widget."
       }
     },
     "netjabellan/fusion-4096": {
@@ -4166,6 +4174,14 @@
       "source": {
         "name": "weather & wear",
         "description": "Local weather and practical outfit suggestions with saved clothing preferences. Requires Codex installed and signed in."
+      }
+    },
+    "vplite/signal-clock": {
+      "name": "сигнальные часы",
+      "description": "Терминальные часы с осциллографом, который пишет текст песни прямо в волне. Название и артист уходят в LRCLIB за текстом, примерное местоположение — в wttr.in за погодой",
+      "source": {
+        "name": "signal-clock",
+        "description": "A terminal clock with an oscilloscope that writes the lyrics of the playing song into its wave. Song and artist go to LRCLIB for the lyrics, your rough location to wttr.in for the weather"
       }
     },
     "w-m-hill/julia-lamp": {

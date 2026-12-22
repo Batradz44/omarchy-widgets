@@ -504,6 +504,14 @@
         "description": "Bitcoin canary monitor: checks balance, outgoing movements, and public key exposure for any BTC address."
       }
     },
+    "brunocorisco86/contact-qr": {
+      "name": "kişi qr",
+      "description": "Kişi bilgin QR kod olarak: tarayan adını ve numaranı kaydeder ya da seninle WhatsApp sohbeti açar, istersen hazır bir mesajla",
+      "source": {
+        "name": "contact qr",
+        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+      }
+    },
     "brunozer0/cinearchive-recently-watched": {
       "name": "CineArchive — son izlenenler",
       "description": "Letterboxd'a kaydettiğin son üç film, herkese açık RSS akışından.",
@@ -2410,10 +2418,10 @@
     },
     "netjabellan/compact-battery": {
       "name": "kompakt pil",
-      "description": "Pil şarjını, gücünü ve sıcaklığını kompakt, yeniden boyutlandırılabilir bir piksel sanatı widget ile bir bakışta gör. Ayrıntılı ölçümler için dokun.",
+      "description": "Şarjı, gücü ve sıcaklığı boyutu ayarlanabilen küçük bir piksel pilde izle. 24 saate kadar geçmişi ve şarj oturumlarını görmek, widget'ı özelleştirmek için dokun.",
       "source": {
         "name": "Compact Battery",
-        "description": "Track battery charge, power and temperature at a glance with a compact, resizable pixel-art widget. Tap for detailed readings."
+        "description": "Track charge, power and temperature with a compact, resizable pixel-art battery. Tap to view up to 24 hours of battery history, review charging sessions and customize the widget."
       }
     },
     "netjabellan/fusion-4096": {
@@ -4166,6 +4174,14 @@
       "source": {
         "name": "weather & wear",
         "description": "Local weather and practical outfit suggestions with saved clothing preferences. Requires Codex installed and signed in."
+      }
+    },
+    "vplite/signal-clock": {
+      "name": "sinyal saati",
+      "description": "Çalan şarkının sözlerini dalgasına yazan osiloskoplu terminal saati. Sözler için şarkı ve sanatçı LRCLIB'e, hava durumu için yaklaşık konumun wttr.in'e gider",
+      "source": {
+        "name": "signal-clock",
+        "description": "A terminal clock with an oscilloscope that writes the lyrics of the playing song into its wave. Song and artist go to LRCLIB for the lyrics, your rough location to wttr.in for the weather"
       }
     },
     "w-m-hill/julia-lamp": {
