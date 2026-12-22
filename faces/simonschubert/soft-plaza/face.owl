@@ -6,7 +6,7 @@ face "soft plaza" {
   meta {
     owl: 24
     description: "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "fun"
   }
@@ -64,7 +64,7 @@ face "soft plaza" {
   edge: true
   padding: 0
 
-  source now = clock every 1s
+  source now = clock every 1m
   source dev = android.device
   source bat = android.battery
   source n = android.notifications
@@ -78,6 +78,9 @@ face "soft plaza" {
   state cx = null persist
   state cy = null persist
   state trail = null
+  // Where the other windows were dragged to, and all of them back to front.
+  state moved = {} persist
+  state order = ["player", "sky", "mail", "clock"] persist
 
   let fUi = "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf"
   let fTime = "https://raw.githubusercontent.com/google/fonts/main/ofl/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf"
@@ -386,6 +389,7 @@ face "soft plaza" {
         let end = last(old)
         cx = nx
         cy = ny
+        if last(order) != "clock" { order = order.filter(o => o != "clock") + ["clock"] }
         // Evenly spaced however fast the finger goes, the oldest let go of first.
         let steps = floor((abs(end[0] - nx) + abs(end[1] - ny)) / 9)
         if steps > 0 {
@@ -690,6 +694,42 @@ face "soft plaza" {
     }
   }
 
+  // ---- The other windows: [x, y, width, height] at home ----
+  let homes = wide ? {
+    player: [sw + 14, top + 6, W - sw - screenRight - 28, 126]
+    mail: [sw + 14, top + 122, W - sw - screenRight - 28, 118]
+  } : {
+    player: [10, base - stack - 126, 264, 136]
+    sky: [W - 140, base - stack - 96, 130, 100]
+    mail: [28, base - stack, W - 44, mailH]
+  }
+
+  component Pane(id) {
+    let home = get(homes, id)
+    let to = get(moved, id) ?? home
+    let at = [clamp(to[0], 60 - home[2], W - 60), clamp(to[1], top, base - 30)]
+    Box {
+      offset: at
+      width: home[2]
+      height: home[3]
+      if id == "player" { Player { } } else if id == "sky" { Weather { } } else { Mail { } }
+      // The title bar moves the window; its buttons put it back home, as on the clock.
+      Box {
+        fill: width
+        height: 30
+        ripple: false
+        onDrag: {
+          moved = set(moved, id, [at[0] + dx, at[1] + dy])
+          if last(order) != id { order = order.filter(o => o != id) + [id] }
+        }
+        onTap: {
+          haptic("light")
+          if x > home[2] - (id == "player" ? 66 : 30) { moved = remove(moved, id) } else { order = order.filter(o => o != id) + [id] }
+        }
+      }
+    }
+  }
+
   // ---- The page ----
   let rowsOf = max(0, min(3, floor((base - stack - 126 - (homeY + ch + 64)) / 70)))
   let iconY = homeY + ch + 72
@@ -717,15 +757,9 @@ face "soft plaza" {
       }
     }
     Trail { }
-    if wide {
-      Box { offset: [sw + 14, top + 6]; width: W - sw - screenRight - 28; height: 126; Player { } }
-      Box { offset: [sw + 14, top + 122]; width: W - sw - screenRight - 28; height: 118; Mail { } }
-    } else {
-      Box { offset: [10, base - stack - 126]; width: 264; height: 136; Player { } }
-      Box { offset: [W - 140, base - stack - 96]; width: 130; height: 100; Weather { } }
-      Box { offset: [28, base - stack]; width: W - 44; height: mailH; Mail { } }
+    for id in order key id {
+      if id == "clock" { Clock { } } else if get(homes, id) != null { Pane { id: id } }
     }
-    Clock { }
     Box { offset: [0, H - 46 - screenInset]; width: W; height: 46 + screenInset; Taskbar { } }
   }
 }
