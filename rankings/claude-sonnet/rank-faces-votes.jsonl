@@ -1004,3 +1004,13 @@
 {"a": "simonschubert/pinstripe", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 52, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/pinstripe", "b": "hemendrasinghshekhawat/quick-draw", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 52, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/pinstripe", "b": "simonschubert/letterpress", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 52, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "cozygalvinism/news", "b": "jenskock/news", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "cozygalvinism/news", "b": "leprosmoar/vozdushnaya-trevoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "cozygalvinism/news", "b": "zachatrocity/feed", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "cozygalvinism/news", "b": "husseinelmotayam-alt/news", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cozygalvinism/news", "b": "iskanderal/old-style-newspapers", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "cozygalvinism/news", "b": "agayev033/discover", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cozygalvinism/news", "b": "simonschubert/broadsheet", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "cozygalvinism/news", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "cozygalvinism/news", "b": "ghostonthe3rdfloor/app-drawer", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "cozygalvinism/news", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
