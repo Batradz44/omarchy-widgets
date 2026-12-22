@@ -6344,12 +6344,44 @@
         "description": "Fireflies over a misty forest clearing, blinking together while music plays"
       }
     },
+    "simonschubert/ink-drop": {
+      "name": "tetes tinta",
+      "description": "Setetes tinta mengembang di air setiap menit, lalu melayang diam",
+      "source": {
+        "name": "ink drop",
+        "description": "A drop of ink opens in water every minute, then hangs there"
+      }
+    },
+    "simonschubert/one-line": {
+      "name": "satu garis",
+      "description": "Satu garis bercahaya yang membentuk punggung gunung, bergerak mengikuti musik dan terisi cahaya saat ponsel diisi daya",
+      "source": {
+        "name": "one line",
+        "description": "One glowing line that draws a mountain ridge, moving with music and filling with light as the phone charges"
+      }
+    },
+    "simonschubert/paper-dunes": {
+      "name": "bukit pasir kertas",
+      "description": "Bukit pasir dari potongan kertas di bawah matahari yang mengikuti waktu, bergerak sejenak lalu diam",
+      "source": {
+        "name": "paper dunes",
+        "description": "Dunes of cut paper under a sun that follows the time of day, drifting for a moment, then resting"
+      }
+    },
     "simonschubert/rainy-window": {
       "name": "jendela hujan",
       "description": "Hujan mengalir di jendela pada malam hari, dengan warna tema Anda sebagai lampu kota di belakangnya",
       "source": {
         "name": "rainy window",
         "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    },
+    "simonschubert/silk": {
+      "name": "sutra",
+      "description": "Lipatan satin dalam warna aksen tema Anda yang bergerak sejenak, lalu diam",
+      "source": {
+        "name": "silk",
+        "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
       }
     }
   }

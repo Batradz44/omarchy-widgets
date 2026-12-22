@@ -6344,12 +6344,44 @@
         "description": "Fireflies over a misty forest clearing, blinking together while music plays"
       }
     },
+    "simonschubert/ink-drop": {
+      "name": "gota de tinta",
+      "description": "A cada minuto uma gota de tinta se abre na água e depois fica suspensa",
+      "source": {
+        "name": "ink drop",
+        "description": "A drop of ink opens in water every minute, then hangs there"
+      }
+    },
+    "simonschubert/one-line": {
+      "name": "uma linha",
+      "description": "Uma linha brilhante que desenha uma cadeia de montanhas, se move com a música e se enche de luz enquanto o celular carrega",
+      "source": {
+        "name": "one line",
+        "description": "One glowing line that draws a mountain ridge, moving with music and filling with light as the phone charges"
+      }
+    },
+    "simonschubert/paper-dunes": {
+      "name": "dunas de papel",
+      "description": "Dunas de papel recortado sob um sol que acompanha a hora do dia; elas se movem por um momento e depois repousam",
+      "source": {
+        "name": "paper dunes",
+        "description": "Dunes of cut paper under a sun that follows the time of day, drifting for a moment, then resting"
+      }
+    },
     "simonschubert/rainy-window": {
       "name": "janela chuvosa",
       "description": "Chuva escorrendo por uma janela à noite, com as cores do seu tema como luzes da cidade ao fundo",
       "source": {
         "name": "rainy window",
         "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    },
+    "simonschubert/silk": {
+      "name": "seda",
+      "description": "Dobras de cetim na cor de destaque do seu tema que se movem por um momento e depois repousam",
+      "source": {
+        "name": "silk",
+        "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
       }
     }
   }

@@ -6344,12 +6344,44 @@
         "description": "Fireflies over a misty forest clearing, blinking together while music plays"
       }
     },
+    "simonschubert/ink-drop": {
+      "name": "mürekkep damlası",
+      "description": "Her dakika suda bir mürekkep damlası açılır, sonra öylece asılı kalır",
+      "source": {
+        "name": "ink drop",
+        "description": "A drop of ink opens in water every minute, then hangs there"
+      }
+    },
+    "simonschubert/one-line": {
+      "name": "tek çizgi",
+      "description": "Dağ sırtı çizen, müzikle hareket eden ve telefon şarj olurken ışıkla dolan parlak tek bir çizgi",
+      "source": {
+        "name": "one line",
+        "description": "One glowing line that draws a mountain ridge, moving with music and filling with light as the phone charges"
+      }
+    },
+    "simonschubert/paper-dunes": {
+      "name": "kâğıt kumullar",
+      "description": "Günün saatini izleyen bir güneşin altında kesme kâğıttan kumullar; kısa süre hareket eder, sonra dinlenir",
+      "source": {
+        "name": "paper dunes",
+        "description": "Dunes of cut paper under a sun that follows the time of day, drifting for a moment, then resting"
+      }
+    },
     "simonschubert/rainy-window": {
       "name": "yağmurlu pencere",
       "description": "Gece pencereden süzülen yağmur, arkasında temanızın renklerinde şehir ışıkları",
       "source": {
         "name": "rainy window",
         "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    },
+    "simonschubert/silk": {
+      "name": "ipek",
+      "description": "Temanızın vurgu renginde saten kıvrımlar; kısa süre hareket eder, sonra dinlenir",
+      "source": {
+        "name": "silk",
+        "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
       }
     }
   }

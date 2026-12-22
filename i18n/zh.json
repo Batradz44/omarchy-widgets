@@ -6344,12 +6344,44 @@
         "description": "Fireflies over a misty forest clearing, blinking together while music plays"
       }
     },
+    "simonschubert/ink-drop": {
+      "name": "墨滴",
+      "description": "每分钟有一滴墨在水中散开，然后静静悬浮",
+      "source": {
+        "name": "ink drop",
+        "description": "A drop of ink opens in water every minute, then hangs there"
+      }
+    },
+    "simonschubert/one-line": {
+      "name": "一条线",
+      "description": "一条发光的线勾勒出山脊，随音乐起伏，手机充电时充满光芒",
+      "source": {
+        "name": "one line",
+        "description": "One glowing line that draws a mountain ridge, moving with music and filling with light as the phone charges"
+      }
+    },
+    "simonschubert/paper-dunes": {
+      "name": "纸沙丘",
+      "description": "剪纸沙丘上方的太阳随一天的时间移动，沙丘缓缓移动片刻后静止",
+      "source": {
+        "name": "paper dunes",
+        "description": "Dunes of cut paper under a sun that follows the time of day, drifting for a moment, then resting"
+      }
+    },
     "simonschubert/rainy-window": {
       "name": "雨窗",
       "description": "夜晚雨水顺着窗户流下，窗外是主题配色的城市灯光",
       "source": {
         "name": "rainy window",
         "description": "Rain running down a window at night, with your theme's colors as city lights behind"
+      }
+    },
+    "simonschubert/silk": {
+      "name": "丝绸",
+      "description": "主题强调色的缎面褶皱，轻轻流动片刻后静止",
+      "source": {
+        "name": "silk",
+        "description": "Folds of satin in your theme's accent that shift for a moment, then rest"
       }
     }
   }
