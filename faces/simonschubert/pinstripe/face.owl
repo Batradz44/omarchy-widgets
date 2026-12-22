@@ -6,7 +6,7 @@ face "pinstripe" {
   meta {
     owl: 28
     description: "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }
@@ -249,8 +249,9 @@ face "pinstripe" {
         let bend = b0 * b0 * (3 - 2 * b0)
         let g0 = max(0, (q - 0.22) / 0.78)
         let slide = g0 * g0 * (3 - 2 * g0)
-        let tx = (centres[max(0, slot)] ?? W / 2) - at[0]
-        let ty = dockY + 12 - at[1]
+        // Only read in flight: a window at rest would draw again with every move of the dock or of itself.
+        let tx = flying ? (centres[max(0, slot)] ?? W / 2) - at[0] : 0
+        let ty = flying ? dockY + 12 - at[1] : 0
         let strips = flying ? 32 : 1
         let sh = wh / strips
         if !flying {

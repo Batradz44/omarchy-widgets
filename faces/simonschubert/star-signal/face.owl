@@ -5,7 +5,7 @@ face "star signal" {
   meta {
     owl: 23
     description: "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }
@@ -138,14 +138,19 @@ face "star signal" {
       rect(0, 0, width, height, fill: linear(0, 0, 0, height, [skyTop, skyLow]))
       let px = tx + tw * 0.45
       let py = ty + th * 0.42
-      for i in range(18) {
-        rotate(i * 20 + (playing ? time * 4 : 0), px, py) { path([[px, py], [px - 50, py - 900], [px + 50, py - 900]], closed: true, fill: alpha(#ffffff, night ? 0.06 : 0.3)) }
+      rotate(playing ? time * 4 : 0, px, py) {
+        for i in range(18) {
+          rotate(i * 20, px, py) { path([[px, py], [px - 50, py - 900], [px + 50, py - 900]], closed: true, fill: alpha(#ffffff, night ? 0.06 : 0.3)) }
+        }
       }
       // A magic circle behind her, marked like a radio dial.
       let R = sw * 0.43
       circle(px, py, R, stroke: alpha(#ffffff, night ? 0.4 : 0.9), width: 3)
       circle(px, py, R * 0.86, stroke: alpha(#ffffff, night ? 0.3 : 0.7), width: 1.5)
-      for i in range(48) { rotate(i * 7.5 - time * (playing ? 6 : 1.5), px, py) { line(px, py - R * 0.98, px, py - R * (i % 4 == 0 ? 0.88 : 0.93), stroke: alpha(#ffffff, night ? 0.4 : 0.9), width: 2) } }
+      // Turned as one: the marks inside are kept from frame to frame.
+      rotate(-time * (playing ? 6 : 1.5), px, py) {
+        for i in range(48) { rotate(i * 7.5, px, py) { line(px, py - R * 0.98, px, py - R * (i % 4 == 0 ? 0.88 : 0.93), stroke: alpha(#ffffff, night ? 0.4 : 0.9), width: 2) } }
+      }
       // Twinkles.
       for i in range(night ? 34 : 16) {
         let a = 0.35 + 0.65 * abs(sin(time * 1.2 + i * 1.7))
