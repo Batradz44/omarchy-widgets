@@ -6246,6 +6246,14 @@
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
       }
     },
+    "simonschubert/manga": {
+      "name": "漫画",
+      "description": "像漫画页一样的应用抽屉：最常用的应用在大格里当主角，每个字母都有自己的一格，搜索的最佳结果从速度线中冲出来。与漫画主页相配",
+      "source": {
+        "name": "manga",
+        "description": "An app drawer drawn as a manga page: your most used apps star in the splash panels, every letter gets its own panel, and a search's best match bursts out of speed lines. Matches the manga face"
+      }
+    },
     "simonschubert/neon-coast": {
       "name": "霓虹海岸",
       "description": "像 80 年代车载收音机的应用抽屉：应用是霓虹按键，最常用的在快车道，拇指旁的调谐盘可跳到任意字母。与霓虹海岸主页配套",

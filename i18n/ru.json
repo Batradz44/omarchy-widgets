@@ -6246,6 +6246,14 @@
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
       }
     },
+    "simonschubert/manga": {
+      "name": "манга",
+      "description": "Меню приложений как страница манги: самые нужные приложения в главных кадрах, у каждой буквы свой кадр, а лучший результат поиска вылетает из линий скорости. В пару к экрану «манга»",
+      "source": {
+        "name": "manga",
+        "description": "An app drawer drawn as a manga page: your most used apps star in the splash panels, every letter gets its own panel, and a search's best match bursts out of speed lines. Matches the manga face"
+      }
+    },
     "simonschubert/neon-coast": {
       "name": "неоновый берег",
       "description": "Меню приложений как автомагнитола 80-х: неоновые клавиши, самые нужные на скоростной полосе и шкала под большим пальцем для поиска по букве. В пару к странице «неоновый берег»",

@@ -6246,6 +6246,14 @@
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
       }
     },
+    "simonschubert/manga": {
+      "name": "manga",
+      "description": "Un cajón de apps como página de manga: tus apps más usadas son protagonistas, cada letra tiene su viñeta y el mejor resultado surge entre líneas de velocidad. A juego con la pantalla manga",
+      "source": {
+        "name": "manga",
+        "description": "An app drawer drawn as a manga page: your most used apps star in the splash panels, every letter gets its own panel, and a search's best match bursts out of speed lines. Matches the manga face"
+      }
+    },
     "simonschubert/neon-coast": {
       "name": "costa de neón",
       "description": "Un cajón de apps como la radio de un coche de los 80: teclas de neón, las más usadas en el carril rápido y un dial junto al pulgar que busca por letra. A juego con la página costa de neón",

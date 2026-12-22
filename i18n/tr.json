@@ -6246,6 +6246,14 @@
         "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
       }
     },
+    "simonschubert/manga": {
+      "name": "manga",
+      "description": "Manga sayfası gibi bir uygulama çekmecesi: en çok açtıkların büyük karelerde başrolde, her harfin kendi karesi var, en iyi sonuç hız çizgilerinden fırlar. manga ekranıyla uyumlu",
+      "source": {
+        "name": "manga",
+        "description": "An app drawer drawn as a manga page: your most used apps star in the splash panels, every letter gets its own panel, and a search's best match bursts out of speed lines. Matches the manga face"
+      }
+    },
     "simonschubert/neon-coast": {
       "name": "neon sahil",
       "description": "80'lerin araba radyosu gibi bir uygulama çekmecesi: neon tuşlar, en çok kullanılanlar sol şeritte ve başparmağının altında harfe ayarlanan bir kadran. Neon sahil sayfasıyla uyumlu",
