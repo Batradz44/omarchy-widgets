@@ -1,7 +1,7 @@
 widget "Battery Live" {
   size: 6x1
   padding: [10, 0, 10, 0]
-  meta { owl: 19; description: "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."; version: "1.0"; license: "MIT"; category: "system" }
+  meta { owl: 19; description: "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."; version: "1.0.1"; license: "MIT"; category: "system" }
   strings {
     en { level: "Charge"; volts: "Voltage"; charging: "Charging"; draw: "Drain"; mv: "mV"; ma: "mA" }
     ru { level: "Заряд"; volts: "Напряжение"; charging: "Зарядка"; draw: "Потребление"; mv: "мВ"; ma: "мА" }
@@ -22,7 +22,7 @@ widget "Battery Live" {
     Row {
       fill: width
       Reading { caption: str.level; reading: "${bat.level}%" }
-      Reading { caption: str.volts; reading: "${round(bat.voltage * 1000)} ${str.mv}" }
+      Reading { caption: str.volts; reading: bat.voltage == null ? "—" : "${round(bat.voltage * 1000)} ${str.mv}" }
       Reading { caption: p.current > 0 ? str.charging : str.draw; reading: p.current == null ? "—" : "${round(abs(p.current))} ${str.ma}" }
     }
     Canvas {
