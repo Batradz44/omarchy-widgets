@@ -1,24 +1,25 @@
 # The store's panels, best first, with their Elo, as tools/rank.py --panels rates them; CI publishes
 # them in this order after order.txt's pins, and puts panels not in it yet in the middle.
 # Generated, don't edit.
-simonschubert/neon-coast  # 1978
-simonschubert/pinstripe  # 1935
-simonschubert/manga  # 1922
-simonschubert/soft-plaza  # 1751
-simonschubert/day-ahead  # 1665
-phoenixbyrd/notification-center  # 1618
-simonschubert/spectrum  # 1559
-simonschubert/sorted  # 1541
-bloknayrb/categorized-drawer  # 1494
-phoenixbyrd/modern-drawer  # 1472
-simonschubert/bloom  # 1457
-simonschubert/riffle  # 1433
-thefifedawg/reclight-index  # 1426
-thefifedawg/reclight-transport  # 1359
-simonschubert/fan  # 1355
-simonschubert/letters  # 1342
-dep/logical  # 1340
-thefifedawg/reclight-deck  # 1279
-simonschubert/hive  # 1238
-ombhortake/app-drawer-plus  # 1181
-charismapribadi/alpha-list  # 1156
+simonschubert/neon-coast  # 1996
+simonschubert/pinstripe  # 1912
+simonschubert/manga  # 1901
+simonschubert/soft-plaza  # 1746
+simonschubert/day-ahead  # 1667
+phoenixbyrd/notification-center  # 1620
+simonschubert/spectrum  # 1562
+simonschubert/sorted  # 1542
+bloknayrb/categorized-drawer  # 1495
+phoenixbyrd/modern-drawer  # 1474
+simonschubert/bloom  # 1458
+simonschubert/scrollwheel  # 1454
+simonschubert/riffle  # 1435
+thefifedawg/reclight-index  # 1429
+thefifedawg/reclight-transport  # 1371
+simonschubert/fan  # 1360
+simonschubert/letters  # 1344
+dep/logical  # 1342
+thefifedawg/reclight-deck  # 1291
+simonschubert/hive  # 1261
+ombhortake/app-drawer-plus  # 1183
+charismapribadi/alpha-list  # 1159

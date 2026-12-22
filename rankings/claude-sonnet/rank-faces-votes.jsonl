@@ -1014,3 +1014,13 @@
 {"a": "cozygalvinism/news", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 53, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "cozygalvinism/news", "b": "ghostonthe3rdfloor/app-drawer", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "cozygalvinism/news", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 53, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/scrollwheel", "b": "im0001gt/amp", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "aikudev/ascii-music-player", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "simonschubert/sleeve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/scrollwheel", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "satwikgawand/rules", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "landonthegr8/sensorium", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "alebiary/islamic", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "stuffinthesky/christmas", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "simonschubert/broadsheet", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/scrollwheel", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}

@@ -6017,3 +6017,13 @@
 {"a": "vplite/signal-clock", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 89, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "vplite/signal-clock", "b": "samthambad/sg-psi", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 89, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "vplite/signal-clock", "b": "bauliere/surco", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 89, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "wowant/battery-live", "b": "nkr-404-notfound/bitaxe-gamma-monitor", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "defiraider/phone-thermal", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "rat0sh1/private-space", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "islate1/speedtest-pixel", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "gbenselum/tailscale", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "jrpixel666/cleaner", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "netjabellan/compact-battery", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 90, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "wowant/battery-live", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "noambh-sec/circuits", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 90, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "wowant/battery-live", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 90, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
