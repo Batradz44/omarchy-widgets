@@ -506,10 +506,10 @@
     },
     "brunocorisco86/contact-qr": {
       "name": "контакт qr",
-      "description": "Ваш контакт в виде QR-кода: при сканировании сохраняются имя и номер или открывается чат с вами в WhatsApp, при желании с готовым сообщением",
+      "description": "Ваш контакт в виде QR-кода: при сканировании сохраняются имя, номер и добавленные ссылки или открывается чат с вами в WhatsApp, при желании с готовым сообщением",
       "source": {
         "name": "contact qr",
-        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+        "description": "Your contact as a QR code: scanning it saves your name, number and any links you add, or opens a WhatsApp chat with you, with a message filled in if you like"
       }
     },
     "brunozer0/cinearchive-recently-watched": {

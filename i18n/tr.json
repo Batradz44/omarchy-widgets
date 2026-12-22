@@ -506,10 +506,10 @@
     },
     "brunocorisco86/contact-qr": {
       "name": "kişi qr",
-      "description": "Kişi bilgin QR kod olarak: tarayan adını ve numaranı kaydeder ya da seninle WhatsApp sohbeti açar, istersen hazır bir mesajla",
+      "description": "Kişi bilgin QR kod olarak: tarayan adını, numaranı ve eklediğin bağlantıları kaydeder ya da seninle WhatsApp sohbeti açar, istersen hazır bir mesajla",
       "source": {
         "name": "contact qr",
-        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+        "description": "Your contact as a QR code: scanning it saves your name, number and any links you add, or opens a WhatsApp chat with you, with a message filled in if you like"
       }
     },
     "brunozer0/cinearchive-recently-watched": {
@@ -4294,6 +4294,14 @@
       "source": {
         "name": "tty clock",
         "description": "A native tty-clock: big block digits in terminal green, live seconds, a full-screen clock, settings, and minutes over hours in portrait"
+      }
+    },
+    "wowant/battery-live": {
+      "name": "canlı pil",
+      "description": "Pil seviyesi, voltaj ve şarj ya da deşarj akımı, bölmeli bir şarj çubuğuyla. Akım üç saniyede bir yenilenir.",
+      "source": {
+        "name": "Battery Live",
+        "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
     "yoshkin-code/lexicon": {

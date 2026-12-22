@@ -506,10 +506,10 @@
     },
     "brunocorisco86/contact-qr": {
       "name": "kontak qr",
-      "description": "Kontakmu sebagai kode QR: pindai untuk menyimpan nama dan nomormu, atau membuka chat WhatsApp denganmu, lengkap dengan pesan siap kirim jika mau",
+      "description": "Kontakmu sebagai kode QR: pindai untuk menyimpan nama, nomor, dan tautan yang kamu tambahkan, atau membuka chat WhatsApp denganmu, lengkap dengan pesan siap kirim jika mau",
       "source": {
         "name": "contact qr",
-        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+        "description": "Your contact as a QR code: scanning it saves your name, number and any links you add, or opens a WhatsApp chat with you, with a message filled in if you like"
       }
     },
     "brunozer0/cinearchive-recently-watched": {
@@ -4294,6 +4294,14 @@
       "source": {
         "name": "tty clock",
         "description": "A native tty-clock: big block digits in terminal green, live seconds, a full-screen clock, settings, and minutes over hours in portrait"
+      }
+    },
+    "wowant/battery-live": {
+      "name": "baterai langsung",
+      "description": "Pantau level baterai, tegangan, dan arus pengisian atau pemakaian dengan bilah bersegmen. Arus diperbarui setiap tiga detik.",
+      "source": {
+        "name": "Battery Live",
+        "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
     "yoshkin-code/lexicon": {

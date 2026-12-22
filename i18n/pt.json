@@ -506,10 +506,10 @@
     },
     "brunocorisco86/contact-qr": {
       "name": "contato qr",
-      "description": "Seu contato como código QR: ao escanear, salva seu nome e número ou abre uma conversa no WhatsApp com você, com uma mensagem já preenchida se quiser",
+      "description": "Seu contato como código QR: ao escanear, salva seu nome, número e os links que você adicionar, ou abre uma conversa no WhatsApp com você, com uma mensagem já preenchida se quiser",
       "source": {
         "name": "contact qr",
-        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+        "description": "Your contact as a QR code: scanning it saves your name, number and any links you add, or opens a WhatsApp chat with you, with a message filled in if you like"
       }
     },
     "brunozer0/cinearchive-recently-watched": {
@@ -4294,6 +4294,14 @@
       "source": {
         "name": "tty clock",
         "description": "A native tty-clock: big block digits in terminal green, live seconds, a full-screen clock, settings, and minutes over hours in portrait"
+      }
+    },
+    "wowant/battery-live": {
+      "name": "bateria ao vivo",
+      "description": "Nível da bateria, tensão e corrente de carga ou descarga com uma barra segmentada. A corrente é atualizada a cada três segundos.",
+      "source": {
+        "name": "Battery Live",
+        "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
     "yoshkin-code/lexicon": {

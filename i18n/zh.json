@@ -506,10 +506,10 @@
     },
     "brunocorisco86/contact-qr": {
       "name": "联系人二维码",
-      "description": "把你的联系方式变成二维码:扫一扫即可保存姓名和号码,或打开与你的 WhatsApp 聊天,还可预填消息",
+      "description": "把你的联系方式变成二维码:扫一扫即可保存姓名、号码和你添加的链接,或打开与你的 WhatsApp 聊天,还可预填消息",
       "source": {
         "name": "contact qr",
-        "description": "Your contact as a QR code: scanning it saves your name and number, or opens a WhatsApp chat with you, with a message filled in if you like"
+        "description": "Your contact as a QR code: scanning it saves your name, number and any links you add, or opens a WhatsApp chat with you, with a message filled in if you like"
       }
     },
     "brunozer0/cinearchive-recently-watched": {
@@ -4294,6 +4294,14 @@
       "source": {
         "name": "tty clock",
         "description": "A native tty-clock: big block digits in terminal green, live seconds, a full-screen clock, settings, and minutes over hours in portrait"
+      }
+    },
+    "wowant/battery-live": {
+      "name": "实时电池",
+      "description": "查看电量、电压以及充电或放电电流,并配有分段电量条。电流每三秒刷新一次。",
+      "source": {
+        "name": "Battery Live",
+        "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
     "yoshkin-code/lexicon": {
