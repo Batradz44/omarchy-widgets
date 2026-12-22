@@ -6004,6 +6004,14 @@
         "description": "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"
       }
     },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "把手机变成口袋音乐播放器：转动大滚轮浏览消息、音乐和所有应用，按下即可打开，还能用它玩打砖块。六种金属配色。与 scrollwheel 应用抽屉配套",
+      "source": {
+        "name": "scrollwheel",
+        "description": "Your phone as a pocket music player: spin the big wheel through messages, music and every app, press to open, and play bricks with it. In six metal colors. Matches the scrollwheel app drawer"
+      }
+    },
     "simonschubert/skywatcher": {
       "name": "skywatcher",
       "description": "一只猫仰望随时间变化的天空：日出、午后阳光、橙色的傍晚月亮和满天星斗的夜晚，还有天气、电量、正在播放的音乐和你的应用",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "像口袋音乐播放器一样的应用抽屉：转动大滚轮，应用从眼前滑过，转得越快滑得越快，并放大显示首字母。按下即可打开。与 scrollwheel 主页配套",
+      "source": {
+        "name": "scrollwheel",
+        "description": "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"
       }
     },
     "simonschubert/soft-plaza": {

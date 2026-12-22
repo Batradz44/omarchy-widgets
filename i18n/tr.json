@@ -6004,6 +6004,14 @@
         "description": "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"
       }
     },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Telefonun cep müzik çalar olsun: büyük tekerleği mesajlar, müzik ve tüm uygulamalar arasında çevir, açmak için bas, onunla tuğla kırma oyna. Altı metal rengi. scrollwheel çekmecesiyle uyumlu",
+      "source": {
+        "name": "scrollwheel",
+        "description": "Your phone as a pocket music player: spin the big wheel through messages, music and every app, press to open, and play bricks with it. In six metal colors. Matches the scrollwheel app drawer"
+      }
+    },
     "simonschubert/skywatcher": {
       "name": "skywatcher",
       "description": "Bir kedi güne uyan gökyüzüne bakar: gün doğumu, öğleden sonra güneşi, turuncu bir akşam ayı ve yıldızlı gece; hava, pil, çalan müzik ve uygulamalarınla",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Cep müzik çaları gibi bir uygulama çekmecesi: tekerleği çevir, uygulamaların kayıp geçsin; hızlı çevirdikçe hızlanır, harfi büyük görünür. Açmak için bas. scrollwheel sayfasıyla uyumlu",
+      "source": {
+        "name": "scrollwheel",
+        "description": "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"
       }
     },
     "simonschubert/soft-plaza": {

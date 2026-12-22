@@ -6004,6 +6004,14 @@
         "description": "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"
       }
     },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Dein Handy als Musikplayer für die Hosentasche: Dreh das große Rad durch Nachrichten, Musik und Apps, drück zum Öffnen, spiel Bricks damit. Sechs Metallfarben. Passt zum App-Drawer scrollwheel",
+      "source": {
+        "name": "scrollwheel",
+        "description": "Your phone as a pocket music player: spin the big wheel through messages, music and every app, press to open, and play bricks with it. In six metal colors. Matches the scrollwheel app drawer"
+      }
+    },
     "simonschubert/skywatcher": {
       "name": "skywatcher",
       "description": "Eine Katze schaut in einen Himmel, der dem Tag folgt: Sonnenaufgang, Nachmittagssonne, orangefarbener Abendmond und Sternennacht, mit Wetter, Akku, laufender Musik und deinen Apps",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Ein App-Drawer wie ein Musikplayer: Dreh das große Rad, und deine Apps gleiten vorbei, je schneller, desto flotter, mit großem Buchstaben. Drücken öffnet. Passt zum Face scrollwheel",
+      "source": {
+        "name": "scrollwheel",
+        "description": "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"
       }
     },
     "simonschubert/soft-plaza": {

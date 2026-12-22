@@ -6004,6 +6004,14 @@
         "description": "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"
       }
     },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Seu celular como um tocador de bolso: gire a grande roda por mensagens, música e todos os apps, aperte para abrir e jogue tijolos com ela. Em seis cores de metal. Combina com a gaveta scrollwheel",
+      "source": {
+        "name": "scrollwheel",
+        "description": "Your phone as a pocket music player: spin the big wheel through messages, music and every app, press to open, and play bricks with it. In six metal colors. Matches the scrollwheel app drawer"
+      }
+    },
     "simonschubert/skywatcher": {
       "name": "skywatcher",
       "description": "Um gato olha para um céu que segue o dia: nascer do sol, sol da tarde, uma lua laranja ao entardecer e uma noite estrelada, com o clima, a bateria, o que está tocando e seus apps",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "riffle",
         "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/scrollwheel": {
+      "name": "scrollwheel",
+      "description": "Uma gaveta de apps como um tocador de bolso: gire a roda e seus apps passam deslizando, mais rápido quanto mais você gira, com a letra em destaque. Aperte para abrir. Combina com a face scrollwheel",
+      "source": {
+        "name": "scrollwheel",
+        "description": "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"
       }
     },
     "simonschubert/soft-plaza": {
