@@ -6004,6 +6004,14 @@
         "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
       }
     },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "一艘剖开的潜艇：时间是指挥塔上的舷号，消息在无线电室，日程在海图上，手机电量就是艇上的蓄电池。打开页面时，外壳会滑开",
+      "source": {
+        "name": "cutaway",
+        "description": "A submarine cut open: the time is the number on its sail, messages lie in the radio room, events on the chart, and the battery is the battery. The plating slides off as you arrive"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "把日本花牌发在牌垫上：本月的牌、写着日程的纸笺、印着消息的素牌，牌堆就是电量，下雨时会翻出雨牌",
@@ -6316,6 +6324,14 @@
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
+      }
+    },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "把应用抽屉画成潜艇的甲板平面图：每个字母一个舱室，每个应用一个铺位，最常用的在艇首。与 cutaway 表盘相配",
+      "source": {
+        "name": "cutaway",
+        "description": "The app drawer as a submarine's deck plan: a compartment for every letter, a berth for every app, and your most used ones in the bow. Matches the cutaway face"
       }
     },
     "simonschubert/day-ahead": {

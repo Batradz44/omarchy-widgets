@@ -6004,6 +6004,14 @@
         "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
       }
     },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "Un submarino abierto por la mitad: la hora es el número de la vela, los mensajes están en la sala de radio, los eventos en la carta y la batería es la batería. El casco se abre al llegar",
+      "source": {
+        "name": "cutaway",
+        "description": "A submarine cut open: the time is the number on its sail, messages lie in the radio room, events on the chart, and the battery is the battery. The plating slides off as you arrive"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "Cartas de flores japonesas sobre el tapete: la carta del mes, tus eventos en cintas de papel, los mensajes en cartas simples, el mazo es tu batería y, si llueve, sale la carta de la lluvia",
@@ -6316,6 +6324,14 @@
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
+      }
+    },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "El cajón de apps como plano de cubierta de un submarino: un compartimento por letra, una litera por app y las más usadas en la proa. Combina con la carátula cutaway",
+      "source": {
+        "name": "cutaway",
+        "description": "The app drawer as a submarine's deck plan: a compartment for every letter, a berth for every app, and your most used ones in the bow. Matches the cutaway face"
       }
     },
     "simonschubert/day-ahead": {

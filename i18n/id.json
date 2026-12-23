@@ -6004,6 +6004,14 @@
         "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
       }
     },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "Kapal selam yang dibelah: jam jadi nomor di menaranya, pesan ada di ruang radio, acara di peta laut, dan baterai ponsel adalah baterai kapal. Pelat lambungnya bergeser saat kamu datang",
+      "source": {
+        "name": "cutaway",
+        "description": "A submarine cut open: the time is the number on its sail, messages lie in the radio room, events on the chart, and the battery is the battery. The plating slides off as you arrive"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "Kartu bunga Jepang di atas tikar: kartu bulan ini, acara di pita kertas, pesan di kartu polos, tumpukan kartu sebagai baterai, dan kartu hujan yang keluar saat hujan",
@@ -6316,6 +6324,14 @@
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
+      }
+    },
+    "simonschubert/cutaway": {
+      "name": "cutaway",
+      "description": "Laci aplikasi sebagai denah dek kapal selam: satu ruang untuk tiap huruf, satu ranjang untuk tiap aplikasi, yang paling sering dipakai di haluan. Cocok dengan face cutaway",
+      "source": {
+        "name": "cutaway",
+        "description": "The app drawer as a submarine's deck plan: a compartment for every letter, a berth for every app, and your most used ones in the bow. Matches the cutaway face"
       }
     },
     "simonschubert/day-ahead": {
