@@ -1944,6 +1944,14 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "legado/search-bar-plus": {
+      "name": "barra de búsqueda plus",
+      "description": "Una barra de búsqueda para Google: sugerencias en vivo, búsquedas recientes y tendencias, tus apps, búsqueda por voz, Lens y Modo IA a un toque. Habla 18 idiomas.",
+      "source": {
+        "name": "search bar plus",
+        "description": "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."
+      }
+    },
     "leprosmoar/owl-manager": {
       "name": "gestor owl",
       "description": "Activa y desactiva tus widgets, apps, pantallas y paneles OWL",
@@ -5524,6 +5532,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/brutalistacyber": {
+      "name": "Brutalistacyber",
+      "description": "Cuatro páginas cyberdeck en portugués: clima, agenda y Deep Work; uso local de IA, GitHub y radar; osciloscopios de energía, red y sistema; apps, multimedia y shell.",
+      "source": {
+        "name": "Brutalistacyber",
+        "description": "Four cyberdeck pages in Portuguese: weather, agenda and Deep Work; local AI usage, GitHub and radar; power, network and system scopes; apps, media and shell."
+      }
+    },
     "gedankenn/grafite-bruto": {
       "name": "Grafite Bruto",
       "description": "Cuatro páginas en portugués: el tiempo y la agenda, uso local de IA y cuotas de Codex, apps y estado del sistema, terminal y koi.",
@@ -6280,10 +6296,10 @@
     },
     "ombhortake/app-drawer-plus": {
       "name": "cajón de apps plus",
-      "description": "Cajón de apps con búsqueda universal: 3 diseños, conversor de divisas y unidades en vivo, categorías automáticas, bóveda con PIN, ajustes de cuadrícula y tamaño",
+      "description": "Cajón de apps con búsqueda universal: 3 diseños, conversor de divisas y unidades en vivo, categorías automáticas, apps ocultas con PIN, ajustes de cuadrícula y tamaño",
       "source": {
         "name": "App Drawer Plus",
-        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

@@ -1944,6 +1944,14 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "legado/search-bar-plus": {
+      "name": "搜索栏 plus",
+      "description": "Google 搜索栏：实时建议、最近搜索和热门搜索、你的应用，语音搜索、Lens 和 AI 模式一触即达。支持 18 种语言。",
+      "source": {
+        "name": "search bar plus",
+        "description": "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."
+      }
+    },
     "leprosmoar/owl-manager": {
       "name": "owl 管理器",
       "description": "开启和关闭你的 OWL 小组件、应用、主屏和面板",
@@ -5524,6 +5532,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/brutalistacyber": {
+      "name": "Brutalistacyber",
+      "description": "四页葡萄牙语赛博终端风格主屏：天气、日程和 Deep Work；本地 AI 用量、GitHub 和雷达；电源、网络和系统示波器；应用、媒体和 shell。",
+      "source": {
+        "name": "Brutalistacyber",
+        "description": "Four cyberdeck pages in Portuguese: weather, agenda and Deep Work; local AI usage, GitHub and radar; power, network and system scopes; apps, media and shell."
+      }
+    },
     "gedankenn/grafite-bruto": {
       "name": "Grafite Bruto",
       "description": "四个葡萄牙语页面：天气与日程、本地 AI 用量与 Codex 配额、应用与系统状态、终端与锦鲤。",
@@ -6280,10 +6296,10 @@
     },
     "ombhortake/app-drawer-plus": {
       "name": "应用抽屉 plus",
-      "description": "带通用搜索的应用抽屉：3 种布局、实时货币和单位换算、自动分类、PIN 保险箱、网格与尺寸设置",
+      "description": "通用搜索应用抽屉：3 种布局、实时货币和单位换算、自动分类、PIN 保护的隐藏应用、网格和大小调节",
       "source": {
         "name": "App Drawer Plus",
-        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

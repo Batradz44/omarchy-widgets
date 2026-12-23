@@ -1944,6 +1944,14 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "legado/search-bar-plus": {
+      "name": "bilah pencarian plus",
+      "description": "Bilah pencarian untuk Google: saran langsung, pencarian terbaru dan tren, aplikasimu, pencarian suara, Lens, dan Mode AI sekali ketuk. Mendukung 18 bahasa.",
+      "source": {
+        "name": "search bar plus",
+        "description": "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."
+      }
+    },
     "leprosmoar/owl-manager": {
       "name": "pengelola owl",
       "description": "Menyalakan dan mematikan widget, aplikasi, layar, dan panel OWL-mu",
@@ -5524,6 +5532,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/brutalistacyber": {
+      "name": "Brutalistacyber",
+      "description": "Empat halaman cyberdeck berbahasa Portugis: cuaca, agenda, dan Deep Work; pemakaian AI lokal, GitHub, dan radar; osiloskop daya, jaringan, dan sistem; aplikasi, media, dan shell.",
+      "source": {
+        "name": "Brutalistacyber",
+        "description": "Four cyberdeck pages in Portuguese: weather, agenda and Deep Work; local AI usage, GitHub and radar; power, network and system scopes; apps, media and shell."
+      }
+    },
     "gedankenn/grafite-bruto": {
       "name": "Grafite Bruto",
       "description": "Empat halaman dalam bahasa Portugis: cuaca dan agenda, pemakaian AI lokal dan kuota Codex, aplikasi dan statistik sistem, terminal dan koi.",
@@ -6280,10 +6296,10 @@
     },
     "ombhortake/app-drawer-plus": {
       "name": "laci aplikasi plus",
-      "description": "Laci aplikasi dengan pencarian universal: 3 tata letak, konverter mata uang & satuan langsung, kategori otomatis, brankas PIN, pengaturan grid & ukuran",
+      "description": "Laci aplikasi dengan pencarian universal: 3 tata letak, konverter mata uang & satuan langsung, kategori otomatis, aplikasi tersembunyi dengan PIN, pengaturan grid & ukuran",
       "source": {
         "name": "App Drawer Plus",
-        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

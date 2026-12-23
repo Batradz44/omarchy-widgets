@@ -1944,6 +1944,14 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "legado/search-bar-plus": {
+      "name": "suchleiste plus",
+      "description": "Eine Suchleiste für Google: Live-Vorschläge, letzte und angesagte Suchen, deine Apps, Sprachsuche, Lens und KI-Modus mit einem Tipp. Spricht 18 Sprachen.",
+      "source": {
+        "name": "search bar plus",
+        "description": "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."
+      }
+    },
     "leprosmoar/owl-manager": {
       "name": "owl-manager",
       "description": "Schaltet deine OWL-Widgets, Apps, Startbildschirme und Panels ein und aus",
@@ -5524,6 +5532,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/brutalistacyber": {
+      "name": "Brutalistacyber",
+      "description": "Vier Cyberdeck-Seiten auf Portugiesisch: Wetter, Termine und Deep Work; lokale KI-Nutzung, GitHub und Radar; Energie, Netzwerk und System als Oszilloskop; Apps, Medien und Shell.",
+      "source": {
+        "name": "Brutalistacyber",
+        "description": "Four cyberdeck pages in Portuguese: weather, agenda and Deep Work; local AI usage, GitHub and radar; power, network and system scopes; apps, media and shell."
+      }
+    },
     "gedankenn/grafite-bruto": {
       "name": "Grafite Bruto",
       "description": "Vier Seiten auf Portugiesisch: Wetter und Termine, lokale KI-Nutzung und Codex-Kontingente, Apps und Systemwerte, Terminal und Koi.",
@@ -6280,10 +6296,10 @@
     },
     "ombhortake/app-drawer-plus": {
       "name": "app-drawer plus",
-      "description": "App-Drawer mit universeller Suche: 3 Layouts, Live-Umrechner für Währungen und Einheiten, automatische Kategorien, PIN-Tresor, Raster- und Größeneinstellungen",
+      "description": "App-Drawer mit Universalsuche: 3 Layouts, Live-Umrechner für Währungen und Einheiten, automatische Kategorien, versteckte Apps hinter PIN, Raster und Größen einstellbar",
       "source": {
         "name": "App Drawer Plus",
-        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {

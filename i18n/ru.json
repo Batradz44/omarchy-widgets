@@ -1944,6 +1944,14 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "legado/search-bar-plus": {
+      "name": "строка поиска плюс",
+      "description": "Строка поиска Google: живые подсказки, недавние и популярные запросы, ваши приложения, голосовой поиск, Lens и Режим ИИ в одно касание. Поддерживает 18 языков.",
+      "source": {
+        "name": "search bar plus",
+        "description": "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."
+      }
+    },
     "leprosmoar/owl-manager": {
       "name": "owl менеджер",
       "description": "Включает и выключает виджеты, приложения, экраны и панели OWL",
@@ -5524,6 +5532,14 @@
         "description": "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"
       }
     },
+    "gedankenn/brutalistacyber": {
+      "name": "Brutalistacyber",
+      "description": "Четыре страницы в стиле кибердеки на португальском: погода, календарь и Deep Work; локальный расход ИИ, GitHub и радар; осциллографы питания, сети и системы; приложения, медиа и shell.",
+      "source": {
+        "name": "Brutalistacyber",
+        "description": "Four cyberdeck pages in Portuguese: weather, agenda and Deep Work; local AI usage, GitHub and radar; power, network and system scopes; apps, media and shell."
+      }
+    },
     "gedankenn/grafite-bruto": {
       "name": "Grafite Bruto",
       "description": "Четыре страницы на португальском: погода и календарь, локальный расход ИИ и квоты Codex, приложения и система, терминал и карпы кои.",
@@ -6280,10 +6296,10 @@
     },
     "ombhortake/app-drawer-plus": {
       "name": "меню приложений плюс",
-      "description": "Меню приложений с универсальным поиском: 3 вида, конвертер валют и единиц в реальном времени, автокатегории, сейф с PIN, настройки сетки и размера",
+      "description": "Меню приложений с универсальным поиском: 3 раскладки, живой конвертер валют и единиц, автокатегории, скрытые приложения под PIN-кодом, настройка сетки и размеров",
       "source": {
         "name": "App Drawer Plus",
-        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
+        "description": "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
       }
     },
     "phoenixbyrd/modern-drawer": {
