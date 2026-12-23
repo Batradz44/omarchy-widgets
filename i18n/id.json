@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "Harimu sebagai peta laut ukiran dari pulau khayalan: pantainya 24 jam, acara jadi pelabuhan, kapal berlayar di jam sekarang, pesan datang dengan perahu. Gelap di malam hari",
+      "source": {
+        "name": "copperplate",
+        "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "Kartu bunga Jepang di atas tikar: kartu bulan ini, acara di pita kertas, pesan di kartu polos, tumpukan kartu sebagai baterai, dan kartu hujan yang keluar saat hujan",
@@ -6300,6 +6308,14 @@
       "source": {
         "name": "bloom",
         "description": "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"
+      }
+    },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "Laci aplikasi sebagai peta jalan ukiran kuno: satu jalan dari A ke Z dengan aplikasi sebagai tempat di tepinya, yang paling sering dipakai ada di denah atas. Cocok dengan face copperplate",
+      "source": {
+        "name": "copperplate",
+        "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
       }
     },
     "simonschubert/day-ahead": {

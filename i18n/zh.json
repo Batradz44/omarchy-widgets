@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "把一天画成一座虚构岛屿的铜版海图：海岸线是二十四小时，日程是港口，帆船停在此刻，消息由小船送来。手工上色，入夜变暗",
+      "source": {
+        "name": "copperplate",
+        "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "把日本花牌发在牌垫上：本月的牌、写着日程的纸笺、印着消息的素牌，牌堆就是电量，下雨时会翻出雨牌",
@@ -6300,6 +6308,14 @@
       "source": {
         "name": "bloom",
         "description": "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"
+      }
+    },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "把应用抽屉画成古老的铜版条带路线图：一条路从 A 通到 Z，应用是沿途的地点，最常用的在顶部的平面图上。与 copperplate 表盘相配",
+      "source": {
+        "name": "copperplate",
+        "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
       }
     },
     "simonschubert/day-ahead": {

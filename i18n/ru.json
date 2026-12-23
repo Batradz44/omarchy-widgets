@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "Ваш день как гравированная морская карта вымышленного острова: берег — это 24 часа, события — гавани, корабль плывёт по текущему времени, сообщения привозят лодки. Ночью карта тёмная",
+      "source": {
+        "name": "copperplate",
+        "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "Японские цветочные карты на циновке: карта месяца, события на бумажных лентах, сообщения на простых картах, колода — это заряд, а в дождь выходит карта дождя",
@@ -6300,6 +6308,14 @@
       "source": {
         "name": "bloom",
         "description": "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"
+      }
+    },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "Список приложений как старинная гравированная карта дороги: один путь от А до Я, приложения — места вдоль него, самые нужные — на плане вверху. Подходит к экрану copperplate",
+      "source": {
+        "name": "copperplate",
+        "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
       }
     },
     "simonschubert/day-ahead": {

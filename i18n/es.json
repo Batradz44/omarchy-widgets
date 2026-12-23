@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "Tu día como carta náutica grabada de una isla inventada: la costa son las 24 horas, los eventos son puertos, un barco navega en la hora actual y los mensajes llegan en bote. De noche, oscura",
+      "source": {
+        "name": "copperplate",
+        "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
+      }
+    },
     "simonschubert/flower-cards": {
       "name": "flower cards",
       "description": "Cartas de flores japonesas sobre el tapete: la carta del mes, tus eventos en cintas de papel, los mensajes en cartas simples, el mazo es tu batería y, si llueve, sale la carta de la lluvia",
@@ -6300,6 +6308,14 @@
       "source": {
         "name": "bloom",
         "description": "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"
+      }
+    },
+    "simonschubert/copperplate": {
+      "name": "copperplate",
+      "description": "El cajón de apps como un antiguo mapa de ruta grabado: un camino de la A a la Z con tus apps como lugares a los lados y las más usadas en un plano arriba. Combina con la carátula copperplate",
+      "source": {
+        "name": "copperplate",
+        "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
       }
     },
     "simonschubert/day-ahead": {
