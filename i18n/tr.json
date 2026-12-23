@@ -312,6 +312,14 @@
         "description": "Danfoss Ally room temperatures; keys are entered on the phone"
       }
     },
+    "avilbopalia/agent-sessions": {
+      "name": "ajan oturumları",
+      "description": "opencode, Claude Code, Codex ve Antigravity'nin tüm sohbet oturumları, projeye göre gruplu; sürdürmek veya silmek için dokun.",
+      "source": {
+        "name": "agent sessions",
+        "description": "Every chat session of opencode, Claude Code, Codex and Antigravity, grouped by project; tap to resume or delete."
+      }
+    },
     "aypex-agent/cataclysm": {
       "name": "cataclysm",
       "description": "ASCII roguelike Cataclysm: Dark Days Ahead, ana ekranda canlı bir terminalde oynanır. Oynamak için dokun, bırakmak için Geri; çıkınca yeniden başlatma önerir",
@@ -758,6 +766,14 @@
       "source": {
         "name": "Game of Life",
         "description": "Conway's Game of Life, with an editable board, starting patterns and adjustable speed"
+      }
+    },
+    "dhyabi2/nano-network": {
+      "name": "nano ağı",
+      "description": "Herkese açık bir düğümden Nano (XNO) ağı: onaylanan bloklar, onay bekleyenler, çevrimiçi temsilciler ve oy yeter sayısı için kaçının gerektiği",
+      "source": {
+        "name": "nano network",
+        "description": "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"
       }
     },
     "dimasmds/hootling": {
@@ -1966,6 +1982,14 @@
       "source": {
         "name": "split-flap",
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
+      }
+    },
+    "lexashpik/middle-finger": {
+      "name": "orta parmak",
+      "description": "Orta parmağını gösteren bir el. Parmağı kaldırmak veya indirmek için çubuğu kaydır.",
+      "source": {
+        "name": "middle finger",
+        "description": "A hand that gives the middle finger. Slide the bar to raise or lower the finger."
       }
     },
     "linienfox/opencode-go-limit": {
@@ -4304,6 +4328,14 @@
         "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
+    "wowant/code-chat": {
+      "name": "kod sohbeti",
+      "description": "OpenCode 2 ile sohbet et, resim ekle, model seç, oturumları yönet veya sil. Yerel hizmeti başlatır ve sohbetleri cihazda saklar.",
+      "source": {
+        "name": "code chat",
+        "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "lexicon",
       "description": "Öğrendiğin kelimeler: kutucukta yazarak veya dikte ederek ekle, yapay zekâ asistanının onları ne sıklıkla kullandığını gör, tam liste, açıklamalar ve düzenleme için aç.",
@@ -5256,6 +5288,14 @@
       "source": {
         "name": "readeck",
         "description": "A Readeck client for a server or an export: lists, labels, search, a reader with pictures, notes and bulk changes. Summary and tidy-up use Claude Code, which sends the text to Anthropic"
+      }
+    },
+    "tuchnyak/call-by-phone": {
+      "name": "Call by Phone",
+      "description": "8-bit kişiler ve aramalar: tek dokunuşla aramak için sabitlenmiş kişi, favoriler, son aramalar, dalgalı alfabede tüm kişiler, tuş takımı, SMS ve kişiler uygulaması",
+      "source": {
+        "name": "Call by Phone",
+        "description": "Contacts and calls in 8-bit: a pinned contact for a one-tap quick call, favorites, recent calls, every contact on a wavy alphabet to slide along, a keypad, texts and the contacts app a tap away"
       }
     },
     "tuchnyak/disk-usage": {
@@ -6228,6 +6268,14 @@
       "source": {
         "name": "notification center",
         "description": "A modern Android-style swipe-down shade: quick-settings tiles, brightness and volume, media and notifications"
+      }
+    },
+    "ratefag/typewriter-calc": {
+      "name": "daktilo hesap makinesi",
+      "description": "Daktilo tarzı hesap makinesi: aşağı kaydır, yuvarlak tuşlar, siyah beyaz görünüm",
+      "source": {
+        "name": "typewriter-calc",
+        "description": "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"
       }
     },
     "simonschubert/bloom": {

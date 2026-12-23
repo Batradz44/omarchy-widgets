@@ -312,6 +312,14 @@
         "description": "Danfoss Ally room temperatures; keys are entered on the phone"
       }
     },
+    "avilbopalia/agent-sessions": {
+      "name": "代理会话",
+      "description": "opencode、Claude Code、Codex 和 Antigravity 的所有聊天会话，按项目分组；点按即可继续或删除。",
+      "source": {
+        "name": "agent sessions",
+        "description": "Every chat session of opencode, Claude Code, Codex and Antigravity, grouped by project; tap to resume or delete."
+      }
+    },
     "aypex-agent/cataclysm": {
       "name": "cataclysm",
       "description": "ASCII Roguelike 游戏 Cataclysm: Dark Days Ahead，在主屏的实时终端中运行。点按开始玩，按返回键退出操作；退出游戏时可选择重新开始",
@@ -758,6 +766,14 @@
       "source": {
         "name": "Game of Life",
         "description": "Conway's Game of Life, with an editable board, starting patterns and adjustable speed"
+      }
+    },
+    "dhyabi2/nano-network": {
+      "name": "nano 网络",
+      "description": "来自公共节点的 Nano (XNO) 网络：已确认区块、未确认积压、在线代表，以及达到投票法定数所需的代表数量",
+      "source": {
+        "name": "nano network",
+        "description": "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"
       }
     },
     "dimasmds/hootling": {
@@ -1966,6 +1982,14 @@
       "source": {
         "name": "split-flap",
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
+      }
+    },
+    "lexashpik/middle-finger": {
+      "name": "竖中指",
+      "description": "一只竖中指的手。滑动滑条来抬起或放下手指。",
+      "source": {
+        "name": "middle finger",
+        "description": "A hand that gives the middle finger. Slide the bar to raise or lower the finger."
       }
     },
     "linienfox/opencode-go-limit": {
@@ -4304,6 +4328,14 @@
         "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
+    "wowant/code-chat": {
+      "name": "代码聊天",
+      "description": "与 OpenCode 2 聊天，附加图片、选择模型、管理或删除会话。会启动本地服务，并将聊天保存在设备上。",
+      "source": {
+        "name": "code chat",
+        "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "lexicon",
       "description": "你正在学的词：在小部件上输入或口述添加，查看 AI 助手使用它们的次数，打开可查看完整列表、解释并编辑。",
@@ -5256,6 +5288,14 @@
       "source": {
         "name": "readeck",
         "description": "A Readeck client for a server or an export: lists, labels, search, a reader with pictures, notes and bulk changes. Summary and tidy-up use Claude Code, which sends the text to Anthropic"
+      }
+    },
+    "tuchnyak/call-by-phone": {
+      "name": "Call by Phone",
+      "description": "8 位风格的联系人和通话：固定一位联系人一键拨打，收藏、最近通话、可沿波浪字母表滑动浏览的全部联系人、拨号键盘、短信，以及一键打开联系人应用",
+      "source": {
+        "name": "Call by Phone",
+        "description": "Contacts and calls in 8-bit: a pinned contact for a one-tap quick call, favorites, recent calls, every contact on a wavy alphabet to slide along, a keypad, texts and the contacts app a tap away"
       }
     },
     "tuchnyak/disk-usage": {
@@ -6228,6 +6268,14 @@
       "source": {
         "name": "notification center",
         "description": "A modern Android-style swipe-down shade: quick-settings tiles, brightness and volume, media and notifications"
+      }
+    },
+    "ratefag/typewriter-calc": {
+      "name": "打字机计算器",
+      "description": "打字机风格的计算器：下滑打开，圆形按键，黑白外观",
+      "source": {
+        "name": "typewriter-calc",
+        "description": "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"
       }
     },
     "simonschubert/bloom": {

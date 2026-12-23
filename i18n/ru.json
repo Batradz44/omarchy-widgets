@@ -312,6 +312,14 @@
         "description": "Danfoss Ally room temperatures; keys are entered on the phone"
       }
     },
+    "avilbopalia/agent-sessions": {
+      "name": "сессии агентов",
+      "description": "Все чаты opencode, Claude Code, Codex и Antigravity по проектам; нажми, чтобы продолжить или удалить.",
+      "source": {
+        "name": "agent sessions",
+        "description": "Every chat session of opencode, Claude Code, Codex and Antigravity, grouped by project; tap to resume or delete."
+      }
+    },
     "aypex-agent/cataclysm": {
       "name": "cataclysm",
       "description": "Cataclysm: Dark Days Ahead, ASCII-рогалик, в живом терминале на главном экране. Нажмите, чтобы играть, «Назад» — отпустить; при выходе можно начать заново",
@@ -758,6 +766,14 @@
       "source": {
         "name": "Game of Life",
         "description": "Conway's Game of Life, with an editable board, starting patterns and adjustable speed"
+      }
+    },
+    "dhyabi2/nano-network": {
+      "name": "сеть nano",
+      "description": "Сеть Nano (XNO) с публичного узла: подтверждённые блоки, очередь неподтверждённых, представители онлайн и сколько из них нужно для кворума",
+      "source": {
+        "name": "nano network",
+        "description": "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"
       }
     },
     "dimasmds/hootling": {
@@ -1966,6 +1982,14 @@
       "source": {
         "name": "split-flap",
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
+      }
+    },
+    "lexashpik/middle-finger": {
+      "name": "средний палец",
+      "description": "Рука, которая показывает средний палец. Двигай ползунок, чтобы поднять или опустить палец.",
+      "source": {
+        "name": "middle finger",
+        "description": "A hand that gives the middle finger. Slide the bar to raise or lower the finger."
       }
     },
     "linienfox/opencode-go-limit": {
@@ -4304,6 +4328,14 @@
         "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
+    "wowant/code-chat": {
+      "name": "чат с кодом",
+      "description": "Общайся с OpenCode 2, прикрепляй изображения, выбирай модели, управляй сессиями и удаляй их. Запускает локальный сервис и хранит чаты на устройстве.",
+      "source": {
+        "name": "code chat",
+        "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "лексикон",
       "description": "Слова, которые вы учите: добавляйте их текстом или голосом прямо на плитке, смотрите, как часто их использует ИИ-ассистент, и открывайте полный список, объяснения и правку.",
@@ -5256,6 +5288,14 @@
       "source": {
         "name": "readeck",
         "description": "A Readeck client for a server or an export: lists, labels, search, a reader with pictures, notes and bulk changes. Summary and tidy-up use Claude Code, which sends the text to Anthropic"
+      }
+    },
+    "tuchnyak/call-by-phone": {
+      "name": "Call by Phone",
+      "description": "Контакты и звонки в 8 битах: закреплённый контакт для звонка в одно касание, избранное, недавние звонки, все контакты на волнистом алфавите, клавиатура, SMS и приложение контактов",
+      "source": {
+        "name": "Call by Phone",
+        "description": "Contacts and calls in 8-bit: a pinned contact for a one-tap quick call, favorites, recent calls, every contact on a wavy alphabet to slide along, a keypad, texts and the contacts app a tap away"
       }
     },
     "tuchnyak/disk-usage": {
@@ -6228,6 +6268,14 @@
       "source": {
         "name": "notification center",
         "description": "A modern Android-style swipe-down shade: quick-settings tiles, brightness and volume, media and notifications"
+      }
+    },
+    "ratefag/typewriter-calc": {
+      "name": "калькулятор-машинка",
+      "description": "Калькулятор в стиле пишущей машинки: смахни вниз, круглые клавиши, чёрно-белый вид",
+      "source": {
+        "name": "typewriter-calc",
+        "description": "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"
       }
     },
     "simonschubert/bloom": {

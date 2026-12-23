@@ -312,6 +312,14 @@
         "description": "Danfoss Ally room temperatures; keys are entered on the phone"
       }
     },
+    "avilbopalia/agent-sessions": {
+      "name": "agenten-sitzungen",
+      "description": "Alle Chats von opencode, Claude Code, Codex und Antigravity, nach Projekt gruppiert; tippen zum Fortsetzen oder Löschen.",
+      "source": {
+        "name": "agent sessions",
+        "description": "Every chat session of opencode, Claude Code, Codex and Antigravity, grouped by project; tap to resume or delete."
+      }
+    },
     "aypex-agent/cataclysm": {
       "name": "cataclysm",
       "description": "Cataclysm: Dark Days Ahead, das ASCII-Roguelike, live im Terminal auf dem Homescreen. Tippe zum Spielen, Zurück zum Loslassen; beim Beenden gibt es einen Neustart",
@@ -758,6 +766,14 @@
       "source": {
         "name": "Game of Life",
         "description": "Conway's Game of Life, with an editable board, starting patterns and adjustable speed"
+      }
+    },
+    "dhyabi2/nano-network": {
+      "name": "nano-netzwerk",
+      "description": "Das Netzwerk von Nano (XNO) über einen öffentlichen Knoten: bestätigte Blöcke, der unbestätigte Rückstand, Repräsentanten online und wie viele davon es für das Quorum braucht",
+      "source": {
+        "name": "nano network",
+        "description": "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"
       }
     },
     "dimasmds/hootling": {
@@ -1966,6 +1982,14 @@
       "source": {
         "name": "split-flap",
         "description": "Mechanical split-flap day board: time, date, weather, calendar events and quick tasks. Tap for the forecast and finishes. With no location set, it finds your city by IP (geojs.io)"
+      }
+    },
+    "lexashpik/middle-finger": {
+      "name": "mittelfinger",
+      "description": "Eine Hand, die den Mittelfinger zeigt. Schieb den Regler, um den Finger zu heben oder zu senken.",
+      "source": {
+        "name": "middle finger",
+        "description": "A hand that gives the middle finger. Slide the bar to raise or lower the finger."
       }
     },
     "linienfox/opencode-go-limit": {
@@ -4304,6 +4328,14 @@
         "description": "Track battery level, voltage and charging or discharge current with a segmented charge bar. Current refreshes every three seconds."
       }
     },
+    "wowant/code-chat": {
+      "name": "code-chat",
+      "description": "Chatte mit OpenCode 2, häng Bilder an, wähle Modelle und verwalte oder lösche Sitzungen. Startet den lokalen Dienst und speichert Chats auf dem Gerät.",
+      "source": {
+        "name": "code chat",
+        "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "lexicon",
       "description": "Wörter, die du lernst: auf der Kachel tippen oder diktieren, sehen, wie oft dein KI-Assistent sie benutzt, und öffnen für die ganze Liste, Erklärungen und Bearbeitung.",
@@ -5256,6 +5288,14 @@
       "source": {
         "name": "readeck",
         "description": "A Readeck client for a server or an export: lists, labels, search, a reader with pictures, notes and bulk changes. Summary and tidy-up use Claude Code, which sends the text to Anthropic"
+      }
+    },
+    "tuchnyak/call-by-phone": {
+      "name": "Call by Phone",
+      "description": "Kontakte und Anrufe in 8-Bit: ein angehefteter Kontakt zum Anrufen mit einem Tipp, Favoriten, letzte Anrufe, alle Kontakte an einem welligen Alphabet, Wähltasten, SMS und die Kontakte-App",
+      "source": {
+        "name": "Call by Phone",
+        "description": "Contacts and calls in 8-bit: a pinned contact for a one-tap quick call, favorites, recent calls, every contact on a wavy alphabet to slide along, a keypad, texts and the contacts app a tap away"
       }
     },
     "tuchnyak/disk-usage": {
@@ -6228,6 +6268,14 @@
       "source": {
         "name": "notification center",
         "description": "A modern Android-style swipe-down shade: quick-settings tiles, brightness and volume, media and notifications"
+      }
+    },
+    "ratefag/typewriter-calc": {
+      "name": "schreibmaschinen-rechner",
+      "description": "Taschenrechner im Schreibmaschinenstil: nach unten wischen, runde Tasten, Schwarz-Weiß-Optik",
+      "source": {
+        "name": "typewriter-calc",
+        "description": "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"
       }
     },
     "simonschubert/bloom": {
