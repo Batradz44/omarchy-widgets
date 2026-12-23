@@ -6084,6 +6084,14 @@
         "description": "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
       }
     },
+    "simonschubert/object-chamber": {
+      "name": "object chamber",
+      "description": "Gününle dolu bir kaleydoskop: etkinlikler cam çubuk, mesajlar boncuk, pil altın, hava ise içindeki yağ. Çevir, eğ ya da dokun, parçalar yuvarlansın",
+      "source": {
+        "name": "object chamber",
+        "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
+      }
+    },
     "simonschubert/omarchy": {
       "name": "omarchy",
       "description": "Bir Omarchy oturumu: bir çubuk, döşenmiş pencereler, fastfetch, quattro commit'leri ve uygulamaların",
@@ -6428,6 +6436,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/object-chamber": {
+      "name": "object chamber",
+      "description": "Uygulama çekmecesi bir kaleydoskop ustasının tepsisi: her uygulama kendi camının altında, harf harf. Arama, sonucu aynaların arasına koyar. object-chamber yüzüyle uyumlu",
+      "source": {
+        "name": "object chamber",
+        "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },
     "simonschubert/paperback": {

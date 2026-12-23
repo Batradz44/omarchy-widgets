@@ -6084,6 +6084,14 @@
         "description": "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
       }
     },
+    "simonschubert/object-chamber": {
+      "name": "object chamber",
+      "description": "装着你一天的万花筒：日程是玻璃棒，消息是珠子，电量是金粒，天气是浸着它们的油。转一转、斜一斜、点一点，碎片就会翻滚",
+      "source": {
+        "name": "object chamber",
+        "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
+      }
+    },
     "simonschubert/omarchy": {
       "name": "omarchy",
       "description": "一个 Omarchy 会话：状态栏、平铺窗口、fastfetch、quattro 提交记录和你的应用",
@@ -6428,6 +6436,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/object-chamber": {
+      "name": "object chamber",
+      "description": "把应用抽屉做成万花筒匠人的托盘：每个应用都在自己的玻璃下，按字母排列。搜索会把结果放到镜子之间。与 object-chamber 表盘相配",
+      "source": {
+        "name": "object chamber",
+        "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },
     "simonschubert/paperback": {
