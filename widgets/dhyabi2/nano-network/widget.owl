@@ -1,14 +1,16 @@
 widget "nano network" {
-  meta { description: "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"; version: "1.0"; license: "MIT"; category: "finance"; owl: 17 }
+  meta { description: "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"; version: "1.0.1"; license: "MIT"; category: "finance"; owl: 17 }
   size: 3x3
   minSize: 3x3
 
   // Nano has no miners: each block is confirmed (cemented) once representatives holding
-  // 67% of the online voting weight have voted for it. All three reads are plain GETs
+  // 67% of the online voting weight have voted for it. All four reads are plain GETs
   // to a public Nano node's RPC proxy (no key, no packages, no shell).
   source bc = http("https://nanoslo.0x.no/proxy?action=block_count") every 30s json timeout 15s status
   source q = http("https://nanoslo.0x.no/proxy?action=confirmation_quorum") every 10m json timeout 15s status
-  source reps = http("https://nanoslo.0x.no/proxy?action=representatives_online&weight=true") every 10m json timeout 20s status
+  source reps = http("https://nanoslo.0x.no/proxy?action=representatives_online") every 10m json timeout 20s status
+  // The node lists who is online without their weights; those come from the 200 largest representatives.
+  source all = http("https://nanoslo.0x.no/proxy?action=representatives&count=200&sorting=true") every 10m json timeout 20s status
 
   // 1 XNO is 10^30 raw.
   let xno = pow(10, 30)
@@ -19,8 +21,11 @@ widget "nano network" {
   let added = cemented != null && before != null && cemented >= before ? cemented - before : null
   let backlogs = history(backlog, 40)
 
-  // Voting weight of every representative online, largest first, in XNO.
-  let weights = reps.ok ? values(reps.out.representatives ?? {}).map(r => num(r.weight) / xno).sort().reverse() : []
+  // Who is online (a list, or an object by account if the node sends weights again).
+  let here = !reps.ok || reps.out.representatives == null ? [] : reps.out.representatives[0] != null ? reps.out.representatives : keys(reps.out.representatives)
+  let byAccount = all.ok ? all.out.representatives ?? {} : {}
+  // Voting weight of the representatives online, largest first, in XNO.
+  let weights = here.map(a => num(get(byAccount, a, "0"), 0) / xno).filter(w => w > 0).sort().reverse()
   let online = q.ok ? num(q.out.online_stake_total) / xno : null
   let quorum = q.ok ? num(q.out.quorum_delta) / xno : null
   let percent = q.ok ? num(q.out.online_weight_quorum_percent) : null
@@ -56,7 +61,7 @@ widget "nano network" {
     Sparkline { values: backlogs; min: 0; color: accent; area: true; fill: width; weight: 1 }
     Row {
       Stat { label: "backlog"; value: short[1]; weight: 1 }
-      Stat { label: "reps online"; value: len(weights) > 0 ? "${len(weights)}" : "…"; weight: 1 }
+      Stat { label: "reps online"; value: len(here) > 0 ? "${len(here)}" : "…"; weight: 1 }
     }
     Row {
       Stat { label: "quorum"; value: need == null ? "…" : "${need} reps"; tint: accent; weight: 1 }
