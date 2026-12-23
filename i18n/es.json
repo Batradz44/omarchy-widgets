@@ -6020,6 +6020,14 @@
         "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
       }
     },
+    "simonschubert/corner-street": {
+      "name": "corner street",
+      "description": "Una esquina isométrica que vive con tu teléfono: la luz sigue al sol y, bajo la calle, una estación muestra tus eventos, una sala de correo tus mensajes y un sótano tu música",
+      "source": {
+        "name": "corner street",
+        "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
+      }
+    },
     "simonschubert/cutaway": {
       "name": "cutaway",
       "description": "Un submarino abierto por la mitad: la hora es el número de la vela, los mensajes están en la sala de radio, los eventos en la carta y la batería es la batería. El casco se abre al llegar",
@@ -6340,6 +6348,14 @@
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
+      }
+    },
+    "simonschubert/corner-street": {
+      "name": "corner street",
+      "description": "El cajón de apps como ciudad isométrica: cada app tiene su casita con el icono en el letrero, calle tras calle de la A a la Z, iluminada de noche. Combina con la carátula corner-street",
+      "source": {
+        "name": "corner street",
+        "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
     "simonschubert/cutaway": {

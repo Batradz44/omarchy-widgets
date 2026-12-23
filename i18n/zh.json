@@ -6020,6 +6020,14 @@
         "description": "Your day as an engraved chart of an invented island: its coast is the 24 hours, events are harbours, a ship sails at the present time and messages come in by boat. Coloured by hand, dark at night"
       }
     },
+    "simonschubert/corner-street": {
+      "name": "corner street",
+      "description": "一个随手机作息的等距小街角：光线跟着太阳走；街道下面，车站显示日程，邮件室放着消息，地下室播放音乐",
+      "source": {
+        "name": "corner street",
+        "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
+      }
+    },
     "simonschubert/cutaway": {
       "name": "cutaway",
       "description": "一艘剖开的潜艇：时间是指挥塔上的舷号，消息在无线电室，日程在海图上，手机电量就是艇上的蓄电池。打开页面时，外壳会滑开",
@@ -6340,6 +6348,14 @@
       "source": {
         "name": "copperplate",
         "description": "The app drawer as an old engraved strip map: one road from A to Z with your apps as the places beside it, and the ones you open most on a plan at the top. Matches the copperplate face"
+      }
+    },
+    "simonschubert/corner-street": {
+      "name": "corner street",
+      "description": "把应用抽屉变成等距小镇：每个应用都有自己的小房子，招牌上是它的图标，一条街接一条街从 A 到 Z，夜里亮灯。与 corner-street 表盘相配",
+      "source": {
+        "name": "corner street",
+        "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
     "simonschubert/cutaway": {
