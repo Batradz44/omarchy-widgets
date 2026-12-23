@@ -1024,3 +1024,13 @@
 {"a": "simonschubert/scrollwheel", "b": "stuffinthesky/christmas", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/scrollwheel", "b": "simonschubert/broadsheet", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
 {"a": "simonschubert/scrollwheel", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 54, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/paperback", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "virrann/daily-learning", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "aikudev/music-notification", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "xtalia/empty", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "dh6k/windows-phone-applist", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "simonschubert/minimal", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "tie"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 0.75}
+{"a": "simonschubert/paperback", "b": "hermes-os/riso", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/paperback", "b": "madness807/servers", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "hermes-os/the-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 55, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/paperback", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 55, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
