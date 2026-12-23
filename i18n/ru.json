@@ -5996,6 +5996,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "Страница старой книги для экранов E Ink: гравюра меняется с часом, день рассказан абзацем, приложения стоят оглавлением, сообщения — сносками. Чёрное на белом, ничего не движется",
+      "source": {
+        "name": "paperback",
+        "description": "A page of an old book, made for e-ink: an engraving that follows the hour, your day told as a paragraph, your apps as the contents and messages as footnotes. Black on white, and nothing moves"
+      }
+    },
     "simonschubert/pinstripe": {
       "name": "тонкая полоска",
       "description": "Рабочий стол начала 2000-х: полосатые окна, которые можно двигать и убирать в док, гелевые кнопки, плеер из шлифованного металла и док, растущий под пальцем. В пару к меню приложений",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "Указатель в конце книги для экранов E Ink: все приложения по буквам в две колонки, страницы листаются, а не прокручиваются. Чёрное на белом. Подходит к экрану paperback",
+      "source": {
+        "name": "paperback",
+        "description": "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"
       }
     },
     "simonschubert/pinstripe": {

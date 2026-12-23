@@ -5996,6 +5996,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "为墨水屏打造的一页旧书：随时辰变化的版画，写成一段文字的一天，作为目录的应用，作为脚注的消息。白纸黑字，没有任何动画",
+      "source": {
+        "name": "paperback",
+        "description": "A page of an old book, made for e-ink: an engraving that follows the hour, your day told as a paragraph, your apps as the contents and messages as footnotes. Black on white, and nothing moves"
+      }
+    },
     "simonschubert/pinstripe": {
       "name": "细条纹",
       "description": "2000 年代初的桌面：可拖动、关闭、收进程序坞的条纹窗口，果冻按钮，拉丝金属播放器，以及在指尖下放大的程序坞。与细条纹应用抽屉相配",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "书末的索引，为墨水屏打造：所有应用按字母分两栏排列，翻页而不是滚动。白纸黑字，没有任何动画。与 paperback 表盘相配",
+      "source": {
+        "name": "paperback",
+        "description": "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"
       }
     },
     "simonschubert/pinstripe": {

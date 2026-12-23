@@ -5996,6 +5996,14 @@
         "description": "An Omarchy session: a bar, tiled windows, fastfetch, quattro commits, and your apps"
       }
     },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "E-mürekkep için eski bir kitap sayfası: saate göre değişen bir gravür, bir paragrafta günün, içindekiler olarak uygulamaların, dipnot olarak mesajlar. Beyaz üstüne siyah, hiçbir şey kıpırdamaz",
+      "source": {
+        "name": "paperback",
+        "description": "A page of an old book, made for e-ink: an engraving that follows the hour, your day told as a paragraph, your apps as the contents and messages as footnotes. Black on white, and nothing moves"
+      }
+    },
     "simonschubert/pinstripe": {
       "name": "ince çizgi",
       "description": "2000'lerin başından bir masaüstü: sürükleyip dock'a küçülttüğün çizgili pencereler, jel düğmeler, metal bir oynatıcı ve parmağının altında büyüyen bir dock. Uygulama çekmecesiyle uyumlu",
@@ -6276,6 +6284,14 @@
       "source": {
         "name": "neon coast",
         "description": "An app drawer like an 80s car radio: your apps as neon keys, the most used in the fast lane, and a dial by your thumb that tunes the list to a letter. Matches the neon coast face"
+      }
+    },
+    "simonschubert/paperback": {
+      "name": "paperback",
+      "description": "Kitabın sonundaki dizin, e-mürekkep için: tüm uygulamalar harf harf iki sütunda, kaydırılan değil çevrilen sayfalarda. Beyaz üstüne siyah, hiçbir şey kıpırdamaz. paperback yüzüyle uyumlu",
+      "source": {
+        "name": "paperback",
+        "description": "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"
       }
     },
     "simonschubert/pinstripe": {
