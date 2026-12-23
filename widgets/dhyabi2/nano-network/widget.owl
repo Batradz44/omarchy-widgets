@@ -1,5 +1,5 @@
 widget "nano network" {
-  meta { description: "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"; version: "1.0.1"; license: "MIT"; category: "finance"; owl: 17 }
+  meta { description: "The Nano (XNO) network from a public node: confirmed blocks, the unconfirmed backlog, representatives online and how many of them it takes to reach vote quorum"; version: "1.0.2"; license: "MIT"; category: "finance"; owl: 17 }
   size: 3x3
   minSize: 3x3
 
@@ -65,8 +65,8 @@ widget "nano network" {
     }
     Row {
       Stat { label: "quorum"; value: need == null ? "…" : "${need} reps"; tint: accent; weight: 1 }
-      Stat { label: "online weight"; value: online == null ? "…" : "${short[2]} xno"; weight: 1 }
+      Stat { label: "weight"; value: online == null ? "…" : "${short[2]} xno"; weight: 1 }
     }
-    Text { text: percent == null ? "" : "a block is final at ${round(percent)}% of the online weight"; style: small; color: muted; maxLines: 1 }
+    Text { text: percent == null ? "" : "final at ${round(percent)}% of weight"; style: small; color: muted; maxLines: 1 }
   }
 }
