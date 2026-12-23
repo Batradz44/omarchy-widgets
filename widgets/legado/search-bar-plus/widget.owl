@@ -2,12 +2,12 @@
 // https://github.com/SimonSchubert/omarchy-widgets/tree/main/widgets/nicomaure/chrome
 // Rebuilt as a full Google search: live suggestions with descriptions, recent searches, trending searches,
 // apps on the phone, voice search, Lens, AI Mode, a link opener and search by type.
-widget "google search plus" {
+widget "search bar plus" {
   size: 6x1
   minSize: 6x1
   padding: 6
 
-  meta { owl: 29; description: "Google search done natively: live suggestions, recent and trending searches, your apps, voice search with song ID and Lens one tap away, and AI Mode. Speaks 19 languages."; version: "2.0.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "A search bar for Google: live suggestions, recent and trending searches, your apps, voice search, Lens and AI Mode one tap away. Speaks 18 languages."; version: "2.0.1"; license: "MIT"; category: "productivity" }
 
   strings {
     en { search: "Search Google"; recent: "Recent searches"; clearAll: "Clear"; trending: "Trending searches"; openLink: "Open"; listening: "Listening…"; images: "Images"; videos: "Videos"; news: "News"; maps: "Maps"; shopping: "Shopping"; ai: "AI Mode" }
@@ -46,7 +46,7 @@ widget "google search plus" {
   let lensApp = (apps ?? []).find(a => a.package == "com.google.ar.lens")
   state gShort = []
   when gApp != null { gShort = shortcuts(gApp.key) }
-  let voice = (gShort ?? []).find(s => contains(lower(s.name), "voz") || contains(lower(s.name), "voice") || contains(lower(s.name), "голос")) ?? (gShort ?? [])[1]
+  let voice = (gShort ?? []).find(s => contains(lower(s.key), "voice") || contains(lower(s.name), "voz") || contains(lower(s.name), "voice") || contains(lower(s.name), "голос"))
 
   let tq = trim(q)
   let geo = upper((match(sys.locale ?? "", '[_-]([A-Za-z]{2})$') ?? [])[0] ?? "US")
@@ -60,7 +60,7 @@ widget "google search plus" {
   let suggestions = range(len(sugList)).take(10).map(i => {t: sugList[i], d: (sugDetail[i] ?? {}).a ?? "", nav: sugType[i] == "NAVIGATION"})
 
   // What people search for now, in the phone's country
-  source trendRaw = http("https://trends.google.com/trending/rss?geo=${enc(geo)}") every 30m
+  source trendRaw = http("https://trends.google.com/trending/rss?geo=${enc(geo)}") every 4h
   let trending = trendRaw == null ? [] : drop(matchAll(trendRaw, '<title>([^<]+)</title>'), 1).map(m => replace(replace(replace(m[0] ?? m, "&amp;", "&"), "&#39;", "'"), "&quot;", '"')).take(10)
 
   let histHits = tq == "" ? [] : history.filter(h => contains(lower(h), lower(tq)) && lower(h) != lower(tq)).take(3)
@@ -126,19 +126,19 @@ widget "google search plus" {
   component LensIcon() {
     Canvas {
       size: 28
-      path([[3, 12], [3, 8], [3.6, 5.6], [5.6, 3.6], [8, 3], [12, 3]], stroke: "#4285F4", width: 2.6, cap: round)
-      path([[16, 3], [20, 3], [22.4, 3.6], [24.4, 5.6], [25, 8], [25, 12]], stroke: "#EA4335", width: 2.6, cap: round)
-      path([[3, 16], [3, 20], [3.6, 22.4], [5.6, 24.4], [8, 25], [12, 25]], stroke: "#FBBC04", width: 2.6, cap: round)
-      circle(14, 14, 4.6, stroke: "#4285F4", width: 2.6)
-      circle(21.5, 21.5, 2.8, fill: "#34A853")
+      path([[3, 12], [3, 8], [3.6, 5.6], [5.6, 3.6], [8, 3], [12, 3]], stroke: foreground, width: 2.6, cap: round)
+      path([[16, 3], [20, 3], [22.4, 3.6], [24.4, 5.6], [25, 8], [25, 12]], stroke: foreground, width: 2.6, cap: round)
+      path([[3, 16], [3, 20], [3.6, 22.4], [5.6, 24.4], [8, 25], [12, 25]], stroke: foreground, width: 2.6, cap: round)
+      circle(14, 14, 4.6, stroke: foreground, width: 2.6)
+      circle(21.5, 21.5, 2.8, fill: foreground)
     }
   }
 
   component AiIcon() {
     Canvas {
       size: 28
-      path([[13, 3], [15.2, 10.8], [23, 13], [15.2, 15.2], [13, 23], [10.8, 15.2], [3, 13], [10.8, 10.8]], closed: true, fill: linear(3, 3, 23, 23, ["#4285F4", "#9B72CB", "#D96570"]))
-      path([[22, 18], [23, 21], [26, 22], [23, 23], [22, 26], [21, 23], [18, 22], [21, 21]], closed: true, fill: "#9B72CB")
+      path([[13, 3], [15.2, 10.8], [23, 13], [15.2, 15.2], [13, 23], [10.8, 15.2], [3, 13], [10.8, 10.8]], closed: true, fill: accent)
+      path([[22, 18], [23, 21], [26, 22], [23, 23], [22, 26], [21, 23], [18, 22], [21, 21]], closed: true, fill: accent)
     }
   }
 
@@ -211,7 +211,7 @@ widget "google search plus" {
       fill: true
       align: center
       justify: spaceEvenly
-      Box { size: 46; align: center; onTap: { haptic(); screen() }; Image { src: "app:" + google; size: 32 } }
+      Box { size: 46; align: center; onTap: { haptic(); screen() }; MagIcon { tint: foreground } }
       Box { size: 46; align: center; onTap: { haptic(); if voice != null { open(voice.key) } else { speech("start"); screen() } }; MicIcon {} }
       Box { size: 46; align: center; onTap: { haptic(); if lensApp != null { open(lensApp.key) } else { androidApp(google) } }; LensIcon {} }
       Box { size: 46; align: center; onTap: { haptic(); url(googleSearch + "?udm=50") }; AiIcon {} }
@@ -229,7 +229,7 @@ widget "google search plus" {
       background: alpha(foreground, 0.1)
       gap: 4
 
-      Box { size: 32; align: center; onTap: { haptic(); androidApp(google) }; Image { src: "app:" + google; size: 26 } }
+      Box { size: 32; align: center; onTap: { haptic(); androidApp(google) }; MagIcon { tint: foreground } }
       Box {
         weight: 1
         fill: height
