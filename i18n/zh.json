@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "把一天画成地铁线路图：日程是车站，消息是一条线，电量和歌曲是列车行驶的轨道，天气是一条河。打开页面时，线路会自己画出来",
+      "source": {
+        "name": "interchange",
+        "description": "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"
+      }
+    },
     "simonschubert/letterpress": {
       "name": "letterpress",
       "description": "双色海报，仿 u/Every_Comparison_992 的 Paper Launcher 布局：黑红两色的时间、竖排的星期、秒数藏在峰后的群山、音乐、天气、电量和应用",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "hive",
         "description": "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"
+      }
+    },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "把应用抽屉画成地铁线路图：每个字母一条支线，每个应用一座车站，最常用的在环线上。搜索会为你画出一条路线。与 interchange 表盘相配",
+      "source": {
+        "name": "interchange",
+        "description": "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"
       }
     },
     "simonschubert/letters": {

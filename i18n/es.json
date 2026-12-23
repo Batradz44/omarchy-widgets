@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "Tu día como plano de metro: los eventos son paradas, los mensajes una línea, por la batería y la canción circula un tren y el tiempo es un río. Las líneas se dibujan al llegar",
+      "source": {
+        "name": "interchange",
+        "description": "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"
+      }
+    },
     "simonschubert/letterpress": {
       "name": "letterpress",
       "description": "Un póster a dos tintas basado en el Paper Launcher de u/Every_Comparison_992: la hora en negro y rojo, el día en vertical, montañas con los segundos tras las cumbres, música, tiempo, batería y apps",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "hive",
         "description": "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"
+      }
+    },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "El cajón de apps como plano de metro: un ramal por letra, una estación por app y las más usadas en la línea circular. La búsqueda te dibuja una ruta. Combina con la carátula interchange",
+      "source": {
+        "name": "interchange",
+        "description": "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"
       }
     },
     "simonschubert/letters": {

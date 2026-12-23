@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "Ваш день как схема метро: события — станции, сообщения — линия, по заряду и песне идёт поезд, а погода — река. Линии рисуются сами, когда вы открываете экран",
+      "source": {
+        "name": "interchange",
+        "description": "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"
+      }
+    },
     "simonschubert/letterpress": {
       "name": "высокая печать",
       "description": "Плакат в две краски по мотивам Paper Launcher от u/Every_Comparison_992: время чёрным и красным, день вертикально, горы с секундами за вершинами, музыка, погода, батарея и приложения",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "hive",
         "description": "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"
+      }
+    },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "Список приложений как схема метро: ветка на каждую букву, станция на каждое приложение, самые нужные — на кольце. Поиск рисует маршрут. Подходит к экрану interchange",
+      "source": {
+        "name": "interchange",
+        "description": "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"
       }
     },
     "simonschubert/letters": {

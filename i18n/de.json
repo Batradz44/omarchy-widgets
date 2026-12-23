@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "Dein Tag als Liniennetz: Termine sind Haltestellen, Nachrichten eine Linie, auf Akku und Lied fährt ein Zug, das Wetter ist ein Fluss. Die Linien zeichnen sich, sobald du ankommst",
+      "source": {
+        "name": "interchange",
+        "description": "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"
+      }
+    },
     "simonschubert/letterpress": {
       "name": "letterpress",
       "description": "Ein Zweifarbplakat nach dem Paper-Launcher-Setup von u/Every_Comparison_992: Uhrzeit in Schwarz und Rot, Tag hochkant, Berge mit den Sekunden hinter den Gipfeln, Musik, Wetter, Akku, Apps",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "hive",
         "description": "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"
+      }
+    },
+    "simonschubert/interchange": {
+      "name": "interchange",
+      "description": "Der App-Drawer als Liniennetz: für jeden Buchstaben eine Linie, für jede App eine Station, die meistgenutzten auf dem Ring. Die Suche zeichnet eine Route. Passt zum Face interchange",
+      "source": {
+        "name": "interchange",
+        "description": "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"
       }
     },
     "simonschubert/letters": {
