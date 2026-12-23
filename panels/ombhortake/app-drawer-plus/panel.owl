@@ -1,9 +1,9 @@
 panel "App Drawer Plus" {
   meta {
     description: "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN-gated hidden apps, grid & size controls"
-    version: "3.5"
+    version: "3.5.1"
     license: "MIT"
-    category: "system"
+    category: "drawer"
     owl: 29
   }
 
@@ -1082,7 +1082,7 @@ panel "App Drawer Plus" {
         Column {
           weight: 1
           Text { text: "Customize Drawer"; style: title; bold: true; color: foreground }
-          Text { text: "v3.3 · Style, Grid, Search & Vault"; style: small; color: muted }
+          Text { text: "v3.5 · Style, Grid, Search & Vault"; style: small; color: muted }
         }
         Text {
           text: "Done"; style: small; bold: true; color: foreground; padding: [14, 8]; radius: 10 * corners
@@ -1891,7 +1891,8 @@ panel "App Drawer Plus" {
               maxLines: 1
               onTap: {
                 haptic("light")
-                toast = "Type ${h}"
+                let p = first(providers.filter(x => x.enabled))
+                if p != null { url(replace(p.url, "%s", enc(h))) }
               }
             }
           }
