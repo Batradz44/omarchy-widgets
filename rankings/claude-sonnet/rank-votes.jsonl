@@ -6067,3 +6067,13 @@
 {"a": "wowant/code-chat", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 91, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "wowant/code-chat", "b": "sthetank/dawgwatch", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 91, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
 {"a": "wowant/code-chat", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 91, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "legado/search-bar-plus", "b": "edevsiv/omagent-simple-visualizer", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "spaceralf83/pocket-chat", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "simonschubert/todo", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "ssalentin/lific", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "qqq1ew/omagram", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "zeddex31/todo", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "aniksander/clock", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "lexashpik/middle-finger", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "rcrohmana/breakout", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "legado/search-bar-plus", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
