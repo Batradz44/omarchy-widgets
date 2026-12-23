@@ -11,7 +11,7 @@ face "sleeve" {
   meta {
     owl: 24
     description: "A fifties record sleeve of a home page: time on side A or B, date, a VU battery meter, an album cover of guitars and a record, what's playing, search and apps as record labels"
-    version: "2.0.2"
+    version: "2.0.3"
     license: "MIT"
     category: "media"
   }
@@ -57,8 +57,9 @@ face "sleeve" {
   // The cover's colourway; a tap on it prints the next one.
   state look = 0 persist
 
-  let serif = "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf"
-  let serifItalic = "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/DMSerifDisplay-Italic.ttf"
+  // Not named "serif": that word is the launcher's own font name and would win over this file.
+  let display = "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf"
+  let displayItalic = "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/DMSerifDisplay-Italic.ttf"
   let sans = "https://raw.githubusercontent.com/google/fonts/main/ofl/josefinsans/JosefinSans%5Bwght%5D.ttf"
   let kraft = #E8DCC3
   let cream = #F7F0E1
@@ -137,14 +138,14 @@ face "sleeve" {
         weight: 1
         onTap: if clockApp != null { androidApp(clockApp.key) }
         if !tight { Text { text: upper(morning ? str.sideA : str.sideB); font: sans; fontSize: 12; fontWeight: 600; letterSpacing: 3; color: rust } }
-        Text { text: fmtTime(now, "HH:mm"); font: serif; fontSize: timeSize; color: umber; maxLines: 1 }
+        Text { text: fmtTime(now, "HH:mm"); font: display; fontSize: timeSize; color: umber; maxLines: 1 }
       }
       Column {
         gap: 4
         align: end
         padding: [0, 0, 0, timeSize * 0.16]
         onTap: if calApp != null { androidApp(calApp.key) }
-        Text { text: fmtTime(now, "EEEE"); font: serifItalic; fontSize: 26; color: umber; maxLines: 1; align: end }
+        Text { text: fmtTime(now, "EEEE"); font: displayItalic; fontSize: 26; color: umber; maxLines: 1; align: end }
         Text { text: upper(fmtTime(now, "d MMMM yyyy")); font: sans; fontSize: 10.5; fontWeight: 600; letterSpacing: 1.6; color: umber; maxLines: 1; align: end }
         Row {
           gap: 6
@@ -156,7 +157,7 @@ face "sleeve" {
               path([[7, 0], [1, 9], [5, 9], [3, 16], [9, 6], [5, 6], [8, 0]], closed: true, fill: teal)
             }
           }
-          Text { text: "${round(level)}%"; font: serif; fontSize: 20; color: umber }
+          Text { text: "${round(level)}%"; font: display; fontSize: 20; color: umber }
           Meter { }
         }
       }
@@ -413,7 +414,7 @@ face "sleeve" {
         let sy = h - sr - 8
         circle(sx, sy, sr, fill: umber)
         circle(sx, sy, sr - 2.5, stroke: cream, width: 1)
-        text("33⅓", sx, sy - sr * 0.14 - sink * sr * 0.62, size: sr * 0.62, font: serif, align: center, color: cream)
+        text("33⅓", sx, sy - sr * 0.14 - sink * sr * 0.62, size: sr * 0.62, font: display, align: center, color: cream)
         text("RPM", sx, sy + sr * 0.42, size: sr * 0.3, font: sans, fontWeight: 600, letterSpacing: 1, align: center, color: rust)
           }
       }
@@ -483,7 +484,7 @@ face "sleeve" {
           weight: 1
           onTap: media("open")
           Text { text: upper(!has ? (mp.available == false ? str.allowHint : str.playHint) : playing ? str.nowSpinning : str.paused); font: sans; fontSize: 9.5; fontWeight: 600; letterSpacing: 2; color: rust; maxLines: 1 }
-          Text { text: has ? mp.title : mp.available == false ? str.allowMusic : str.nothingPlaying; font: serif; fontSize: 19; color: umber; maxLines: 1 }
+          Text { text: has ? mp.title : mp.available == false ? str.allowMusic : str.nothingPlaying; font: display; fontSize: 19; color: umber; maxLines: 1 }
           if has {
             Text { text: mp.artist ?? mp.app ?? ""; font: sans; fontSize: 12; fontWeight: 400; color: alpha(umber, 0.75); maxLines: 1 }
           }
@@ -564,7 +565,7 @@ face "sleeve" {
           if a.mask != null && a.hasIcon != false {
             Image { src: a.mask; tint: i % 4 == 2 ? umber : cream; size: 22; label: a.label }
           } else {
-            Text { text: upper(a.initials ?? sub(a.name, 0, 1)); font: serif; fontSize: 18; color: i % 4 == 2 ? umber : cream }
+            Text { text: upper(a.initials ?? sub(a.name, 0, 1)); font: display; fontSize: 18; color: i % 4 == 2 ? umber : cream }
           }
           if a.dot == true {
             Box { size: 10; radius: 5; background: i % 4 == 0 ? umber : rust; offset: [17, -17] }
