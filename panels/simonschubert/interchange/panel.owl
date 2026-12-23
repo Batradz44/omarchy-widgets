@@ -1,7 +1,7 @@
 panel "interchange" {
   // The app drawer as a transit map: five lines down the left, a branch for every letter, a station for every app. Short letters share a row, the
   // second running express over the first. The Circle at the top calls at the apps opened most. Searching draws the route to what you typed.
-  meta { owl: 30; description: "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"; version: "1.0"; license: "MIT"; category: "drawer" }
+  meta { owl: 30; description: "The app drawer as a transit map: a branch line for every letter, a station for every app, and your most used ones on the Circle. Search draws you a route. Matches the interchange face"; version: "1.0.1"; license: "MIT"; category: "drawer" }
   strings {
     en {
       stations: n => n == 1 ? "1 station" : "${n} stations"; noStop: "No station by that name"; store: "Store"; settings: "Settings"; work: "work"
@@ -98,7 +98,7 @@ panel "interchange" {
   let W = screenWidth ?? 411
   let railW = 24
   let left = 96
-  let n = max(4, floor((W - left - railW) / 74))
+  let n = max(W < 350 ? 3 : 4, floor((W - left - railW) / 74))
   let step = (W - left - railW - 8) / n
   let rowH = 104
   let mid = 52
@@ -118,7 +118,6 @@ panel "interchange" {
     ? all.take(len(all) - 1) + [[all[-1][0], p]] : all + [[p]], [])
   let lastOf = range(5).map(v => max(-1, reduce(rows_, (m, r, i) => any(r, p => p.v == v) ? i : m, -1)))
   let rowOf = rail.map(l => reduce(rows_, (m, r, i) => m < 0 && any(r, p => p.l == l && p.first) ? i : m, -1))
-  let top_ = (d.apps ?? []).filter(a => a.profile == null && !a.paused).sortBy(a => -num(a.score, 0)).take(8)
 
   let hits = typed != "" ? rank(d.apps ?? [], typed) : []
   let opens = len(hits) > 0 && strongMatch(hits[0], typed)
@@ -136,8 +135,11 @@ panel "interchange" {
   let hh = 74
   let hy = 122
   let loop = [{p: [[hx, hy - hh], [hx + hw - 44, hy - hh], [hx + hw, hy - hh + 44], [hx + hw, hy + hh - 44], [hx + hw - 44, hy + hh], [hx - hw + 44, hy + hh], [hx - hw, hy + hh - 44], [hx - hw, hy - hh + 44], [hx - hw + 44, hy - hh], [hx, hy - hh]], r: [0, 26, 26, 26, 26, 26, 26, 26, 26]}].map(bend)[0]
-  let sx = hw - 62
-  let seats = [[hx - sx, hy - hh], [hx, hy - hh], [hx + sx, hy - hh], [hx + hw, hy], [hx + sx, hy + hh], [hx, hy + hh], [hx - sx, hy + hh], [hx - hw, hy]]
+  // Too narrow for three stations beside each other, the Circle has two above and two below.
+  let tight = hw < 112
+  let sx = tight ? 30 : hw - 62
+  let seats = [[hx - sx, hy - hh], [hx, hy - hh], [hx + sx, hy - hh], [hx + hw, hy], [hx + sx, hy + hh], [hx, hy + hh], [hx - sx, hy + hh], [hx - hw, hy]].filter(s => !tight || s[0] != hx)
+  let top_ = (d.apps ?? []).filter(a => a.profile == null && !a.paused).sortBy(a => -num(a.score, 0)).take(len(seats))
   let headH = 236
 
   // The river, in the drawer's own height: a row draws the stretch that passes through it.

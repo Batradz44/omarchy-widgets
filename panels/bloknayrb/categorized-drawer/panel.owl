@@ -3,7 +3,7 @@ panel "categorized drawer" {
   // writes to ~/.cache/app-categories.json, a folder for each; tap one to open it. Apps it hasn't sorted yet sit under
   // Uncategorized, and without Linux or the file every app does. Search, tabs and long-press menus are drawer.owl's.
   // Android apps can also be listed by install time, read over adb with wireless debugging on.
-  meta { description: "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"; version: "1.3"; license: "MIT"; category: "system"; owl: 13 }
+  meta { description: "The app drawer, A to Z beside a letter strip, by install date, or a folder per category. With the app categories widget, new apps' names go to Anthropic through Claude Code"; version: "1.3.1"; license: "MIT"; category: "system"; owl: 13 }
   // The launcher's gear, as its settings buttons draw it; currentColor takes the accent.
   asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   source d = android.drawer
@@ -52,13 +52,15 @@ panel "categorized drawer" {
   let cols = max(1, floor(((screenWidth ?? 400) - 24) / 76))
   // An app icon's edge on home, worked out as the launcher does (HomeGrid.kt, ShortcutTile.kt): a cell is the screen
   // less the edge gaps, plus one gap, over the columns; a tile is that less a gap, inside 4 dp of padding, and its
-  // icon 95% of that bare or 85% in a tile. Unset settings take defaults.toml's.
+  // icon 95% of that bare or 85% in a tile. Unset settings take defaults.toml's. Never wider than a column here has room for.
   let st = styleToml ?? ""
   let homeCols = num(match(st, "\\[home\\][^\\[]*?\\ncolumns *= *(\\d+)")[0], 6)
   let bareIcons = match(st, "\\[home\\][^\\[]*?\\napp-tiles *= *(\\w+)")[0] == "false"
   let gapIn = num(match(st, "\\[widgets\\][^\\[]*?\\ngaps-in *= *(\\d+)")[0], 6)
   let gapOut = num(match(st, "\\[widgets\\][^\\[]*?\\ngaps-out *= *(\\d+)")[0], 6)
-  let iconSize = max(24, floor(((screenWidth ?? 400) - 2 * gapOut + gapIn) / homeCols - gapIn - 8) * (bareIcons ? 0.95 : 0.85))
+  let iconSize = clamp(floor(((screenWidth ?? 400) - 2 * gapOut + gapIn) / homeCols - gapIn - 8) * (bareIcons ? 0.95 : 0.85), 24, max(24, ((screenWidth ?? 400) - 46) / cols - 8))
+  // On a small phone the pills on top are narrower, so the settings button stays on the screen.
+  let tight = (screenWidth ?? 400) < 380
   let typed = trim(query)
   let searching = typed != ""
   let mine = d.apps.filter(a => (tab == "work") == (a.profile == "work"))
@@ -508,7 +510,7 @@ main()
           color: on ? accent : muted
           background: on ? surface : transparent
           radius: 18 * corners
-          padding: [12, 10]
+          padding: [tight ? 6 : 12, 10]
           onTap: {
             if v[0] == "cats" {
               view = "cats"
@@ -531,7 +533,7 @@ main()
       // Moves the A to Z strip to the other edge.
       Text {
         visible: len(stripLetters) > 0 && !searching
-        text: stripLeft ? "◂ a–z" : "a–z ▸"
+        text: tight ? (stripLeft ? "◂" : "▸") : stripLeft ? "◂ a–z" : "a–z ▸"
         color: muted
         padding: [14, 10]
         onTap: stripLeft = !stripLeft

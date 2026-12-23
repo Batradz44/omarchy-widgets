@@ -3,7 +3,7 @@ panel "fan" {
   // around them. Slide along the letters to fan out that letter's apps; swing the arcs round for more. For the left
   // hand or the right. The idea of apps on an arc within the thumb's reach comes from radial launchers such as
   // Octopi's reachability mode; see README.md.
-  meta { description: "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"; version: "1.0.2"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"; version: "1.0.3"; license: "MIT"; category: "drawer"; owl: 27 }
   // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
   asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   strings {
@@ -41,14 +41,16 @@ panel "fan" {
   let typed = trim(query)
   let searching = typed != ""
   let W = screenWidth ?? 400
-  let H = max(360, screenHeight ?? 800)
+  let H = max(240, screenHeight ?? 800)
+  // Wider than tall, the title sits beside the arcs, so they can be nearly as tall as the screen.
+  let wide = W > H
   // The corner the arcs go round, and which way is out from it across the screen.
   let side = lefty ? 1 : -1
   let Cx = lefty ? 14 : W - 14
   let Cy = H - 14
-  let unit = min(W, H * 0.62)
+  let unit = wide ? min(W * 0.8, (H - 94) / 0.82, 744) : min(W, H * 0.62)
   let RL = unit * 0.82
-  let icon = clamp(floor(unit * 0.13), 44, 56)
+  let icon = clamp(floor(unit * 0.13), min(44, floor(unit * 0.16)), min(W, H) >= 600 ? 68 : 56)
   // The arcs the apps sit on, the middle one filled first: it's where a thumb rests.
   let radii = [unit * 0.5, unit * 0.29, unit * 0.68]
   // Each arc runs from the floor up to the side, as far as its icons still stay on screen at both ends.
@@ -283,7 +285,7 @@ panel "fan" {
       // The letter or "most used" whose apps are out, big, and the turns there are of them.
       Column {
         width: W - 32
-        offset: [16, Cy - RL - 150]
+        offset: [16, wide ? 60 : Cy - RL - 150]
         gap: 2
         align: lefty ? "end" : "start"
         Text { fill: width; align: lefty ? "end" : "start"; text: letter == "★" ? str.most : letter; fontSize: letter == "★" ? 30 : 56; fontWeight: 300; color: foreground }

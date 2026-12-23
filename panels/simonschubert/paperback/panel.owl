@@ -1,7 +1,7 @@
 panel "paperback" {
   // The app drawer as the index at the back of the book. Its pages are turned, not scrolled, as scrolling smears on e-ink:
   // swipe sideways, tap an arrow, or tap a letter.
-  meta { owl: 27; description: "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"; version: "1.0.1"; license: "MIT"; category: "drawer" }
+  meta { owl: 27; description: "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"; version: "1.0.2"; license: "MIT"; category: "drawer" }
 
   strings {
     en {
@@ -68,7 +68,6 @@ panel "paperback" {
   let sw = screenWidth ?? 412
   let sh = screenHeight ?? 900
   let side = 22
-  let rowH = 38
   let cols = sw > 560 ? 4 : 2
   let colGap = 22
   let colW = (sw - side * 2 - colGap * (cols - 1)) / cols
@@ -86,7 +85,11 @@ panel "paperback" {
 
   // What is left between the title, the letters and the page number; sh shrinks as the keyboard comes up.
   let room = sh - 8 - 44 - 6 - 38 - 46
-  let rows = max(3, floor(room / rowH))
+  // On a big screen that takes the whole index, all columns share it and its lines grow to fill the page.
+  let share = ceil((len(tagged) + len(rail)) / cols) + 1
+  let whole = cols > 2 && share * 38 <= room
+  let rowH = whole ? min(50, floor(room / share)) : 38
+  let rows = max(3, whole ? share : floor(room / rowH))
   // One long column of letters and names, cut into columns. A letter never stands alone at the foot of one.
   let lines_ = reduce(rail, (all, l) =>
     [get(byLetter, l, []).map(t => {a: t.a, l: l})].map(es =>
@@ -150,7 +153,7 @@ panel "paperback" {
         fill: width
         gap: 5
         align: center
-        Text { text: a.name + (a.profile == "work" ? " (${str.work})" : ""); font: a.paused ? bookIt : book; fontSize: 17; fontWeight: a.dot ? 800 : 500; color: ink; maxLines: 1; weight: 1 }
+        Text { text: a.name + (a.profile == "work" ? " (${str.work})" : ""); font: a.paused ? bookIt : book; fontSize: 17 * rowH / 38; fontWeight: a.dot ? 800 : 500; color: ink; maxLines: 1; weight: 1 }
         if a.dot { Text { text: "*"; font: book; fontSize: 18; fontWeight: 800; color: ink } }
       }
       if menu == a.key { Menu { a: a } }
@@ -204,7 +207,7 @@ panel "paperback" {
               gap: 0
               for e, j in c key (e.a.key ?? e.h ?? "gap") {
                 if e.a != null { Entry { a: e.a } }
-                else { Text { text: e.h ?? ""; font: book; fontSize: 24; fontWeight: 700; color: ink; height: rowH; maxLines: 1 } }
+                else { Text { text: e.h ?? ""; font: book; fontSize: 24 * rowH / 38; fontWeight: 700; color: ink; height: rowH; maxLines: 1 } }
               }
             }
           }
@@ -259,9 +262,9 @@ panel "paperback" {
         fill: width
         align: center
         gap: 0
-        Text { text: str.store; font: bookIt; fontSize: 15; fontWeight: 500; color: ink; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("store:apps") }
-        Text { text: str.index; font: book; fontSize: 24; fontWeight: 600; color: ink; align: center; weight: 1; maxLines: 1 }
-        Text { text: str.settings + (num(d.updates, 0) > 0 ? " *" : ""); font: bookIt; fontSize: 15; fontWeight: 500; color: ink; align: end; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("settings") }
+        Text { text: str.store; font: bookIt; fontSize: 15; fontWeight: 500; color: ink; width: (screenWidth ?? 411) < 360 ? 90 : 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("store:apps") }
+        Text { text: str.index; font: book; fontSize: (screenWidth ?? 411) < 360 ? 19 : 24; fontWeight: 600; color: ink; align: center; weight: 1; maxLines: 1 }
+        Text { text: str.settings + (num(d.updates, 0) > 0 ? " *" : ""); font: bookIt; fontSize: 15; fontWeight: 500; color: ink; align: end; width: (screenWidth ?? 411) < 360 ? 90 : 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("settings") }
       }
       Spacer { height: 4 }
       Rule { }

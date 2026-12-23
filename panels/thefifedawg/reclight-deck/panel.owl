@@ -2,7 +2,7 @@ panel "reclight deck" {
   // Double tap for a cassette deck's window: a big reel that turns while something plays and slims as the tape runs,
   // the track, a tape line, transport keys, a tape counter and four quick switches.
   // Only theme color names are used, so it follows whichever theme is active; it's drawn for reclight.
-  meta { description: "Cassette deck window: turning reel, now playing, tape line, keys, switches"; version: "1.0"; license: "MIT"; category: "media"; owl: 30 }
+  meta { description: "Cassette deck window: turning reel, now playing, tape line, keys, switches"; version: "1.0.1"; license: "MIT"; category: "media"; owl: 30 }
   fps: md.playing ? 40 : 1
   opacity: 1
 
@@ -13,12 +13,17 @@ panel "reclight deck" {
   source now = clock every 30s
 
   let sw = screenWidth ?? 400
-  let wide = sw > 560
+  let sh = screenHeight ?? 600
+  // Two columns, except on a tall tablet: there the phone's stack fills the screen better.
+  let wide = sw > 560 && sh < sw * 1.3
+  // A phone on its side: a reel as tall as fits, and the keys in rows of four beside it.
+  let low = wide && sh < 480
+  let small = sw < 360
   let dur = num(md.duration, 0)
   let pos = num(md.position, 0)
   let frac = dur > 0 ? clamp(pos / dur, 0, 1) : 0
-  let reelW = wide ? (sw - 48) * 0.56 : sw - 32
-  let reelH = wide ? reelW : clamp((screenHeight ?? 600) - 425, 150, reelW * 0.75)
+  let reelW = low ? clamp(sh - 112, 130, sw * 0.4) : wide ? min((sw - 48) * 0.56, max(300, sh - 300) * 1.25) : sw - 32
+  let reelH = low ? reelW : wide ? min(reelW, max(300, sh - 300)) : clamp(sh - 425, 150, reelW * 0.75)
   let counter = pad(floor(pos / 60), 2, "0") + pad(floor(pos % 60), 2, "0")
   let keys = [{kind: "previous", label: "REW"}, {kind: "toggle", label: md.playing ? "PAUSE" : "PLAY"}, {kind: "next", label: "FF"}, {kind: "open", label: "OPEN"}]
   let switches = [
@@ -90,9 +95,9 @@ panel "reclight deck" {
       Row {
         fill: width
         height: 46
-        gap: 8
+        gap: small ? 5 : 8
         align: center
-        padding: [10, 0]
+        padding: [small ? 5 : 10, 0]
         background: on ? selection : surface
         border: 2
         borderColor: foreground
@@ -103,8 +108,8 @@ panel "reclight deck" {
         Box { size: 9; radius: 5; background: on ? accent : background; border: 1; borderColor: foreground }
         Column {
           gap: 0
-          Text { text: label; fontSize: 11; bold: true; letterSpacing: 1 }
-          Text { text: note; fontSize: 10; color: muted }
+          Text { text: label; fontSize: 11; bold: true; letterSpacing: small ? 0 : 1; maxLines: 1 }
+          Text { text: note; fontSize: 10; color: muted; maxLines: 1 }
         }
       }
       Box { fill: width; height: 4; background: foreground }
@@ -176,14 +181,14 @@ panel "reclight deck" {
   }
   component Keys {
     Grid {
-      columns: wide ? 2 : 4
+      columns: wide && !low ? 2 : 4
       gap: 8
       for k in keys { Key { kind: k.kind; label: k.label } }
     }
   }
   component Switches {
     Grid {
-      columns: wide ? 2 : 4
+      columns: wide && !low ? 2 : 4
       gap: 8
       for s in switches { Switch { label: s.label; on: s.on; note: s.note; act: s.act } }
     }
@@ -207,15 +212,18 @@ panel "reclight deck" {
     if wide {
       Row {
         fill: width
+        align: low ? "top" : "center"
         gap: 16
         Column {
           width: reelW
           gap: 12
           Reel { }
-          Label { t: "TAPE COUNTER" }
-          Row {
-            gap: 4
-            for i in range(4) { Digit { ch: sub(counter, i, i + 1); w: 56; h: 70 } }
+          if !low {
+            Label { t: "TAPE COUNTER" }
+            Row {
+              gap: 4
+              for i in range(4) { Digit { ch: sub(counter, i, i + 1); w: 56; h: 70 } }
+            }
           }
         }
         Column {
@@ -223,11 +231,15 @@ panel "reclight deck" {
           gap: 12
           Track { }
           Tape { }
-          Rule { h: 3 }
-          Label { t: "KEYS" }
+          if !low {
+            Rule { h: 3 }
+            Label { t: "KEYS" }
+          }
           Keys { }
-          Rule { h: 3 }
-          Label { t: "SWITCHES" }
+          if !low {
+            Rule { h: 3 }
+            Label { t: "SWITCHES" }
+          }
           Switches { }
         }
       }

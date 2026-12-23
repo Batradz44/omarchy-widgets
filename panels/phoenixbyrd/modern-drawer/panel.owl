@@ -9,7 +9,7 @@ panel "modern drawer" {
   // A–Z list; favourites pin apps just under them, with a spot of their own even when nothing is pinned. A
   // long press on an app offers folders, tabs, favourites, hiding and Android's own actions. The drawer always
   // opens at the top again, and swiping sideways in a folder returns to it.
-  meta { description: "A modern app drawer: tabs, folders, favourites and categories, sorting, grid or list, hidden apps and a settings sheet"; version: "2.4.1"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "A modern app drawer: tabs, folders, favourites and categories, sorting, grid or list, hidden apps and a settings sheet"; version: "2.4.2"; license: "MIT"; category: "drawer"; owl: 27 }
 
 
   source d = android.drawer
@@ -58,10 +58,12 @@ panel "modern drawer" {
   let c = merge(defaults, cfg)
   let sort = c.sort ?? "name"
   let layout = c.layout ?? "grid"
-  let cols = clamp(int(c.cols ?? 5), 3, 6)
+  let pickedCols = clamp(int(c.cols ?? 5), 3, 6)
   let iconSize = clamp(int(c.iconSize ?? 56), 36, 72)
   // What actually fits: an icon never grows past its column, so a big size with many columns can't overlap.
   let screenW = (screenWidth ?? 0) > 0 ? screenWidth : 400
+  // The columns picked are a phone's; a wider screen gets more of them, in step with its width.
+  let cols = screenW < 360 ? min(pickedCols, 4) : max(pickedCols, round(pickedCols * screenW / 560))
   let cell = (screenW - 28) / cols
   let tileIcon = floor(min(iconSize, cell - 12))
   let labels = c.labels ?? true
@@ -1105,7 +1107,7 @@ panel "modern drawer" {
                     radius: 11
                     padding: 3
                     for n in [3, 4, 5, 6] {
-                      Seg { txt: "${n}"; on: cols == n; act: "cols"; val: "${n}" }
+                      Seg { txt: "${n}"; on: pickedCols == n; act: "cols"; val: "${n}" }
                     }
                   }
                 }

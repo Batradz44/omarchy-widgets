@@ -1,5 +1,5 @@
 panel "day ahead" {
-  meta { description: "Swipe down for your day: the time, the next alarm, today's and tomorrow's events, and notifications grouped by app"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 18 }
+  meta { description: "Swipe down for your day: the time, the next alarm, today's and tomorrow's events, and notifications grouped by app"; version: "1.0.1"; license: "MIT"; category: "productivity"; owl: 18 }
   strings {
     en { today: "today"; tomorrow: "tomorrow"; free: "nothing planned"; allDay: "all day"; alarm: "alarm"; calendar: "show your events"; notifications: "notifications"; access: "show notifications"; clear: "clear all"; quiet: "all caught up"; more: (n) => "+${n} more" }
     de { today: "heute"; tomorrow: "morgen"; free: "nichts geplant"; allDay: "ganztägig"; alarm: "wecker"; calendar: "termine zeigen"; notifications: "benachrichtigungen"; access: "benachrichtigungen zeigen"; clear: "alle löschen"; quiet: "alles erledigt"; more: (n) => "+${n} weitere" }
@@ -25,6 +25,9 @@ panel "day ahead" {
     {title: str.tomorrow, from: midnight + 86400, to: midnight + 172800}
   ].map(day => merge(day, {events: cal.events.filter(e => e.start < day.to && e.end > day.from)}))
   let apps = values(groupBy(n.items, i => i.package))
+
+  let W = screenWidth ?? 400
+  let narrow = W < 360
 
   opacity: 0.97
 
@@ -83,49 +86,86 @@ panel "day ahead" {
     }
   }
 
-  Column {
-    scroll: true
-    gap: 14
-    padding: [20, 24, 20, 20]
+  component Head() {
     Row {
       fill: width
       align: bottom
       gap: 12
-      Text { text: fmtTime(now, "HH:mm"); fontSize: 56; fontWeight: 200 }
+      Text { text: fmtTime(now, "HH:mm"); fontSize: narrow ? 44 : 56; fontWeight: 200 }
       Column {
         weight: 1
         gap: 0
         padding: [0, 0, 0, 10]
-        Text { text: fmtTime(now, "EEEE"); color: accent }
-        Text { text: fmtTime(now, "d MMMM"); color: muted }
+        Text { text: fmtTime(now, narrow ? "EEE" : "EEEE"); color: accent }
+        Text { text: fmtTime(now, narrow ? "d MMM" : "d MMMM"); color: muted }
       }
       Text { text: "⏰ " + fmtTime(al.time, al.time - now < 86400 ? "HH:mm" : "EEE HH:mm"); visible: al.set; color: muted; fontSize: 13; padding: [0, 0, 0, 12] }
     }
-    if !cal.granted {
-      Text { text: "[ " + str.calendar + " ]"; color: accent; onTap: calendar("request") }
-    } else {
-      for day in days {
-        Column {
-          fill: width
-          gap: 0
-          Text { text: day.title; color: muted; fontSize: 13 }
-          for e in day.events key e.id { Event { e: e } }
-          Text { text: str.free; visible: len(day.events) == 0; padding: [0, 6]; color: muted }
+  }
+
+  component Days() {
+    Column {
+      fill: width
+      gap: 14
+      if !cal.granted {
+        Text { text: "[ " + str.calendar + " ]"; color: accent; onTap: calendar("request") }
+      } else {
+        for day in days {
+          Column {
+            fill: width
+            gap: 0
+            Text { text: day.title; color: muted; fontSize: 13 }
+            for e in day.events key e.id { Event { e: e } }
+            Text { text: str.free; visible: len(day.events) == 0; padding: [0, 6]; color: muted }
+          }
         }
       }
     }
-    Row {
+  }
+
+  component Notes() {
+    Column {
       fill: width
-      align: center
-      Text { text: str.notifications; color: muted; fontSize: 13; weight: 1 }
-      Text { text: "[ " + str.clear + " ]"; visible: n.available && n.count > 0; color: accent; fontSize: 13; onTap: notification("clear") }
+      gap: 14
+      Row {
+        fill: width
+        align: center
+        Text { text: str.notifications; color: muted; fontSize: 13; weight: 1 }
+        Text { text: "[ " + str.clear + " ]"; visible: n.available && n.count > 0; color: accent; fontSize: 13; onTap: notification("clear") }
+      }
+      if !n.available {
+        Text { text: "[ " + str.access + " ]"; color: accent; onTap: notification("open", "") }
+      } else if n.count == 0 {
+        Text { text: str.quiet; color: muted }
+      } else {
+        for items in apps key items[0].package { App { items: items } }
+      }
     }
-    if !n.available {
-      Text { text: "[ " + str.access + " ]"; color: accent; onTap: notification("open", "") }
-    } else if n.count == 0 {
-      Text { text: str.quiet; color: muted }
-    } else {
-      for items in apps key items[0].package { App { items: items } }
+  }
+
+  if W >= 600 {
+    Column {
+      gap: 14
+      padding: [20, 24, 20, 0]
+      Head { }
+      // The day on the left, notifications on the right, each scrolling by itself.
+      Row {
+        weight: 1
+        fill: width
+        align: top
+        gap: 24
+        Column { weight: 2; fill: height; scroll: true; padding: [0, 0, 0, 20]; Days { } }
+        Column { weight: 3; fill: height; scroll: true; padding: [0, 0, 0, 20]; Notes { } }
+      }
+    }
+  } else {
+    Column {
+      scroll: true
+      gap: 14
+      padding: [20, 24, 20, 20]
+      Head { }
+      Days { }
+      Notes { }
     }
   }
 }

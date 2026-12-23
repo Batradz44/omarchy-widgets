@@ -2,7 +2,7 @@ panel "hive" {
   // An app drawer of icons on a honeycomb seen through a lens: big in the middle, smaller toward the edges, the most
   // used apps in the center and the rest spiralling out. Drag to roam it, pinch to see the whole hive at once.
   // The idea is the Apple Watch's app grid; see README.md.
-  meta { description: "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"; version: "1.0.1"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"; version: "1.0.2"; license: "MIT"; category: "drawer"; owl: 27 }
   // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
   asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   strings {
@@ -45,13 +45,15 @@ panel "hive" {
   let typed = trim(query)
   let searching = typed != ""
   let W = screenWidth ?? 400
-  let H = max(300, screenHeight ?? 800)
+  let H = max(240, screenHeight ?? 800)
   // The lens's middle, a little above the panel's: the thumb comes from below.
   let ox = W / 2
   let oy = H * 0.46
-  let icon = 64
+  // Bigger on a tablet or an unfolded phone.
+  let big = clamp(min(W, H) / 520, 1, 1.5)
+  let icon = 64 * big
   // The hex's size: neighbours sit sp × √3 apart, a few dp more than an icon.
-  let sp = 41
+  let sp = 41 * big
   let s3 = sqrt(3)
 
   // The most used first, then by name: they fill the hive from the middle out.
@@ -61,11 +63,11 @@ panel "hive" {
   // The cells in a spiral: the middle, then ring after ring, each walked round its six sides.
   let dirs = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]]
   let cells = [[0, 0]] + flatten(range(1, rings + 1).map(k => flatten(range(6).map(s => range(k).map(j =>
-    [-k * dirs[(s + 4) % 6][0] + j * dirs[s][0], -k * dirs[(s + 4) % 6][1] + j * dirs[s][1]])))))
+    [k * dirs[(s + 4) % 6][0] + j * dirs[s][0], k * dirs[(s + 4) % 6][1] + j * dirs[s][1]])))))
   let spots = range(n).map(i => {x: sp * s3 * (cells[i][0] + cells[i][1] / 2), y: sp * 1.5 * cells[i][1]})
   let reach = sp * s3 * max(1, rings)
-  // Zoomed out, the whole hive fits across.
-  let far = min(1, (W / 2 - 20) / (reach + sp * 0.6))
+  // Zoomed out, the whole hive fits across and up and down.
+  let far = min(1, (W / 2 - 20) / (reach + sp * 0.6), (oy - 12) / (sp * 1.5 * rings + icon / 2))
   // How strong the lens is: full close up, none at all from far.
   let lens = clamp((zoom - far) / max(0.01, 1 - far), 0, 1)
   // The lens: the edges pile up at `edge` times these, so it reaches a little past the sides, as a watch's
@@ -83,7 +85,7 @@ panel "hive" {
     [sqrt(pow(P[0] / rx, 2) + pow(P[1] / ry, 2))].map(u => [max(0, u - flat)].map(e =>
       [e > 0.001 && kk > 0.001 ? (flat + atan2(sqrt(kk) * e, 1) / sqrt(kk)) / u : 1].map(g =>
         {i: i, x: P[0] * g, y: P[1] * g, k: zoom / (1 + kk * e * e), u: u})[0])[0])[0])[0])
-    .filter(p => p.k * icon >= 10 && abs(p.x) < W / 2 + 20 && abs(p.y) < H / 2 + 40)
+    .filter(p => p.k * icon >= 10 && abs(p.x) < W / 2 + 20 * big && abs(p.y) < H / 2 + 40)
   // The app nearest the middle: named under the hive.
   let middle = len(shown) > 0 ? shown.sortBy(p => p.u)[0] : null
   // The app under a finger held still: the one whose drawn icon it's on.

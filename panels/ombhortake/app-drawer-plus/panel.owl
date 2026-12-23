@@ -1,7 +1,7 @@
 panel "App Drawer Plus" {
   meta {
     description: "Universal search app drawer: 3 layouts, live currency & unit converter, auto-categories, PIN vault, grid & size controls"
-    version: "3.4"
+    version: "3.4.1"
     license: "MIT"
     category: "drawer"
     owl: 29
@@ -140,7 +140,7 @@ panel "App Drawer Plus" {
 
   // Layout & query state
   let baseCols = max(2, floor(((screenWidth ?? 400) - 24) / max(64, iconSize + 24)))
-  let cols = customCols > 0 ? customCols : clamp(baseCols, 3, 6)
+  let cols = customCols > 0 ? customCols : clamp(baseCols, 3, max(6, floor(((screenWidth ?? 400) - 24) / 100)))
   let typed = trim(query)
   let qLower = lower(typed)
   let searching = typed != ""

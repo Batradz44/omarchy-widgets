@@ -1,7 +1,7 @@
 panel "scrollwheel" {
   // The app drawer of the scrollwheel face: the same player with every app in it. Turning the wheel lets the icons glide
   // past and runs down the list; a press opens the one in front. The list scrolls under a finger too, and typing searches.
-  meta { description: "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "An app drawer like a pocket music player: spin the big wheel and your apps glide past, faster the faster you turn, with their letter shown large. Press to open. Matches the scrollwheel face"; version: "1.0.1"; license: "MIT"; category: "drawer"; owl: 27 }
 
   strings {
     en {
@@ -75,8 +75,11 @@ panel "scrollwheel" {
   let q = trim(query)
   let searching = q != ""
   // While something is typed the phone's keyboard is up, and the wheel makes room for the list.
-  let wheelOn = H >= 560 && !searching
-  let wD = min(W * 0.72, H * 0.33)
+  let tall = H >= 560
+  // Wider than tall, the wheel sits to the right of the screen instead of under it.
+  let beside = W > H * 1.15 && W >= 520
+  let wheelOn = (tall || beside) && !searching
+  let wD = beside ? min(W * 0.4, H - 36, 440) : min(W * 0.72, H * 0.33)
   let wR = wD / 2
   let cR = wR * 0.36
 
@@ -408,71 +411,87 @@ panel "scrollwheel" {
     }
   }
 
+  // The player's screen: its bar, the icons gliding past and the list.
+  component Screen() {
+    Box {
+      weight: 1
+      fill: width
+      radius: 17
+      background: #0b0d0f
+      border: 1
+      borderColor: alpha(#ffffff, 0.22)
+      padding: 7
+      Box {
+        fill: true
+        radius: 11
+        clip: true
+        background: linear(0, 0, 0, 1, [paper, paper2])
+        Column {
+          fill: true
+          gap: 0
+          Row {
+            fill: width
+            height: 28
+            align: center
+            gap: 8
+            padding: [11, 0]
+            background: linear(0, 0, 0, 1, [mix(paper, #ffffff, dark ? 0.12 : 0.6), mix(paper2, #000000, dark ? 0 : 0.05)])
+            Text { text: searching ? q : str.title; font: fBold; fontSize: 14.5; color: ink; weight: 1; maxLines: 1 }
+            Label { t: "${min(sel + 1, len(list))} / ${len(list)}"; s: 13.5; c: soft }
+            Label { t: fmtTime(now, "HH:mm"); s: 14; c: soft }
+            Battery { c: ink }
+          }
+          if len(list) == 0 {
+            Column {
+              weight: 1
+              fill: width
+              align: center
+              justify: center
+              gap: 14
+              Text { text: str.none; font: fUi; fontSize: 16; color: soft; align: center; fill: width }
+              Box { fill: width; height: 48; padding: [8, 0]; ripple: false; onTap: { if !linux { launcher("linux") } else if agent == null { launcher("agents") } else { ask(q) } }; Lit { }; Box { fill: true; align: center; Text { text: !linux ? str.noLinux : agent == null ? str.noAgent : str.askAgent(agent.bin, q); font: fBold; fontSize: 15; color: #ffffff; align: center; fill: width; maxLines: 1; padding: [10, 0] } } }
+            }
+          } else {
+            if wheelOn && tall { Parade { } }
+            Column {
+              lazy: true
+              weight: 1
+              fill: width
+              gap: 0
+              padding: [5, 4]
+              scroll: jump
+              onPress: { if jump >= 0 { jump = -1 } }
+              for a, i in list key a.key { AppRow { a: a; i: i } }
+            }
+          }
+        }
+        if fast { Box { fill: true; align: bottomEnd; padding: [24, 24]; Box { size: 104; radius: 22; align: center; background: alpha(#0d1114, 0.82); Text { text: upper(sub(cur.name ?? "", 0, 1)); font: fBold; fontSize: 62; color: #ffffff; align: center; fill: width } } } }
+        if menu { MenuSheet { } }
+      }
+    }
+  }
+
   Box {
     fill: true
     Metal { }
-    Column {
-      fill: true
-      gap: 0
-      align: center
-      padding: [14, 14, 14, wheelOn ? 12 : 14]
-      Box {
-        weight: 1
-        fill: width
-        radius: 17
-        background: #0b0d0f
-        border: 1
-        borderColor: alpha(#ffffff, 0.22)
-        padding: 7
-        Box {
-          fill: true
-          radius: 11
-          clip: true
-          background: linear(0, 0, 0, 1, [paper, paper2])
-          Column {
-            fill: true
-            gap: 0
-            Row {
-              fill: width
-              height: 28
-              align: center
-              gap: 8
-              padding: [11, 0]
-              background: linear(0, 0, 0, 1, [mix(paper, #ffffff, dark ? 0.12 : 0.6), mix(paper2, #000000, dark ? 0 : 0.05)])
-              Text { text: searching ? q : str.title; font: fBold; fontSize: 14.5; color: ink; weight: 1; maxLines: 1 }
-              Label { t: "${min(sel + 1, len(list))} / ${len(list)}"; s: 13.5; c: soft }
-              Label { t: fmtTime(now, "HH:mm"); s: 14; c: soft }
-              Battery { c: ink }
-            }
-            if len(list) == 0 {
-              Column {
-                weight: 1
-                fill: width
-                align: center
-                justify: center
-                gap: 14
-                Text { text: str.none; font: fUi; fontSize: 16; color: soft; align: center; fill: width }
-                Box { fill: width; height: 48; padding: [8, 0]; ripple: false; onTap: { if !linux { launcher("linux") } else if agent == null { launcher("agents") } else { ask(q) } }; Lit { }; Box { fill: true; align: center; Text { text: !linux ? str.noLinux : agent == null ? str.noAgent : str.askAgent(agent.bin, q); font: fBold; fontSize: 15; color: #ffffff; align: center; fill: width; maxLines: 1; padding: [10, 0] } } }
-              }
-            } else {
-              if wheelOn { Parade { } }
-              Column {
-                lazy: true
-                weight: 1
-                fill: width
-                gap: 0
-                padding: [5, 4]
-                scroll: jump
-                onPress: { if jump >= 0 { jump = -1 } }
-                for a, i in list key a.key { AppRow { a: a; i: i } }
-              }
-            }
-          }
-          if fast { Box { fill: true; align: bottomEnd; padding: [24, 24]; Box { size: 104; radius: 22; align: center; background: alpha(#0d1114, 0.82); Text { text: upper(sub(cur.name ?? "", 0, 1)); font: fBold; fontSize: 62; color: #ffffff; align: center; fill: width } } } }
-          if menu { MenuSheet { } }
-        }
+    if beside {
+      Row {
+        fill: true
+        gap: 0
+        align: center
+        padding: 14
+        Column { weight: 1; fill: height; gap: 0; Screen { } }
+        if wheelOn { Spacer { width: 18 }; Wheel { }; Spacer { width: 4 } }
       }
-      if wheelOn { Spacer { height: 14 }; Wheel { } }
+    } else {
+      Column {
+        fill: true
+        gap: 0
+        align: center
+        padding: [14, 14, 14, wheelOn ? 12 : 14]
+        Screen { }
+        if wheelOn { Spacer { height: 14 }; Wheel { } }
+      }
     }
   }
 }

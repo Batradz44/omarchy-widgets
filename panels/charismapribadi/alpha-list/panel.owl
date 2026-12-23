@@ -6,7 +6,7 @@ panel "alpha list" {
   // slide inward onto an app, let go to open it. The drawer starts again from the top each time it opens.
   // Made for swipe-up, where the prompt bar types to filter and the keyboard comes up as the drawer opens. It also
   // works from the top (double-tap, swipe-down), which has no prompt bar and so no search.
-  meta { description: "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"; version: "1.1.1"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "All apps in one list under big letters, a right-edge alphabet scrubber, hiding apps one by one or in bulk, and search from the prompt bar across every app"; version: "1.1.2"; license: "MIT"; category: "drawer"; owl: 27 }
   strings {
     en {
       settings: "settings"; hideApp: "hide app"; unhideApp: "unhide app"; hiddenApps: "Hidden Apps"; noHidden: "No hidden apps yet. Long-press an app to hide it, or tap Select."; select: "Select"; selectApps: "Select Apps"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"
@@ -87,11 +87,13 @@ panel "alpha list" {
   // Every item is 56 tall, headings and blank rows too, so a letter's place is a whole number of rows. The blank
   // rows at the end let the last letters scroll up there as well.
   let rowH = 52
+  // How many apps beside each other under a letter: one on a phone, more on a wide screen.
+  let across = clamp(floor(W / 300), 1, 3)
   // How far down the screen a letter's heading sits: a quarter of the way, its row centered on that line.
   let anchorAt = 0.25
   let anchor = round(H * anchorAt - rowH / 2)
   let fillers = range(floor((H - bottomPad - anchor) / rowH) + 1).map(i => merge({}, {id: "f" + i, head: null, app: null}))
-  let items = flatten([[merge({}, {id: "cfg", head: null, app: null})], flatten(sections.map(s => flatten([[merge({}, {id: "h" + s.l, head: s.l, app: null})], s.l == "•" ? [merge({}, {id: "hid", head: null, app: null})] : s.apps.map(a => merge({}, {id: s.l + a.key, head: null, app: a}))]))), view == "hidden" && len(hiddenApps) == 0 ? [merge({}, {id: "none", head: null, app: null})] : [], fillers])
+  let items = flatten([[merge({}, {id: "cfg", head: null, app: null})], flatten(sections.map(s => flatten([[merge({}, {id: "h" + s.l, head: s.l, app: null})], s.l == "•" ? [merge({}, {id: "hid", head: null, app: null})] : chunk(s.apps, across).map(r => merge({}, {id: s.l + r[0].key, head: null, app: r[0], row: r}))]))), view == "hidden" && len(hiddenApps) == 0 ? [merge({}, {id: "none", head: null, app: null})] : [], fillers])
   let heads = items.map(it => it.id)
   let cur = letters[selI] ?? ""
   // Search looks through every app on the phone, hidden ones too.
@@ -394,10 +396,20 @@ panel "alpha list" {
           if it.head != null {
             Heading { l: it.head }
           } else if it.app != null {
-            if view == "manage" {
-              CheckRow { a: it.app }
-            } else {
-              AppRow { a: it.app; hov: false; h: rowH }
+            Row {
+              fill: width
+              gap: 0
+              for a in it.row key a.key {
+                Box {
+                  weight: 1
+                  if view == "manage" {
+                    CheckRow { a: a }
+                  } else {
+                    AppRow { a: a; hov: false; h: rowH }
+                  }
+                }
+              }
+              for s in range(0, across - len(it.row)) { Spacer { weight: 1 } }
             }
           } else if it.id == "hid" {
             HidRow { hov: false }

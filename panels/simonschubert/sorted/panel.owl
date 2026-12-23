@@ -1,5 +1,5 @@
 panel "sorted" {
-  meta { description: "An app drawer that sorts itself into folders by kind of app, the busiest first, with suggestions and new apps on top; an app can sit in several"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  meta { description: "An app drawer that sorts itself into folders by kind of app, the busiest first, with suggestions and new apps on top; an app can sit in several"; version: "1.0.1"; license: "MIT"; category: "drawer"; owl: 27 }
   // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
   asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   strings {
@@ -68,7 +68,8 @@ panel "sorted" {
   let sw = screenWidth ?? 400
   let cols = max(1, floor((sw - 24) / 76))
   // Two folders a row, each a platter of 2 × 2 cells: three apps, and the last cell four small ones that open it.
-  let cell = floor(((sw - 56) / 2 - 40) / 2)
+  let across = clamp(floor(sw / 200), 2, 6)
+  let cell = floor(((sw - 40 - 16 * (across - 1)) / across - 40) / 2)
   let big = floor(cell * 0.86)
   let small = floor((cell - 10) / 2 * 0.86)
 
@@ -86,6 +87,8 @@ panel "sorted" {
   let folders = (len(suggested) > 0 ? [{id: "suggested", apps: suggested}] : []) + (len(fresh) > 0 ? [{id: "fresh", apps: fresh}] : [])
     + sorted + (contains(groups, "other") ? [{id: "other", apps: groups.other.map(x => x.a)}] : [])
   let shown = find(folders, f => f.id == folder)
+  // How many apps beside each other in an open folder.
+  let inside = clamp(floor((sw - 76) / 90), 4, max(4, min(10, len(shown == null ? [] : shown.apps))))
 
   let hits = searching ? rank(d.apps, typed) : []
   let opens = len(hits) > 0 && strongMatch(hits[0], typed)
@@ -333,12 +336,12 @@ panel "sorted" {
         weight: 1
         fill: width
         gap: 20
-        for row in chunk(folders, 2) key row[0].id {
+        for row in chunk(folders, across) key row[0].id {
           Row {
             fill: width
             gap: 16
             for f in row { Folder { f: f } }
-            if len(row) == 1 { Spacer { weight: 1 } }
+            for s in range(0, across - len(row)) { Spacer { weight: 1 } }
           }
         }
         // Room under the last folder: the list's gap once more, as between two rows of folders.
@@ -360,12 +363,12 @@ panel "sorted" {
           radius: 30 * corners
           background: alpha(foreground, 0.08)
           scroll: true
-          for row in chunk(shown.apps, 4) {
+          for row in chunk(shown.apps, inside) {
             Row {
               fill: width
               gap: 0
               for a in row key a.key { Cell { a: a; picked: false; note: shown.id == "fresh" ? fmtAgo(get(seen, a.key, now), now) : "" } }
-              for s in range(0, 4 - len(row)) { Spacer { weight: 1 } }
+              for s in range(0, inside - len(row)) { Spacer { weight: 1 } }
             }
           }
         }

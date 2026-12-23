@@ -1,5 +1,5 @@
 panel "typewriter-calc" {
-  meta { description: "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"; version: "1.0.1"; license: "MIT"; category: "productivity"; owl: 23 }
+  meta { description: "Typewriter-style calculator: swipe down, round keys, black-and-white aesthetic"; version: "1.0.2"; license: "MIT"; category: "productivity"; owl: 23 }
   requires { }
 
   // Black-and-white "paper" panel from the top.
@@ -24,7 +24,14 @@ panel "typewriter-calc" {
 
   let rows = [["C", "±", "%", "÷"], ["7", "8", "9", "×"], ["4", "5", "6", "−"], ["1", "2", "3", "+"], ["0", ".", "⌫", "="]]
   // The keys shrink where four across or five down wouldn't fit.
-  let keySize = floor(clamp(min(((screenWidth ?? 412) - 58) / 4, ((screenHeight ?? 900) - 80) * 0.6875 / 5 - 8), 40, 78))
+  let sw = screenWidth ?? 412
+  let sh = screenHeight ?? 900
+  let beside = sw > sh * 1.15
+  // Keys grow past a phone's on a tablet.
+  let most = min(sw, sh) >= 600 ? 120 : 78
+  let keySize = floor(clamp(beside ? min((sh - 60) / 5 - 2, sw * 0.5 / 4 - 10) : min((sw - 58) / 4, (sh - 80) * 0.6875 / 5 - 8), 40, most))
+  // Beside the paper, the keys keep together.
+  let keysW = min(sw * 0.55, (keySize + 26) * 4)
   let shownHistory = take(drop(history, max(len(history) - 12, 0)), 12)
   on history { scrollTo = len(shownHistory) - 1 }
 
@@ -63,12 +70,7 @@ panel "typewriter-calc" {
     }
   }
 
-  Column {
-    fill: true
-    padding: [16, 14, 18, 14]
-    gap: 12
-    background: #111111
-
+  component Paper() {
     // Large "paper" display with history tape.
     Box {
       fill: width
@@ -119,7 +121,7 @@ panel "typewriter-calc" {
             text: display
             font: mono
             // a long number shrinks instead of being cut off
-            fontSize: clamp(((screenWidth ?? 412) - 110) / (0.62 * max(len(display), 1)), 14, 58)
+            fontSize: clamp(((beside ? sw - keysW : sw) - 110) / (0.62 * max(len(display), 1)), 14, 58)
             bold: true
             color: #111111
             align: end
@@ -129,7 +131,9 @@ panel "typewriter-calc" {
         }
       }
     }
+  }
 
+  component Keyboard() {
     // Keyboard — takes the remaining space.
     Column {
       fill: width
@@ -261,6 +265,28 @@ panel "typewriter-calc" {
           }
         }
       }
+    }
+  }
+
+  // Wider than tall, the keys sit to the right of the paper; else under it.
+  if beside {
+    Row {
+      fill: true
+      padding: [16, 14, 18, 14]
+      gap: 16
+      align: top
+      background: #111111
+      Column { weight: 1; fill: height; gap: 0; Paper { } }
+      Column { width: keysW; fill: height; gap: 0; Keyboard { } }
+    }
+  } else {
+    Column {
+      fill: true
+      padding: [16, 14, 18, 14]
+      gap: 12
+      background: #111111
+      Paper { }
+      Keyboard { }
     }
   }
 }
