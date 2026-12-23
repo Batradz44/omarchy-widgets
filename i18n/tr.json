@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "Minder üstünde Japon çiçek kartları: ayın kartı, kâğıt şeritlerde etkinlikler, sade kartlarda mesajlar, pilin olan deste ve yağmurda çıkan yağmur kartı",
+      "source": {
+        "name": "flower cards",
+        "description": "Japanese flower cards dealt on a mat: the card of the month, your events on paper ribbons, messages on plain cards, a draw pile that is your battery, and a rain card when it rains"
+      }
+    },
     "simonschubert/interchange": {
       "name": "interchange",
       "description": "Günün bir metro haritası: etkinlikler durak, mesajlar bir hat, pil ve şarkı üzerinde tren giden ray, hava durumu bir nehir. Sen gelince hatlar kendini çizer",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "fan",
         "description": "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"
+      }
+    },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "Uygulama çekmecesi bir Japon çiçek kartı destesi: her harfe bir çiçek, her uygulamaya bir kart, en çok kullandıkların elinde. flower cards yüzüyle uyumlu",
+      "source": {
+        "name": "flower cards",
+        "description": "The app drawer as a deck of Japanese flower cards: a suit for every letter, a card for every app and the ones you use most in your hand. Matches the flower cards face"
       }
     },
     "simonschubert/hive": {

@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "Kartu bunga Jepang di atas tikar: kartu bulan ini, acara di pita kertas, pesan di kartu polos, tumpukan kartu sebagai baterai, dan kartu hujan yang keluar saat hujan",
+      "source": {
+        "name": "flower cards",
+        "description": "Japanese flower cards dealt on a mat: the card of the month, your events on paper ribbons, messages on plain cards, a draw pile that is your battery, and a rain card when it rains"
+      }
+    },
     "simonschubert/interchange": {
       "name": "interchange",
       "description": "Harimu sebagai peta kereta: acara jadi stasiun, pesan jadi satu jalur, baterai dan lagu jadi rel yang dilalui kereta, cuaca jadi sungai. Jalurnya tergambar sendiri saat kamu datang",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "fan",
         "description": "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"
+      }
+    },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "Laci aplikasi sebagai setumpuk kartu bunga Jepang: satu jenis bunga untuk tiap huruf, satu kartu untuk tiap aplikasi, yang paling sering dipakai di tanganmu. Cocok dengan face flower cards",
+      "source": {
+        "name": "flower cards",
+        "description": "The app drawer as a deck of Japanese flower cards: a suit for every letter, a card for every app and the ones you use most in your hand. Matches the flower cards face"
       }
     },
     "simonschubert/hive": {

@@ -5996,6 +5996,14 @@
         "description": "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
       }
     },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "Cartas de flores japonesas sobre el tapete: la carta del mes, tus eventos en cintas de papel, los mensajes en cartas simples, el mazo es tu batería y, si llueve, sale la carta de la lluvia",
+      "source": {
+        "name": "flower cards",
+        "description": "Japanese flower cards dealt on a mat: the card of the month, your events on paper ribbons, messages on plain cards, a draw pile that is your battery, and a rain card when it rains"
+      }
+    },
     "simonschubert/interchange": {
       "name": "interchange",
       "description": "Tu día como plano de metro: los eventos son paradas, los mensajes una línea, por la batería y la canción circula un tren y el tiempo es un río. Las líneas se dibujan al llegar",
@@ -6308,6 +6316,14 @@
       "source": {
         "name": "fan",
         "description": "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"
+      }
+    },
+    "simonschubert/flower-cards": {
+      "name": "flower cards",
+      "description": "El cajón de apps como una baraja japonesa de flores: un palo por letra, una carta por app y las que más usas en la mano. Combina con la carátula flower cards",
+      "source": {
+        "name": "flower cards",
+        "description": "The app drawer as a deck of Japanese flower cards: a suit for every letter, a card for every app and the ones you use most in your hand. Matches the flower cards face"
       }
     },
     "simonschubert/hive": {
