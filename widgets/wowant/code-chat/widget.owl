@@ -1,7 +1,7 @@
 widget "code chat" {
   size: 6x9
-  minSize: 6x9
-  meta { owl: 33; description: "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."; version: "1.0"; license: "MIT"; category: "dev" }
+  minSize: 4x6
+  meta { owl: 33; description: "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."; version: "1.0.1"; license: "MIT"; category: "dev" }
   requires { pacman: ["bash", "util-linux", "coreutils", "python", "nodejs", "opencode"] }
   let helper = """
 import fs from 'node:fs'
@@ -802,7 +802,7 @@ if __name__ == "__main__":
   source deviceModes = android.modes
   // После ручной остановки run обновляет источники, после автоматической меняется файл.
   source idleStop = file("~/.local/state/opencode/idle-stop.signal")
-  source power = cmd("umask 077; mkdir -p ~/.local/state/opencode; [ -f ~/.local/state/opencode/code-chat-idle-3.py ] || { printf '%s' ${sh(idle)} > ~/.local/state/opencode/code-chat-idle-3.py.$$.tmp && mv ~/.local/state/opencode/code-chat-idle-3.py.$$.tmp ~/.local/state/opencode/code-chat-idle-3.py; }; python3 ~/.local/state/opencode/code-chat-idle-3.py status ${sh(toJson([oc.offline, oc.busy, oc.request, oc.sendReceipt, powerMenu, idleStop]))}") every 1m json
+  source power = cmd("umask 077; mkdir -p ~/.local/state/opencode; [ -f ~/.local/state/opencode/code-chat-idle-3.py ] || { printf '%s' ${sh(idle)} > ~/.local/state/opencode/code-chat-idle-3.py.$$.tmp && mv ~/.local/state/opencode/code-chat-idle-3.py.$$.tmp ~/.local/state/opencode/code-chat-idle-3.py; }; python3 ~/.local/state/opencode/code-chat-idle-3.py status ${sh(toJson([oc.offline, oc.busy, oc.request, oc.sendReceipt, powerMenu, idleStop]))}") every 5m json
   let serviceUp = power.up == true || (power.up == null && oc.busy)
   source moment = clock every 1s
   state pickedMinutes = -1
