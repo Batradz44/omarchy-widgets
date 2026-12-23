@@ -7,7 +7,7 @@ face "timberline" {
   meta {
     owl: 24
     description: "The edge of a misty pine forest: the time, day and date, and your most used apps as line icons"
-    version: "1.2.1"
+    version: "1.2.2"
     license: "MIT"
     category: "time"
   }
@@ -42,8 +42,13 @@ face "timberline" {
   let paper = background
   let ink = foreground
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   // How far across the forest begins: past the middle in portrait, further right on a wide screen.
   let forestAt = wide ? 0.6 : 0.5
@@ -173,32 +178,41 @@ face "timberline" {
 
   Box {
     fill: true
-    Shader {
-      fill: true
-      fallback: paper
-      uniforms: { paper: paper, ink: ink, dpw: W, edge: forestAt }
-      code: forest
-    }
-    if wide {
-      Row {
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      Box {
         fill: true
-        gap: 24
-        padding: [W * 0.06 + screenLeft, screenTop + 16, 0, screenInset + 12]
-        Column { width: colW * 0.45; gap: 0; Spacer { weight: 1 }  Head { }  Spacer { weight: 1 } }
-        Column { width: colW * 0.5; gap: 0; Spacer { weight: 1 }  Apps { }  Spacer { weight: 1 } }
-      }
-    } else {
-      Column {
-        width: colW + W * 0.1
-        height: H
-        gap: 0
-        padding: [W * 0.1 + screenLeft, screenTop + 8, 0, 0]
-        Spacer { weight: 0.9 }
-        Head { }
-        Spacer { weight: 1.1 }
-        Apps { }
-        Spacer { weight: 0.5 }
-        Spacer { height: screenInset }
+        Shader {
+          fill: true
+          fallback: paper
+          uniforms: { paper: paper, ink: ink, dpw: W, edge: forestAt }
+          code: forest
+        }
+        if wide {
+          Row {
+            fill: true
+            gap: 24
+            padding: [W * 0.06 + padL, padT + 16, 0, padB + 12]
+            Column { width: colW * 0.45; gap: 0; Spacer { weight: 1 }  Head { }  Spacer { weight: 1 } }
+            Column { width: colW * 0.5; gap: 0; Spacer { weight: 1 }  Apps { }  Spacer { weight: 1 } }
+          }
+        } else {
+          Column {
+            width: colW + W * 0.1
+            height: H
+            gap: 0
+            padding: [W * 0.1 + padL, padT + 8, 0, 0]
+            Spacer { weight: 0.9 }
+            Head { }
+            Spacer { weight: 1.1 }
+            Apps { }
+            Spacer { weight: 0.5 }
+            Spacer { height: padB }
+          }
+        }
       }
     }
   }

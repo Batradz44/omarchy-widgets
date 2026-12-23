@@ -49,11 +49,19 @@ face "claudia prompts" {
   state aiMenu = false
   // Goes up when a tap opens an app: the field is made anew, so it lets go of the keyboard instead of raising it on the way back.
   state aiField = 0
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let typing = screenInset > 120
-  let navInset = typing ? 24 : screenInset
+  let navInset = typing ? 24 : padB
   let aiAgent = find(ag.installed, a => a.bin == aiPick) ?? ag.default
   // As many icons as fit beside each other (the bar has half the page on a wide page).
-  let aiFit = clamp(floor(((tileWidth ?? 412) * ((tileWidth ?? 412) > (tileHeight ?? 915) * 0.68 ? 0.5 : 1) - 40) / 48), 3, 7)
+  let aiFit = clamp(floor((W * (W > H * 0.68 ? 0.5 : 1) - 40) / 48), 3, 7)
   let aiQuery = lower(trim(aiQ))
   let aiAndroid = map(filter(apps, a => !any(rec, x => x.key == "a:" + a.key)), a => {key: "a:" + a.key, name: a.name, icon: a.icon, score: a.score})
   let aiMatches = aiQuery == "" ? [] : take(sortBy(filter(flatten([rec, aiAndroid]), x => contains(lower(x.name), aiQuery)), x => -x.score), aiFit)
@@ -68,17 +76,15 @@ face "claudia prompts" {
   let ph = beat % qLen
   let line = quotes[qi]
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 915
   // On a wide or squarish page the log takes the left half and her line and the bar the right one, from L on.
   let wide = W > H * 0.68
-  let EL = screenLeft ?? 0
-  let ER = W - (screenRight ?? 0)
+  let EL = padL ?? 0
+  let ER = W - (padR ?? 0)
   let L = wide ? W * 0.5 : 0
   let R = wide ? L : W
   let CW = ER - L
   let foot = H - navInset
-  let top = screenTop + 14
+  let top = padT + 14
   let s = max(W / 816, H / 1456)
   let imgW = 816 * s
   let imgH = 1456 * s
@@ -123,214 +129,223 @@ face "claudia prompts" {
 
   Box {
     fill: true
-
-    Canvas {
-      fill: true
-      // The picture is wider than the page: clip it, or its sides spill onto the next page.
-      clip(0, 0, width, height) { image(street, sx, sy, sw, sh) }
-      if wide { rect(0, 0, width, height, fill: alpha("#000000", 0.35)) }
-      rect(0, 0, width, height * 0.6, fill: linear(0, 0, 0, height * 0.6, [alpha("#000000", 0.78), alpha("#000000", 0.62), alpha("#000000", 0)]))
-      rect(0, height * 0.78, width, height * 0.22, fill: linear(0, height * 0.78, 0, height, [alpha("#000000", 0), alpha("#000000", 0.7)]))
-
-      // Crop marks and the ruler.
-      for c in [[EL + 12, top + 2, 1, 1], [ER - 12, top + 2, -1, 1], [EL + 5, foot - 26, 1, -1], [ER - 5, foot - 26, -1, -1]] {
-        line(c[0], c[1], c[0] + 8 * c[2], c[1], stroke: alpha(cream, 0.6), width: 1)
-        line(c[0], c[1], c[0], c[1] + 8 * c[3], stroke: alpha(cream, 0.6), width: 1)
-      }
-      for i in range(max(floor((foot - top - 120) / 14), 0)) {
-        line(0, top + 40 + i * 14, i % 5 == 0 ? 9 : 5, top + 40 + i * 14, stroke: alpha(cream, i % 5 == 0 ? 0.55 : 0.3), width: 1)
-      }
-
-      text("WORKING AS INTENDED", EL + 24, top + 14, size: 9, font: fMonoM, letterSpacing: 1.5, color: cream)
-      text(n.available ? "LOG · LIVE" : "LOG · CLOSED", ER - 24, top + 14, size: 9, font: fMonoM, letterSpacing: 1.5, color: cream, align: end)
-
-      // The counter chip: two flap digits, then what they count.
-      let kx = R - 24 - 128
-      let ky = top + 30
-      rect(kx, ky, 128, 30, fill: alpha(ink, 0.7))
-      for i in range(2) {
-        rect(kx + 4 + i * 17, ky + 4, 15, 22, fill: "#16181C", radius: 2)
-        text(sub(nWait, i, i + 1), kx + 11.5 + i * 17, ky + 15.5, size: 18, font: fFlap, color: waiting > 0 ? clay : cream, align: center)
-        line(kx + 4 + i * 17, ky + 15, kx + 19 + i * 17, ky + 15, stroke: "#000000", width: 1)
-      }
-      text("INTENTIONS", kx + 44, ky + 10, size: 7.5, font: fMonoM, letterSpacing: 1.5, color: cream)
-      text("QUEUED", kx + 44, ky + 21, size: 7.5, font: fMonoM, letterSpacing: 1.5, color: waiting > 0 ? clay : cream)
-
-      // WHOSE INTENTION? on split-flap cells.
-      for i in range(len(title)) {
-        let cx = EL + 20 + i * (fcw + 2)
-        let chr = sub(title, i, i + 1)
-        rect(cx, titleY, fcw, fch, fill: alpha(ink, 0.85), radius: 2)
-        rect(cx, titleY, fcw, fch / 2, fill: alpha("#1C1E23", 0.8), radius: 2)
-        if chr != " " { text(chr, cx + fcw / 2, titleY + fch / 2 + 0.5, size: fch * 0.7, font: fFlap, color: chr == "?" ? clay : cream, align: center) }
-        line(cx, titleY + fch / 2, cx + fcw, titleY + fch / 2, stroke: "#000000", width: 1)
-      }
-      text("SERVER LOG · ${upper(fmtTime(now, "EEE d MMM · HH:mm"))}", EL + 22, listY - 10, size: 7, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.7))
-      text("NEWEST FIRST", R - 22, listY - 10, size: 7, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.7), align: end)
-      line(EL + 22, listY - 2, R - 22, listY - 2, stroke: alpha(cream, 0.35), width: 0.8)
-
-      // The vision box on the scene's subject.
-      if showBox {
-        for c in [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]] {
-          line(c[0], c[1], c[0] + 14 * c[2], c[1], stroke: cream, width: 1.2)
-          line(c[0], c[1], c[0], c[1] + 14 * c[3], stroke: cream, width: 1.2)
-        }
-        let lw = 132
-        let lx = clamp(bx, 16, width - 16 - lw)
-        rect(lx, by + bh + 5, lw, 13, fill: alpha(ink, 0.75))
-        text("STREET · EMPTY · 0.99", lx + 5, by + bh + 11.5, size: 6.5, font: fMonoM, letterSpacing: 0.8, color: cream)
-      }
-
-      // The ticker and the credit.
-      line(0, tickY - 9, width, tickY - 9, stroke: alpha(cream, 0.3), width: 0.6)
-      text(!n.available ? "★ LOG NOT SHARED  ★ WORKING AS INTENDED" : waiting == 0 ? "★ NOTHING QUEUED  ★ WORKING AS INTENDED" : "★ ${waiting} QUEUED  ★ WORKING AS INTENDED", EL + 22, tickY, size: 6.5, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.75))
-      text("CLAUDIA BY ANABOLOGY", ER - 22, tickY, size: 6.5, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.55), align: end)
-    }
-
-    // The notifications, as numbered rows.
-    Column {
-      fill: true
-      gap: 0
-      padding: [EL + 22, listY + 2, W - R + 22, 0]
-      if !n.available {
-        Text { text: "ALLOW NOTIFICATIONS?"; font: fMonoM; fontSize: 12; color: clay; padding: [0, 10, 0, 10]; fill: width; onTap: notification("open", "") }
-      } else if len(notes) == 0 {
-        Text { text: "nothing queued"; font: fMono; fontSize: 12; color: dim; padding: [0, 10, 0, 0] }
-      }
-      for note, i in notes.take(rows) key note.key {
-        Row {
-          fill: width
-          gap: 10
-          align: top
-          padding: [0, 6, 0, 6]
-          onTap: notification("open", note.key)
-          Text { text: "P${i < 9 ? "0" : ""}${i + 1}"; font: fMonoM; fontSize: 11; color: clay; padding: [0, 2, 0, 0] }
-          Column {
-            weight: 1
-            gap: 1
-            Text { text: note.title ?? note.app; font: fSans; fontSize: 14; fontWeight: 600; color: cream; maxLines: 1 }
-            Text { text: note.text ?? ""; font: fSans; fontSize: 12; color: dim; maxLines: 1 }
-          }
-          Text { text: fmtTime(note.time, "HH:mm"); font: fMono; fontSize: 10; color: dim; padding: [0, 2, 0, 0] }
-        }
-      }
-    }
-
-    // Her lines, the only text in this style, in a slot of two lines' height: a short one sits in its middle.
-    Column {
-      fill: true
-      gap: 0
-      padding: [L + 14, capY, W - ER + 14, 0]
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
       Box {
-        fill: width
-        height: capH
-        align: center
-        scale: ph == qLen - 1 ? 0.78 : 1
-        opacity: ph == qLen - 1 ? 0 : 1
-        rotation: qi % 3 == 0 ? -2.5 : qi % 3 == 1 ? 1.5 : 0
-        animate scale: spring(0.38, 520)
-        animate opacity: tween(320ms, "ease")
-        animate rotation: spring(0.45, 300)
-        Text { spans: capShade; font: fCap; fontSize: capSize; fontWeight: 900; align: center; fill: width; maxLines: 2; offset: [2, 2.5] }
-        Text { spans: capSpans; font: fCap; fontSize: capSize; fontWeight: 900; align: center; fill: width; maxLines: 2 }
-      }
-    }
+        fill: true
 
-    // While typing, the page dims behind the bar.
-    if typing { Box { fill: true; background: alpha("#000000", 0.6) } }
+        Canvas {
+          fill: true
+          // The picture is wider than the page: clip it, or its sides spill onto the next page.
+          clip(0, 0, width, height) { image(street, sx, sy, sw, sh) }
+          if wide { rect(0, 0, width, height, fill: alpha("#000000", 0.35)) }
+          rect(0, 0, width, height * 0.6, fill: linear(0, 0, 0, height * 0.6, [alpha("#000000", 0.78), alpha("#000000", 0.62), alpha("#000000", 0)]))
+          rect(0, height * 0.78, width, height * 0.22, fill: linear(0, height * 0.78, 0, height, [alpha("#000000", 0), alpha("#000000", 0.7)]))
 
-    // The prompt bar, with the apps that match (or the recent ones) above it.
-    Column {
-      fill: true
-      gap: 8
-      padding: [L + 16, (typing ? H - screenInset - aiBarH - 10 : barY) - (len(aiStrip) > 0 ? 60 : 0), W - ER + 16, 0]
-      if len(aiStrip) > 0 {
-        // As wide as the bar, its icons spread so that a full strip ends where the bar does.
-        Row {
-          fill: width
-          gap: (ER - L - 32 - 12 - aiFit * 44) / (aiFit - 1)
-          align: center
-          padding: [6, 4]
-          height: 54
-          background: alpha(ink, 0.72)
-          border: 1
-          borderColor: alpha(cream, 0.45)
-          // Not "x": in an onTap that is where the finger came down.
-          for app, i in aiStrip key app.key {
-            Box {
-              size: 44
-              padding: 3
-              border: aiOpens && i == 0 ? 1 : 0
-              borderColor: clay
-              Image { src: app.icon; size: 38; label: app.name; onTap: { open(app.key); aiQ = ""; aiField = aiField + 1 } }
-            }
+          // Crop marks and the ruler.
+          for c in [[EL + 12, top + 2, 1, 1], [ER - 12, top + 2, -1, 1], [EL + 5, foot - 26, 1, -1], [ER - 5, foot - 26, -1, -1]] {
+            line(c[0], c[1], c[0] + 8 * c[2], c[1], stroke: alpha(cream, 0.6), width: 1)
+            line(c[0], c[1], c[0], c[1] + 8 * c[3], stroke: alpha(cream, 0.6), width: 1)
           }
-        }
-      }
-      Row {
-        fill: width
-        height: aiBarH
-        align: center
-        gap: 10
-        padding: [12, 0, 10, 0]
-        background: alpha(ink, 0.78)
-        border: 1
-        borderColor: alpha(cream, typing ? 0.8 : 0.45)
-        Text {
-          spans: [{text: "▸ ", color: clay}, aiAgent == null ? "AGENT" : upper(aiAgent.bin), {text: aiMenu ? " ⌃" : " ⌄", color: alpha(cream, 0.5)}]
-          font: fMonoM
-          fontSize: 11
-          color: cream
-          onTap: { if aiAgent == null { launcher("agents") } else { aiMenu = true } }
-        }
-        Spacer { width: 1; height: 22; background: alpha(cream, 0.3) }
-        // The hint is a Text under the field: an Input's own placeholder takes the theme's color, unreadable here in a light one.
-        Box {
-          weight: 1
-          align: start
-          if aiQ == "" { Text { text: aiAgent == null ? "Open an app…" : "Whose intention? Ask ${aiAgent.bin}…"; font: fMono; fontSize: 13; color: alpha(cream, 0.6); maxLines: 1 } }
-          for f in [aiField] key f {
-            Input {
-              fill: width
-              // No "text: aiQ": fed back its own text, the field drops letters typed fast.
-              clear: true
-              underline: false
-              color: cream
-              fontSize: 15
-              onChange: aiQ = value
-              onSubmit: {
-                if aiOpens { open(aiMatches[0].key) } else if aiAgent != null { ask(value, aiAgent.bin) } else { ask(value) }
-                aiQ = ""
-              }
-            }
+          for i in range(max(floor((foot - top - 120) / 14), 0)) {
+            line(0, top + 40 + i * 14, i % 5 == 0 ? 9 : 5, top + 40 + i * 14, stroke: alpha(cream, i % 5 == 0 ? 0.55 : 0.3), width: 1)
           }
+
+          text("WORKING AS INTENDED", EL + 24, top + 14, size: 9, font: fMonoM, letterSpacing: 1.5, color: cream)
+          text(n.available ? "LOG · LIVE" : "LOG · CLOSED", ER - 24, top + 14, size: 9, font: fMonoM, letterSpacing: 1.5, color: cream, align: end)
+
+          // The counter chip: two flap digits, then what they count.
+          let kx = R - 24 - 128
+          let ky = top + 30
+          rect(kx, ky, 128, 30, fill: alpha(ink, 0.7))
+          for i in range(2) {
+            rect(kx + 4 + i * 17, ky + 4, 15, 22, fill: "#16181C", radius: 2)
+            text(sub(nWait, i, i + 1), kx + 11.5 + i * 17, ky + 15.5, size: 18, font: fFlap, color: waiting > 0 ? clay : cream, align: center)
+            line(kx + 4 + i * 17, ky + 15, kx + 19 + i * 17, ky + 15, stroke: "#000000", width: 1)
+          }
+          text("INTENTIONS", kx + 44, ky + 10, size: 7.5, font: fMonoM, letterSpacing: 1.5, color: cream)
+          text("QUEUED", kx + 44, ky + 21, size: 7.5, font: fMonoM, letterSpacing: 1.5, color: waiting > 0 ? clay : cream)
+
+          // WHOSE INTENTION? on split-flap cells.
+          for i in range(len(title)) {
+            let cx = EL + 20 + i * (fcw + 2)
+            let chr = sub(title, i, i + 1)
+            rect(cx, titleY, fcw, fch, fill: alpha(ink, 0.85), radius: 2)
+            rect(cx, titleY, fcw, fch / 2, fill: alpha("#1C1E23", 0.8), radius: 2)
+            if chr != " " { text(chr, cx + fcw / 2, titleY + fch / 2 + 0.5, size: fch * 0.7, font: fFlap, color: chr == "?" ? clay : cream, align: center) }
+            line(cx, titleY + fch / 2, cx + fcw, titleY + fch / 2, stroke: "#000000", width: 1)
+          }
+          text("SERVER LOG · ${upper(fmtTime(now, "EEE d MMM · HH:mm"))}", EL + 22, listY - 10, size: 7, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.7))
+          text("NEWEST FIRST", R - 22, listY - 10, size: 7, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.7), align: end)
+          line(EL + 22, listY - 2, R - 22, listY - 2, stroke: alpha(cream, 0.35), width: 0.8)
+
+          // The vision box on the scene's subject.
+          if showBox {
+            for c in [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]] {
+              line(c[0], c[1], c[0] + 14 * c[2], c[1], stroke: cream, width: 1.2)
+              line(c[0], c[1], c[0], c[1] + 14 * c[3], stroke: cream, width: 1.2)
+            }
+            let lw = 132
+            let lx = clamp(bx, 16, width - 16 - lw)
+            rect(lx, by + bh + 5, lw, 13, fill: alpha(ink, 0.75))
+            text("STREET · EMPTY · 0.99", lx + 5, by + bh + 11.5, size: 6.5, font: fMonoM, letterSpacing: 0.8, color: cream)
+          }
+
+          // The ticker and the credit.
+          line(0, tickY - 9, width, tickY - 9, stroke: alpha(cream, 0.3), width: 0.6)
+          text(!n.available ? "★ LOG NOT SHARED  ★ WORKING AS INTENDED" : waiting == 0 ? "★ NOTHING QUEUED  ★ WORKING AS INTENDED" : "★ ${waiting} QUEUED  ★ WORKING AS INTENDED", EL + 22, tickY, size: 6.5, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.75))
+          text("CLAUDIA BY ANABOLOGY", ER - 22, tickY, size: 6.5, font: fMono, letterSpacing: 1.2, color: alpha(cream, 0.55), align: end)
         }
-        Popup {
-          visible: aiMenu
-          position: above
-          onDismiss: aiMenu = false
-          width: 230
+
+        // The notifications, as numbered rows.
+        Column {
+          fill: true
           gap: 0
-          background: ink
-          border: 1
-          borderColor: alpha(cream, 0.45)
-          for a in ag.installed key a.bin {
+          padding: [EL + 22, listY + 2, W - R + 22, 0]
+          if !n.available {
+            Text { text: "ALLOW NOTIFICATIONS?"; font: fMonoM; fontSize: 12; color: clay; padding: [0, 10, 0, 10]; fill: width; onTap: notification("open", "") }
+          } else if len(notes) == 0 {
+            Text { text: "nothing queued"; font: fMono; fontSize: 12; color: dim; padding: [0, 10, 0, 0] }
+          }
+          for note, i in notes.take(rows) key note.key {
             Row {
               fill: width
-              gap: 8
-              padding: [10, 8]
-              onTap: { aiPick = a.bin; aiMenu = false }
-              Text { text: aiAgent != null && a.bin == aiAgent.bin ? "●" : ""; color: clay; width: 10 }
-              Image { src: a.icon; size: 24 }
+              gap: 10
+              align: top
+              padding: [0, 6, 0, 6]
+              onTap: notification("open", note.key)
+              Text { text: "P${i < 9 ? "0" : ""}${i + 1}"; font: fMonoM; fontSize: 11; color: clay; padding: [0, 2, 0, 0] }
               Column {
-                gap: 0
-                Text { text: a.name; color: aiAgent != null && a.bin == aiAgent.bin ? clay : cream }
-                Text { text: a.bin; font: fMono; fontSize: 10; color: alpha(cream, 0.55) }
+                weight: 1
+                gap: 1
+                Text { text: note.title ?? note.app; font: fSans; fontSize: 14; fontWeight: 600; color: cream; maxLines: 1 }
+                Text { text: note.text ?? ""; font: fSans; fontSize: 12; color: dim; maxLines: 1 }
+              }
+              Text { text: fmtTime(note.time, "HH:mm"); font: fMono; fontSize: 10; color: dim; padding: [0, 2, 0, 0] }
+            }
+          }
+        }
+
+        // Her lines, the only text in this style, in a slot of two lines' height: a short one sits in its middle.
+        Column {
+          fill: true
+          gap: 0
+          padding: [L + 14, capY, W - ER + 14, 0]
+          Box {
+            fill: width
+            height: capH
+            align: center
+            scale: ph == qLen - 1 ? 0.78 : 1
+            opacity: ph == qLen - 1 ? 0 : 1
+            rotation: qi % 3 == 0 ? -2.5 : qi % 3 == 1 ? 1.5 : 0
+            animate scale: spring(0.38, 520)
+            animate opacity: tween(320ms, "ease")
+            animate rotation: spring(0.45, 300)
+            Text { spans: capShade; font: fCap; fontSize: capSize; fontWeight: 900; align: center; fill: width; maxLines: 2; offset: [2, 2.5] }
+            Text { spans: capSpans; font: fCap; fontSize: capSize; fontWeight: 900; align: center; fill: width; maxLines: 2 }
+          }
+        }
+
+        // While typing, the page dims behind the bar.
+        if typing { Box { fill: true; background: alpha("#000000", 0.6) } }
+
+        // The prompt bar, with the apps that match (or the recent ones) above it.
+        Column {
+          fill: true
+          gap: 8
+          padding: [L + 16, (typing ? H - padB - aiBarH - 10 : barY) - (len(aiStrip) > 0 ? 60 : 0), W - ER + 16, 0]
+          if len(aiStrip) > 0 {
+            // As wide as the bar, its icons spread so that a full strip ends where the bar does.
+            Row {
+              fill: width
+              gap: (ER - L - 32 - 12 - aiFit * 44) / (aiFit - 1)
+              align: center
+              padding: [6, 4]
+              height: 54
+              background: alpha(ink, 0.72)
+              border: 1
+              borderColor: alpha(cream, 0.45)
+              // Not "x": in an onTap that is where the finger came down.
+              for app, i in aiStrip key app.key {
+                Box {
+                  size: 44
+                  padding: 3
+                  border: aiOpens && i == 0 ? 1 : 0
+                  borderColor: clay
+                  Image { src: app.icon; size: 38; label: app.name; onTap: { open(app.key); aiQ = ""; aiField = aiField + 1 } }
+                }
               }
             }
           }
-          Spacer { height: 1; fill: width; background: alpha(cream, 0.25) }
-          Text { text: "MANAGE AGENTS…"; font: fMono; fontSize: 10; color: alpha(cream, 0.6); padding: [10, 10]; fill: width; onTap: { aiMenu = false; launcher("agents") } }
+          Row {
+            fill: width
+            height: aiBarH
+            align: center
+            gap: 10
+            padding: [12, 0, 10, 0]
+            background: alpha(ink, 0.78)
+            border: 1
+            borderColor: alpha(cream, typing ? 0.8 : 0.45)
+            Text {
+              spans: [{text: "▸ ", color: clay}, aiAgent == null ? "AGENT" : upper(aiAgent.bin), {text: aiMenu ? " ⌃" : " ⌄", color: alpha(cream, 0.5)}]
+              font: fMonoM
+              fontSize: 11
+              color: cream
+              onTap: { if aiAgent == null { launcher("agents") } else { aiMenu = true } }
+            }
+            Spacer { width: 1; height: 22; background: alpha(cream, 0.3) }
+            // The hint is a Text under the field: an Input's own placeholder takes the theme's color, unreadable here in a light one.
+            Box {
+              weight: 1
+              align: start
+              if aiQ == "" { Text { text: aiAgent == null ? "Open an app…" : "Whose intention? Ask ${aiAgent.bin}…"; font: fMono; fontSize: 13; color: alpha(cream, 0.6); maxLines: 1 } }
+              for f in [aiField] key f {
+                Input {
+                  fill: width
+                  // No "text: aiQ": fed back its own text, the field drops letters typed fast.
+                  clear: true
+                  underline: false
+                  color: cream
+                  fontSize: 15
+                  onChange: aiQ = value
+                  onSubmit: {
+                    if aiOpens { open(aiMatches[0].key) } else if aiAgent != null { ask(value, aiAgent.bin) } else { ask(value) }
+                    aiQ = ""
+                  }
+                }
+              }
+            }
+            Popup {
+              visible: aiMenu
+              position: above
+              onDismiss: aiMenu = false
+              width: 230
+              gap: 0
+              background: ink
+              border: 1
+              borderColor: alpha(cream, 0.45)
+              for a in ag.installed key a.bin {
+                Row {
+                  fill: width
+                  gap: 8
+                  padding: [10, 8]
+                  onTap: { aiPick = a.bin; aiMenu = false }
+                  Text { text: aiAgent != null && a.bin == aiAgent.bin ? "●" : ""; color: clay; width: 10 }
+                  Image { src: a.icon; size: 24 }
+                  Column {
+                    gap: 0
+                    Text { text: a.name; color: aiAgent != null && a.bin == aiAgent.bin ? clay : cream }
+                    Text { text: a.bin; font: fMono; fontSize: 10; color: alpha(cream, 0.55) }
+                  }
+                }
+              }
+              Spacer { height: 1; fill: width; background: alpha(cream, 0.25) }
+              Text { text: "MANAGE AGENTS…"; font: fMono; fontSize: 10; color: alpha(cream, 0.6); padding: [10, 10]; fill: width; onTap: { aiMenu = false; launcher("agents") } }
+            }
+          }
         }
       }
     }

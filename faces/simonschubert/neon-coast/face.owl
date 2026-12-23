@@ -6,7 +6,7 @@ face "neon coast" {
   meta {
     owl: 24
     description: "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }
@@ -115,11 +115,18 @@ face "neon coast" {
   let sunUp = lerp([0.21, 0.07, 0.23, 0.1][from], [0.21, 0.07, 0.23, 0.1][to], part)
 
   // ---- Layout, in dp ----
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let sw = wide ? floor(W * 0.52) : W
-  let panelH = 316 + screenInset
+  // A narrow dashboard leaves out the cassette, so the song's name has room.
+  let tapeRoom = !hasSong || (wide ? W - sw : W) >= 340
+  let panelH = 316 + padB
   let sh = wide ? H : H - panelH
   // One unit of the picture: the page's width, or less where the page is low.
   let U = min(sw, sh * 0.68)
@@ -146,7 +153,7 @@ face "neon coast" {
   let colonW = U * 0.062
   let clockW = pitch * 4 + colonW - U * 0.028 - thick
   let clockX = (sw - clockW) / 2 - cell * 0.2
-  let clockY = wide ? screenTop + 26 : max(screenTop, 24) + 26
+  let clockY = wide ? padT + 26 : max(padT, 24) + 26
   let clockH = cell * 1.6
   let digits = split(fmtTime(now, "HHmm"), "")
   // Every stroke of the time in page dp, leaning as speed lettering does.
@@ -547,7 +554,7 @@ face "neon coast" {
           gap: 12
           align: center
           padding: [12, 0]
-          Tape { }
+          if tapeRoom { Tape { } }
           Column {
             weight: 1
             gap: 3
@@ -645,27 +652,36 @@ face "neon coast" {
     }
   }
 
-  if wide {
-    Row {
-      fill: true
-      gap: 0
-      Scene { }
-      Column {
-        weight: 1
-        fill: height
-        justify: center
-        padding: [0, 0, screenRight, 0]
-        background: #0d0522
-        Dash { inset: 12 }
+  Box {
+    fill: true
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      if wide {
+        Row {
+          fill: true
+          gap: 0
+          Scene { }
+          Column {
+            weight: 1
+            fill: height
+            justify: center
+            padding: [0, 0, padR, 0]
+            background: #0d0522
+            Dash { inset: 12 }
+          }
+        }
+      } else {
+        Column {
+          fill: true
+          gap: 0
+          Scene { }
+          Box { fill: width; height: 2; background: ridge }
+          Box { weight: 1; fill: width; Dash { inset: padB } }
+        }
       }
-    }
-  } else {
-    Column {
-      fill: true
-      gap: 0
-      Scene { }
-      Box { fill: width; height: 2; background: ridge }
-      Box { weight: 1; fill: width; Dash { inset: screenInset } }
     }
   }
 }

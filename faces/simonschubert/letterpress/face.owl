@@ -13,7 +13,7 @@ face "letterpress" {
   meta {
     owl: 23
     description: "A two-ink poster after u/Every_Comparison_992's Paper Launcher setup: time in black and red, the day on its end, mountains with the seconds behind the peaks, music, weather, battery and apps"
-    version: "1.1.1"
+    version: "1.1.2"
     license: "MIT"
     category: "time"
   }
@@ -171,8 +171,14 @@ face "letterpress" {
   let red2 = red
 
   // The page: a portrait poster, or on a wide screen the poster's top beside its boxes.
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let mg = 8
   // The gap between frames, everywhere on the page.
@@ -675,7 +681,7 @@ face "letterpress" {
           if bat.status != "on battery" { path([[33, 3], [25, 15], [30, 15], [27, 25], [36, 12], [31, 12]], closed: true, fill: paper) }
         }
         Spacer { weight: 1 }
-        Text { text: bat.level == null ? "…" : "${bat.level}%"; font: anton; fontSize: 30; color: ink; maxLines: 1 }
+        Text { text: bat.level == null ? "…" : "${bat.level}%"; font: anton; fontSize: BW < 330 ? 20 : 30; color: ink; maxLines: 1 }
       }
       Text {
         text: join([str.battery, bat.temp == null ? null : "${round(bat.temp)}°C", batState].filter(x => x != null), " · ")
@@ -788,7 +794,7 @@ face "letterpress" {
   component Ways() {
     Column {
       fill: width
-      height: min(136, floor(H * (wide ? 0.27 : 0.15)))
+      height: clamp(floor(H * (wide ? 0.27 : 0.15)), 108, 136)
       gap: G
       Row {
         weight: 1
@@ -833,28 +839,37 @@ face "letterpress" {
     }
   }
 
-  if wide {
-    Row {
-      fill: true
-      gap: mg
-      padding: [screenLeft + mg, screenTop + 6, screenRight + mg, screenInset + 8]
-      Poster { width: PW; fill: height }
-      Column {
-        width: BW
-        fill: height
-        Spacer { weight: 1 }
-        Boxes { fill: width }
-        Spacer { weight: 1 }
+  Box {
+    fill: true
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      if wide {
+        Row {
+          fill: true
+          gap: mg
+          padding: [padL + mg, padT + 6, padR + mg, padB + 8]
+          Poster { width: PW; fill: height }
+          Column {
+            width: BW
+            fill: height
+            Spacer { weight: 1 }
+            Boxes { fill: width }
+            Spacer { weight: 1 }
+          }
+        }
+      } else {
+        Column {
+          fill: true
+          gap: G
+          padding: [mg, padT + 6, mg, 0]
+          Poster { fill: width; weight: 1 }
+          Boxes { fill: width }
+          Spacer { height: padB + 2 }
+        }
       }
-    }
-  } else {
-    Column {
-      fill: true
-      gap: G
-      padding: [mg, screenTop + 6, mg, 0]
-      Poster { fill: width; weight: 1 }
-      Boxes { fill: width }
-      Spacer { height: screenInset + 2 }
     }
   }
 }

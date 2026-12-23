@@ -8,7 +8,7 @@ face "broadsheet" {
   meta {
     owl: 16
     description: "A broadsheet of the 1890s: Hacker News, BBC World and Arch news in columns, an engraving of the town, the weather as a woodcut, notices as classified ads and fastfetch as the stock tables"
-    version: "1.3"
+    version: "1.3.1"
     license: "MIT"
     category: "news"
   }
@@ -414,20 +414,29 @@ face "broadsheet" {
     ["Theme", sys.theme == null ? null : lower(sys.theme), null]
   ]
 
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let padB = screenInset / zoom
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
   // The page, laid out by its size: two columns of news on a phone, four on a wide screen.
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
   let wide = W > H
   let m = 12
   let CW = W - 2 * m
   let plateW = wide ? floor(CW * 0.3) : floor(CW * 0.56)
+  // A small phone has no room for the exchange: the advertisements stand beside the news.
+  let short = !wide && H < 700
   // On its side a phone is short: the plate takes what the masthead and the headline leave.
-  let plateH = wide ? floor(clamp(H - 310 - screenInset, 70, plateW * 0.62)) : floor(plateW * 0.7)
+  let plateH = wide ? floor(clamp(H - 310 - padB, 70, plateW * 0.62)) : floor(plateW * 0.7)
   // What the columns have left, under the masthead (about 150), the lead and above the advertisements (about 190), at
   // about 60 dp a story, as an estimate: a column is clipped below anyway.
-  let colH = H - 24 - screenInset - 150 - (wide ? 0 : plateH + 80) - (wide ? 0 : 200)
+  let colH = H - 24 - padB - 150 - (wide ? 0 : plateH + 80) - (wide || short ? 0 : 200)
   let nStories = clamp(floor(colH / 62), 2, 12)
-  let ads = n.available ? n.items.take(wide ? 4 : 3) : []
+  // Telegrams and the notices under them, by what is left: a narrow column sets them taller.
+  let wireH = wide ? 130 : CW > 500 ? 70 : 95
+  let noteH = !wide && CW > 500 ? 75 : 110
+  let nWires = max(1, floor((colH - noteH) / wireH))
+  let ads = n.available ? n.items.take(short || H < 400 ? 2 : wide ? 4 : 3) : []
 
   let plate = """
     uniform half4 paper;
@@ -854,10 +863,10 @@ face "broadsheet" {
       clip: true
       Head { text: str.telegraph }
       if len(wires) == 0 { Text { text: str.cableSilent; font: italic; fontSize: 10.5; color: ink; align: center } }
-      for w in wires.take(wide ? 6 : max(2, nStories - 2)) { Wire { w: w } }
-      if len(notices) > 0 {
+      for w in wires.take(nWires) { Wire { w: w } }
+      if len(notices) > 0 && colH - nWires * wireH >= noteH {
         Head { text: str.notices }
-        for o in notices {
+        for o in notices.take(wide ? 3 : 2) {
           Text {
             onTap: url(o.link ?? "https://archlinux.org/news/")
             spans: [{text: "ARCH LINUX", font: bold, fontSize: 8.5, letterSpacing: 0.4}, o.date == null ? ".—" : ", ${o.date}.—", o.title]
@@ -950,61 +959,83 @@ face "broadsheet" {
     }
   }
 
-  Column {
+  Row {
     fill: true
-    gap: 8
-    padding: [m, 6, m, 0]
-    Masthead {}
-    if wide {
-      Row {
-        weight: 1
+    gap: 0
+    Spacer { weight: zoom - 1 }
+    Column {
+      weight: 2
+      fill: height
+      gap: 0
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
         fill: width
-        gap: 8
-        align: top
+        scale: zoom
         Column {
-          width: plateW + 16
-          fill: height
+          fill: true
           gap: 8
-          Lead {}
+          padding: [m, 6, m, 0]
+          Masthead {}
+          if wide {
+            Row {
+              weight: 1
+              fill: width
+              gap: 8
+              align: top
+              Column {
+                width: plateW + 16
+                fill: height
+                gap: 8
+                Lead {}
+              }
+              VRule {}
+              HNColumn { list: stories.drop(1).take(nStories); head: "Hacker News"; weight: 1; fill: height }
+              if CW > 700 {
+                VRule {}
+                HNColumn { list: stories.drop(1 + nStories).take(nStories); head: str.continued; weight: 1; fill: height }
+              }
+              VRule {}
+              WireColumn { weight: 1; fill: height }
+              VRule {}
+              Column {
+                width: 160
+                fill: height
+                gap: 8
+                Exchange { rows: H < 560 ? 4 : 9 }
+                Classifieds { weight: 1 }
+              }
+            }
+          } else {
+            Lead {}
+            DoubleRule {}
+            Row {
+              weight: 1
+              fill: width
+              gap: 8
+              align: top
+              HNColumn { list: stories.drop(1).take(nStories); head: str.fromHN; weight: 1; fill: height }
+              VRule {}
+              if short { Classifieds { weight: 1; fill: height } } else { WireColumn { weight: 1; fill: height } }
+            }
+            if !short {
+              DoubleRule {}
+              Row {
+                fill: width
+                height: 160
+                gap: 8
+                align: top
+                Classifieds { weight: 1; fill: height }
+                VRule {}
+                Exchange { weight: 1; fill: height }
+              }
+            }
+          }
+          Spacer { height: padB + 4 }
         }
-        VRule {}
-        HNColumn { list: stories.drop(1).take(nStories); head: "Hacker News"; weight: 1; fill: height }
-        VRule {}
-        HNColumn { list: stories.drop(1 + nStories).take(nStories); head: str.continued; weight: 1; fill: height }
-        VRule {}
-        WireColumn { weight: 1; fill: height }
-        VRule {}
-        Column {
-          width: 160
-          fill: height
-          gap: 8
-          Exchange { rows: H < 560 ? 4 : 9 }
-          Classifieds { weight: 1 }
-        }
       }
-    } else {
-      Lead {}
-      DoubleRule {}
-      Row {
-        weight: 1
-        fill: width
-        gap: 8
-        align: top
-        HNColumn { list: stories.drop(1).take(nStories); head: str.fromHN; weight: 1; fill: height }
-        VRule {}
-        WireColumn { weight: 1; fill: height }
-      }
-      DoubleRule {}
-      Row {
-        fill: width
-        height: 160
-        gap: 8
-        align: top
-        Classifieds { weight: 1; fill: height }
-        VRule {}
-        Exchange { weight: 1; fill: height }
-      }
+      Spacer { weight: zoom - 1 }
     }
-    Spacer { height: screenInset + 4 }
+    Spacer { weight: zoom - 1 }
   }
 }

@@ -1,7 +1,7 @@
 face "terminal" {
   // A shell session over digital rain: each command's output is the phone's state, live.
 
-  meta { owl: 19; description: "A hacker's terminal over digital rain: the date, uptime, battery, weather and notifications as command output, your apps as an ls, and a prompt that finds an app as you type"; version: "1.5"; license: "MIT"; category: "fun" }
+  meta { owl: 19; description: "A hacker's terminal over digital rain: the date, uptime, battery, weather and notifications as command output, your apps as an ls, and a prompt that finds an app as you type"; version: "1.5.1"; license: "MIT"; category: "fun" }
 
   // The output in the phone's language where it has a set; the commands stay as typed in any shell. The date
   // keeps its pattern: the phone names the day and month. "up" is what uptime itself prints, kept where the script is Latin.
@@ -99,8 +99,14 @@ face "terminal" {
   ]).take(12)
   let glyphs = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:.=*+-<>"
   let ink = mix(green, foreground, 0.15)
-  let rainRows = floor((tileHeight ?? 900) / 18) + 1
-  let drops = range(floor((tileWidth ?? 412) / 20) + 1).filter(c => hash(c, 5) < 0.85).map(c => {
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
+  let padB = screenInset / zoom
+  let wide = W > H
+  let rainRows = floor(H / 18) + 1
+  let drops = range(floor(W / 20) + 1).filter(c => hash(c, 5) < 0.85).map(c => {
     c: c,
     speed: 5 + hash(c, 1) * 9,
     tail: 6 + floor(hash(c, 2) * 10),
@@ -120,145 +126,187 @@ face "terminal" {
     Text { text: line; font: mono; fontSize: 13; color: tint; maxLines: 1 }
   }
 
-  Box {
-    fill: true
-
-    // Digital rain: a drop in most columns, each falling at its own speed with its
-    // glyphs flickering. What a drop is doesn't change with time, so it's worked out once, not every frame.
-    Canvas {
-      fill: true
-      layer(0.6) {
-        for d in drops {
-          let head = floor((time * d.speed + d.start) % d.period)
-          for k in range(d.tail) {
-            let r = head - k
-            if r >= 0 && r < rainRows {
-              let g = floor(hash(d.c, r) * 997 + time * d.flicker) % len(glyphs)
-              text(sub(glyphs, g, g + 1), d.c * 20 + 10, r * 18 + 9, size: 13, align: center, font: mono, color: k == 0 ? mix(foreground, green, 0.25) : alpha(green, 1 - k / d.tail))
-            }
-          }
-        }
-      }
-    }
-
+  // The commands' output: one column, or two side by side on a wide page.
+  component Sys() {
     Column {
-      fill: true
-      gap: 0
-      padding: [14, 12]
+      gap: 3
+      Out { line: "omalauncher ${sys.launcher ?? ""} (tty1) · android ${dev.android ?? "…"}"; tint: alpha(ink, 0.6) }
+      Spacer { height: 8 }
 
-      Spacer { height: 28 }
-      Column {
-        fill: width
-        gap: 3
-        padding: [14, 14]
-        background: alpha(mix(background, #000000, 0.8), 0.82)
-        border: 1
-        borderColor: alpha(green, 0.45)
-        radius: 6 * corners
+      Prompt { cmd: "date" }
+      Out { line: lower(fmtTime(now, "EEE d MMM yyyy  HH:mm:ss")); tint: ink }
+      Spacer { height: 8 }
 
-        Out { line: "omalauncher ${sys.launcher ?? ""} (tty1) · android ${dev.android ?? "…"}"; tint: alpha(ink, 0.6) }
-        Spacer { height: 8 }
+      Prompt { cmd: "uptime" }
+      Out { line: str.uptime(fmtDuration(sys.uptime ?? 0), fmtBytes(sys.memory.used ?? 0), fmtBytes(sys.memory.total ?? 0), fmtBytes(sys.storage.free ?? 0)); tint: ink }
+      Text {
+        spans: [
+          "${str.bat} [",
+          {text: sub("##########", 0, bars), color: level < 20 ? red : green},
+          {text: sub("··········", 0, 10 - bars), color: alpha(muted, 0.6)},
+          "] ${level}%",
+          {text: bat.charging ? "  ${str.charging}" : "", color: yellow}
+        ]
+        font: mono
+        fontSize: 13
+        color: ink
+        maxLines: 1
+      }
+      Spacer { height: 8 }
 
-        Prompt { cmd: "date" }
-        Out { line: lower(fmtTime(now, "EEE d MMM yyyy  HH:mm:ss")); tint: ink }
-        Spacer { height: 8 }
+      Prompt { cmd: "curl wttr.in" }
+      if cur {
+        Text { spans: [{text: "${cur.temp_C}°C ", color: yellow, bold: true}, lower(trim(cur.weatherDesc[0].value)), {text: place == "" ? "" : "  @ ${place}", color: muted}]; font: mono; fontSize: 13; color: ink; maxLines: 1 }
+      } else {
+        Out { line: str.connecting }
+      }
+    }
+  }
 
-        Prompt { cmd: "uptime" }
-        Out { line: str.uptime(fmtDuration(sys.uptime ?? 0), fmtBytes(sys.memory.used ?? 0), fmtBytes(sys.memory.total ?? 0), fmtBytes(sys.storage.free ?? 0)); tint: ink }
-        Text {
-          spans: [
-            "${str.bat} [",
-            {text: sub("##########", 0, bars), color: level < 20 ? red : green},
-            {text: sub("··········", 0, 10 - bars), color: alpha(muted, 0.6)},
-            "] ${level}%",
-            {text: bat.charging ? "  ${str.charging}" : "", color: yellow}
-          ]
-          font: mono
-          fontSize: 13
-          color: ink
-          maxLines: 1
-        }
-        Spacer { height: 8 }
-
-        Prompt { cmd: "curl wttr.in" }
-        if cur {
-          Text { spans: [{text: "${cur.temp_C}°C ", color: yellow, bold: true}, lower(trim(cur.weatherDesc[0].value)), {text: place == "" ? "" : "  @ ${place}", color: muted}]; font: mono; fontSize: 13; color: ink; maxLines: 1 }
-        } else {
-          Out { line: str.connecting }
-        }
-        Spacer { height: 8 }
-
-        Prompt { cmd: "tail -3 notify.log" }
-        if !n.available {
-          Text { text: str.denied; font: mono; fontSize: 13; color: red; maxLines: 1; onTap: notification("open", "") }
-        } else if n.count == 0 {
-          Out { line: str.empty }
-        } else {
-          for item in n.items.take(3) key item.key {
-            Text {
-              spans: [{text: "[${fmtTime(item.time, "HH:mm")}] ", color: muted}, {text: "${lower(item.app ?? "")} ", color: cyan}, item.title]
-              font: mono
-              fontSize: 13
-              color: ink
-              maxLines: 1
-              onTap: notification("open", item.key)
-              onLongPress: { haptic(); notification("dismiss", item.key) }
-            }
-          }
-        }
-        Spacer { height: 8 }
-
-        Prompt { cmd: needle == "" ? "ls ~/apps" : "ls ~/apps | grep ${needle}" }
-        // Coloured as ls colours directories; while grepping, the first match is what Enter opens.
-        Flow {
-          gap: 12
-          for a, i in found key a.key {
-            Text {
-              text: lower(replace(trim(a.name), " ", "-"))
-              font: mono
-              fontSize: 13
-              color: needle != "" && i == 0 ? background : blue
-              background: needle != "" && i == 0 ? green : alpha(green, 0)
-              bold: true
-              maxLines: 1
-              onTap: { q = ""; androidApp(a.key) }
-            }
-          }
-        }
-        if needle != "" && len(found) == 0 {
-          Out { line: str.noMatch }
-        }
-        Spacer { height: 8 }
-
-        // A real prompt: type to grep the apps, Enter opens the first match or asks the agent.
-        Row {
-          gap: 0
-          align: center
-          Prompt { cmd: "" }
-          Input {
-            weight: 1
-            text: q
-            placeholder: str.placeholder
-            color: foreground
+  component Rest() {
+    Column {
+      gap: 3
+      Prompt { cmd: "tail -3 notify.log" }
+      if !n.available {
+        Text { text: str.denied; font: mono; fontSize: 13; color: red; maxLines: 1; onTap: notification("open", "") }
+      } else if n.count == 0 {
+        Out { line: str.empty }
+      } else {
+        for item in n.items.take(3) key item.key {
+          Text {
+            spans: [{text: "[${fmtTime(item.time, "HH:mm")}] ", color: muted}, {text: "${lower(item.app ?? "")} ", color: cyan}, item.title]
+            font: mono
             fontSize: 13
-            underline: false
-            clear: true
-            onChange: q = value
-            onSubmit: {
-              if len(found) > 0 && needle != "" {
-                androidApp(found[0].key)
-              } else if trim(value) != "" {
-                ask(value)
-              }
-              q = ""
-            }
+            color: ink
+            maxLines: 1
+            onTap: notification("open", item.key)
+            onLongPress: { haptic(); notification("dismiss", item.key) }
           }
         }
       }
+      Spacer { height: 8 }
 
-      Spacer { weight: 1 }
-      Text { text: str.wake; font: mono; fontSize: 11; color: alpha(green, 0.55); align: center; fill: width; padding: [0, 10] }
-      Spacer { height: screenInset }
+      Prompt { cmd: needle == "" ? "ls ~/apps" : "ls ~/apps | grep ${needle}" }
+      // Coloured as ls colours directories; while grepping, the first match is what Enter opens.
+      Flow {
+        gap: 12
+        for a, i in found key a.key {
+          Text {
+            text: lower(replace(trim(a.name), " ", "-"))
+            font: mono
+            fontSize: 13
+            color: needle != "" && i == 0 ? background : blue
+            background: needle != "" && i == 0 ? green : alpha(green, 0)
+            bold: true
+            maxLines: 1
+            onTap: { q = ""; androidApp(a.key) }
+          }
+        }
+      }
+      if needle != "" && len(found) == 0 {
+        Out { line: str.noMatch }
+      }
+      Spacer { height: 8 }
+
+      // A real prompt: type to grep the apps, Enter opens the first match or asks the agent.
+      Row {
+        gap: 0
+        align: center
+        Prompt { cmd: "" }
+        Input {
+          weight: 1
+          text: q
+          placeholder: str.placeholder
+          color: foreground
+          fontSize: 13
+          underline: false
+          clear: true
+          onChange: q = value
+          onSubmit: {
+            if len(found) > 0 && needle != "" {
+              androidApp(found[0].key)
+            } else if trim(value) != "" {
+              ask(value)
+            }
+            q = ""
+          }
+        }
+      }
     }
+  }
+
+  Row {
+    fill: true
+    gap: 0
+    Spacer { weight: zoom - 1 }
+    Column {
+      weight: 2
+      fill: height
+      gap: 0
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
+        fill: width
+        scale: zoom
+        Box {
+          fill: true
+
+          // Digital rain: a drop in most columns, each falling at its own speed with its
+          // glyphs flickering. What a drop is doesn't change with time, so it's worked out once, not every frame.
+          Canvas {
+            fill: true
+            layer(0.6) {
+              for d in drops {
+                let head = floor((time * d.speed + d.start) % d.period)
+                for k in range(d.tail) {
+                  let r = head - k
+                  if r >= 0 && r < rainRows {
+                    let g = floor(hash(d.c, r) * 997 + time * d.flicker) % len(glyphs)
+                    text(sub(glyphs, g, g + 1), d.c * 20 + 10, r * 18 + 9, size: 13, align: center, font: mono, color: k == 0 ? mix(foreground, green, 0.25) : alpha(green, 1 - k / d.tail))
+                  }
+                }
+              }
+            }
+          }
+
+          Column {
+            fill: true
+            gap: 0
+            padding: [14, 12]
+
+            Spacer { height: 28 }
+            Column {
+              fill: width
+              gap: 3
+              padding: [14, 14]
+              background: alpha(mix(background, #000000, 0.8), 0.82)
+              border: 1
+              borderColor: alpha(green, 0.45)
+              radius: 6 * corners
+
+              if wide {
+                Row {
+                  fill: width
+                  gap: 24
+                  align: top
+                  Sys { weight: 1 }
+                  Rest { weight: 1 }
+                }
+              } else {
+                Sys { fill: width }
+                Spacer { height: 8 }
+                Rest { fill: width }
+              }
+            }
+
+            Spacer { weight: 1 }
+            Text { text: str.wake; font: mono; fontSize: 11; color: alpha(green, 0.55); align: center; fill: width; padding: [0, 10] }
+            Spacer { height: padB }
+          }
+        }
+      }
+      Spacer { weight: zoom - 1 }
+    }
+    Spacer { weight: zoom - 1 }
   }
 }

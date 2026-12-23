@@ -6,7 +6,7 @@ face "soft plaza" {
   meta {
     owl: 24
     description: "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
-    version: "1.1"
+    version: "1.1.1"
     license: "MIT"
     category: "fun"
   }
@@ -126,11 +126,16 @@ face "soft plaza" {
   let veil = mix([alpha(#2a1f78, 0.42), alpha(#ffc09a, 0.1), alpha(#ffffff, 0), alpha(#ff6f9e, 0.16)][from], [alpha(#2a1f78, 0.42), alpha(#ffc09a, 0.1), alpha(#ffffff, 0), alpha(#ff6f9e, 0.16)][to], part)
 
   // ---- Layout, in dp ----
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 923
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 923) / 570, max(tileWidth ?? 412, tileHeight ?? 923) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 923) / zoom
+  let padT = screenTop / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let sw = wide ? floor(W * 0.5) : W
-  let top = max(screenTop, 24)
+  let top = max(padT, 24)
   // The picture covers its part of the page, its horizon kept in view.
   let pw = max(sw, H * 0.4456)
   let ph = pw * 2.2444
@@ -141,19 +146,19 @@ face "soft plaza" {
   let ballR = pw * 0.155
   let ballY = hor - pw * 0.12
   // From here down is the taskbar.
-  let base = H - screenInset - 46
+  let base = H - padB - 46
   let mailH = mail != null ? 130 : 96
   let stack = mailH + 12
 
   // ---- The clock's window ----
   let cw = min(292, sw - 60)
   let ch = 142
-  let homeX = 18
+  let homeX = sw < 360 ? 10 : 18
   let homeY = top + 14
   let atX = clamp(cx ?? homeX, -40, sw - cw + 40)
   let atY = clamp(cy ?? homeY, top, base - ch)
   // At rest the window has slid a little: a short trail runs from it to the lower right.
-  let rest = range(7).map(i => [atX + (7 - i) * 8, atY + (7 - i) * 8])
+  let rest = range(7).map(i => [atX + (7 - i) * (sw < 360 ? 5 : 8), atY + (7 - i) * (sw < 360 ? 5 : 8)])
   let ghosts = trail ?? rest
 
   component Sky() {
@@ -628,7 +633,7 @@ face "soft plaza" {
   component Taskbar() {
     Box {
       fill: width
-      height: 46 + screenInset
+      height: 46 + padB
       Canvas {
         fill: true
         rect(0, 0, width, height, fill: face)
@@ -694,13 +699,17 @@ face "soft plaza" {
     }
   }
 
+  // Lying down, the weather and the shortcuts fill what is left under the mail.
+  let under = top + 256
+  let roomy = wide && base - under > 110
   // ---- The other windows: [x, y, width, height] at home ----
   let homes = wide ? {
-    player: [sw + 14, top + 6, W - sw - screenRight - 28, 126]
-    mail: [sw + 14, top + 122, W - sw - screenRight - 28, 118]
+    player: [sw + 14, top + 6, W - sw - padR - 28, 126]
+    mail: [sw + 14, top + 122, W - sw - padR - 28, 118]
+    sky: roomy ? [sw + 14, under, 130, 100] : null
   } : {
     player: [10, base - stack - 126, 264, 136]
-    sky: [W - 140, base - stack - 96, 130, 100]
+    sky: [W - 140, base - stack - (W < 360 ? 226 : 96), 130, 100]
     mail: [28, base - stack, W - 44, mailH]
   }
 
@@ -733,6 +742,9 @@ face "soft plaza" {
   // ---- The page ----
   let rowsOf = max(0, min(3, floor((base - stack - 126 - (homeY + ch + 64)) / 70)))
   let iconY = homeY + ch + 72
+  let sideX = sw + (roomy ? 160 : 14)
+  let sideCols = max(1, floor((W - padR - 10 - sideX) / 76))
+  let sideRows = clamp(floor((base - under) / 72), 0, 3)
 
   component Scene() {
     Box {
@@ -747,19 +759,33 @@ face "soft plaza" {
 
   Box {
     fill: true
-    if wide {
-      Box { fill: true; background: linear(0, 0, 0, 1, [#6fc9cf, #b9b4ea, #f3b6da]) }
-    }
-    Scene { }
-    if !wide {
-      for a, i in keys.take(rowsOf * 2) key a.key {
-        Box { offset: [i % 2 == 0 ? 8 : W - 76, iconY + floor(i / 2) * 70]; Shortcut { a: a } }
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      Box {
+        fill: true
+        if wide {
+          Box { fill: true; background: linear(0, 0, 0, 1, [#6fc9cf, #b9b4ea, #f3b6da]) }
+        }
+        Scene { }
+        if !wide {
+          for a, i in keys.take(rowsOf * 2) key a.key {
+            Box { offset: [i % 2 == 0 ? 8 : W - 76, iconY + floor(i / 2) * 70]; Shortcut { a: a } }
+          }
+        }
+        if wide {
+          for a, i in keys.take(sideRows * sideCols) key a.key {
+            Box { offset: [sideX + i % sideCols * 76, under + floor(i / sideCols) * 72]; Shortcut { a: a } }
+          }
+        }
+        Trail { }
+        for id in order key id {
+          if id == "clock" { Clock { } } else if get(homes, id) != null { Pane { id: id } }
+        }
+        Box { offset: [0, H - 46 - padB]; width: W; height: 46 + padB; Taskbar { } }
       }
     }
-    Trail { }
-    for id in order key id {
-      if id == "clock" { Clock { } } else if get(homes, id) != null { Pane { id: id } }
-    }
-    Box { offset: [0, H - 46 - screenInset]; width: W; height: 46 + screenInset; Taskbar { } }
   }
 }

@@ -1,7 +1,7 @@
 face "pixel" {
   // An 8-bit landscape that follows the day, with your phone as a game's HUD below it.
 
-  meta { owl: 19; description: "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"; version: "1.6"; license: "MIT"; category: "fun" }
+  meta { owl: 19; description: "An 8-bit landscape that follows the day and the weather, with the battery as hearts, notifications as coins and your apps as an inventory"; version: "1.6.1"; license: "MIT"; category: "fun" }
 
   // What it says, in the phone's language where it has a set. Day and month names come from the phone.
   strings {
@@ -45,18 +45,23 @@ face "pixel" {
   let msgs = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "org.fossify.messages"], a.package))
   let missed = n.available && phone != null ? len(n.items.filter(i => i.package == phone.package)) : 0
   let unread = n.available && msgs != null ? len(n.items.filter(i => i.package == msgs.package)) : 0
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let padB = screenInset / zoom
+  let pageW = (tileWidth ?? 412) / zoom
+  let pageH = (tileHeight ?? 915) / zoom
   // In landscape and unfolded the scene runs across the whole screen, and the HUD floats over its right half as a
   // game's menu window would; a phone on its side has room for one row of apps there.
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
-  let top = (apps ?? []).filter(a => (!a.system || a.score > 0) && a.package != phone.package && a.package != msgs.package).sortBy(a => -a.score).take(wide && (tileHeight ?? 900) < 600 ? 4 : 8)
+  let wide = pageW > pageH
+  let top = (apps ?? []).filter(a => (!a.system || a.score > 0) && a.package != phone.package && a.package != msgs.package).sortBy(a => -a.score).take(wide && pageH < 500 ? 4 : 8)
   let coins = n.available ? n.count : 0
   let low = bat != null && bat.level < 20 && !bat.charging
 
   // The scene, in art pixels of 4 dp.
   let px = 4
-  let sceneW = tileWidth ?? 412
+  let sceneW = pageW
   let W = floor(sceneW / px) + 1
-  let H = wide ? floor((tileHeight ?? 412) / px) + 1 : floor((tileHeight ?? 900) * 0.6 / px)
+  let H = wide ? floor(pageH / px) + 1 : floor(pageH * 0.6 / px)
   let horizon = floor(H * 0.64)
   let sky = range(7).map(i => mix(mix(mix(color0, blue, 0.04 + i * 0.05), mix(mix(blue, cyan, i / 8), foreground, 0.08 + i * 0.05), day), mix(magenta, orange, i / 6), min(glow, 1) * (0.1 + i * 0.12)))
   let band = ceil(horizon / 7)
@@ -380,24 +385,42 @@ face "pixel" {
     }
   }
 
-  if wide {
-    Box {
-      fill: true
-      Scene { }
-      Row {
-        fill: true
-        gap: 0
-        Spacer { weight: 1 }
-        Column {
-          weight: 1
-          fill: height
-          justify: center
-          padding: [32, 24, 32, 24 + screenInset]
-          Panel { }
+  Row {
+    fill: true
+    gap: 0
+    Spacer { weight: zoom - 1 }
+    Column {
+      weight: 2
+      fill: height
+      gap: 0
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
+        fill: width
+        scale: zoom
+        if wide {
+          Box {
+            fill: true
+            Scene { }
+            Row {
+              fill: true
+              gap: 0
+              Spacer { weight: 1 }
+              Column {
+                weight: 1
+                fill: height
+                justify: center
+                padding: [32, 24, 32, 24 + padB]
+                Panel { }
+              }
+            }
+          }
+        } else {
+          Column { fill: true; gap: 0; Scene { weight: 1 }  Panel { inset: padB } }
         }
       }
+      Spacer { weight: zoom - 1 }
     }
-  } else {
-    Column { fill: true; gap: 0; Scene { weight: 1 }  Panel { inset: screenInset } }
+    Spacer { weight: zoom - 1 }
   }
 }

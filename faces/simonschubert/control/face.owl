@@ -6,7 +6,7 @@ face "control" {
   meta {
     owl: 23
     description: "Mission control: live CPU, memory, storage and latency, processes you can kill, a shell, a terminal, your inbox, phone switches and an agent prompt"
-    version: "1.6.1"
+    version: "1.6.2"
     license: "MIT"
     category: "system"
   }
@@ -557,7 +557,16 @@ face "control" {
   let publicWhere = publicIp == null || pub.out == null ? "" : lower("${pub.out.city ?? ""} ${pub.out.country ?? ""}")
   let publicOrg = publicIp == null || pub.out == null ? "" : pub.out.org ?? ""
 
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
+  let padB = screenInset / zoom
+  let wide = W > H
+  // Short pages leave out the two graphs, and narrow ones get smaller icons in the dock.
+  let short = wide ? H < 400 : H < 700
+  let iconS = min(40, floor((wide ? (W - 56) / 2 : W - 28) / max(len(strip), 1)))
+  let ringS = wide && H > 500 ? 78 : 62
   let typing = screenInset > 120
   let glass = alpha(background, 0.5)
   let edge = alpha(accent, 0.22)
@@ -577,10 +586,10 @@ face "control" {
       weight: 1
       align: center
       Box {
-        size: 62
+        size: ringS
         align: center
-        Ring { value: pct ?? 0; max: 100; thickness: 5; color: (pct == null ? muted : pct > 85 ? red : pct > 60 ? yellow : green); track: alpha(foreground, 0.1); size: 62; animate value: spring() }
-        Text { text: pct == null ? "…" : "${round(pct)}"; font: jb; fontSize: 18; fontWeight: 500; align: center; width: 62 }
+        Ring { value: pct ?? 0; max: 100; thickness: 5; color: (pct == null ? muted : pct > 85 ? red : pct > 60 ? yellow : green); track: alpha(foreground, 0.1); size: ringS; animate value: spring() }
+        Text { text: pct == null ? "…" : "${round(pct)}"; font: jb; fontSize: 18; fontWeight: 500; align: center; width: ringS }
       }
       Label { t: label; tint: muted }
       Text { text: sub; font: jb; fontSize: 10; color: alpha(foreground, 0.7); align: center; maxLines: 1 }
@@ -662,31 +671,33 @@ face "control" {
         Gauge { label: str.disk; pct: diskPct; sub: disk ? str.free(fmtBytes(disk.free)) : "…" }
         Gauge { label: str.bat; pct: bat.level; sub: bat.temp ? "${round(bat.temp)}°C" : (bat.status == null ? "" : str.word(bat.status)) }
       }
-      Row {
-        gap: 12
-        height: 44
-        Column {
-          gap: 2
-          weight: 1
-          fill: height
-          Row {
-            Label { t: str.cpu3m; tint: muted }
-            Spacer { weight: 1 }
-            Text { text: cpu == null ? "…" : "${round(cpu)}%"; font: jb; fontSize: 10; color: (cpu == null ? muted : cpu > 85 ? red : cpu > 60 ? yellow : green) }
+      if !short {
+        Row {
+          gap: 12
+          height: wide && H > 500 ? 120 : 44
+          Column {
+            gap: 2
+            weight: 1
+            fill: height
+            Row {
+              Label { t: str.cpu3m; tint: muted }
+              Spacer { weight: 1 }
+              Text { text: cpu == null ? "…" : "${round(cpu)}%"; font: jb; fontSize: 10; color: (cpu == null ? muted : cpu > 85 ? red : cpu > 60 ? yellow : green) }
+            }
+            Sparkline { values: cpuHist; min: 0; max: 100; color: accent; area: true; fill: width; weight: 1 }
           }
-          Sparkline { values: cpuHist; min: 0; max: 100; color: accent; area: true; fill: width; weight: 1 }
-        }
-        Column {
-          gap: 2
-          weight: 1
-          fill: height
-          onTap: tab = "net"
-          Row {
-            Label { t: "HTTPS RTT"; tint: muted }
-            Spacer { weight: 1 }
-            Text { text: ms == null ? "…" : ms < 0 ? str.offline : "${ms} ms"; font: jb; fontSize: 10; color: msColor }
+          Column {
+            gap: 2
+            weight: 1
+            fill: height
+            onTap: tab = "net"
+            Row {
+              Label { t: "HTTPS RTT"; tint: muted }
+              Spacer { weight: 1 }
+              Text { text: ms == null ? "…" : ms < 0 ? str.offline : "${ms} ms"; font: jb; fontSize: 10; color: msColor }
+            }
+            Sparkline { values: msHist; min: 0; color: cyan; area: true; fill: width; weight: 1 }
           }
-          Sparkline { values: msHist; min: 0; color: cyan; area: true; fill: width; weight: 1 }
         }
       }
     }
@@ -985,7 +996,7 @@ face "control" {
         gap: 0
         justify: spaceBetween
         for r in strip key r.key {
-          Image { src: r.icon; size: 40; onTap: open(r.key) }
+          Image { src: r.icon; size: iconS; onTap: open(r.key) }
         }
       }
       Row {
@@ -1024,50 +1035,68 @@ face "control" {
     }
   }
 
-  Box {
+  Row {
     fill: true
-    if wide {
-      Row {
-        gap: 16
-        fill: true
-        padding: [20, 8]
-        Column {
-          gap: 10
-          weight: 1
-          fill: height
-          Header { }
-          Status { }
-          Gauges { }
-          Spacer { weight: 1 }
-          Controls { }
-          Spacer { height: screenInset }
-        }
-        Column {
-          gap: 10
-          weight: 1
-          fill: height
-          Panel { }
-          Dock { }
-          Spacer { height: screenInset }
+    gap: 0
+    Spacer { weight: zoom - 1 }
+    Column {
+      weight: 2
+      fill: height
+      gap: 0
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
+        fill: width
+        scale: zoom
+        Box {
+          fill: true
+          if wide {
+            Row {
+              gap: 16
+              fill: true
+              padding: [20, 8]
+              Column {
+                gap: 10
+                weight: 1
+                fill: height
+                Header { }
+                Status { }
+                Gauges { }
+                Spacer { weight: 1 }
+                Controls { }
+                Spacer { height: padB }
+              }
+              Column {
+                gap: 10
+                weight: 1
+                fill: height
+                Panel { }
+                Dock { }
+                Spacer { height: padB }
+              }
+            }
+          } else {
+            Column {
+              gap: 10
+              fill: true
+              padding: [14, 6]
+              if !typing {
+                Header { }
+                Status { }
+                Gauges { }
+              }
+              Panel { }
+              if !typing {
+                Controls { }
+              }
+              Dock { }
+              Spacer { height: padB }
+            }
+          }
         }
       }
-    } else {
-      Column {
-        gap: 10
-        fill: true
-        padding: [14, 6]
-        if !typing {
-          Header { }
-          Status { }
-          Gauges { }
-        }
-        Panel { }
-        if !typing {
-          Controls { }
-        }
-        Dock { }
-        Spacer { height: screenInset }
-      }
+      Spacer { weight: zoom - 1 }
     }
+    Spacer { weight: zoom - 1 }
   }
 }

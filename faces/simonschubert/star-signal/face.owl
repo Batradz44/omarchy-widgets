@@ -5,7 +5,7 @@ face "star signal" {
   meta {
     owl: 23
     description: "A magical heroine's radio show in pastels: a big clock behind her, your music on air, your notifications as fan letters and your battery as the stars that power her staff"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "fun"
   }
@@ -100,20 +100,25 @@ face "star signal" {
   let hasSong = song != ""
   let playing = hasSong && mp.playing == true
   let allowed = n.available == true
-  // One message per app, newest first.
   let items = allowed ? (n.items ?? []) : []
-  let mail = unique(items.map(i => i.package)).take(2).map(p => items.find(i => i.package == p))
   let next = (cal.events ?? []).filter(e => e.start > now && !e.allDay && e.start < now + 86400)[0]
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let sw = wide ? floor(W * 0.48) : W
-  let panelH = wide ? H : 272 + screenInset
+  let panelH = wide ? H : 272 + padB
   let sh = wide ? H : H - panelH
+  // One message per app, newest first. Lying down, the desk has room for more of them.
+  let mail = unique(items.map(i => i.package)).take(wide ? clamp(floor((H - padT - padB - 142) / 70), 2, 5) : 2).map(p => items.find(i => i.package == p))
   // Her picture is 647 by 1080.
   let timeS = min(sw * 0.385, sh * 0.3)
-  let th = min(sh - screenTop - timeS * 0.42, sw * 1.45)
+  let th = min(sh - padT - timeS * 0.42, sw * 1.45)
   let tw = th * 647 / 1080
   let tx = sw - tw - (sw - tw) * 0.16
   let ty = sh - th - 2
@@ -166,7 +171,7 @@ face "star signal" {
     Canvas {
       fill: true
       let t = fmtTime(now, "HH:mm")
-      let cy = screenTop + 12 + timeS * 0.46
+      let cy = padT + 12 + timeS * 0.46
       // Canvas text has no outline, so it's drawn round the edge first.
       for i in range(16) { text(t, width / 2 + sin(rad(i * 22.5)) * 7, cy + 2 - cos(rad(i * 22.5)) * 7, size: timeS, font: comic, color: ink, align: center) }
       for i in range(12) { text(t, width / 2 + sin(rad(i * 30)) * 4.5, cy - cos(rad(i * 30)) * 4.5, size: timeS, font: comic, color: pink, align: center) }
@@ -235,7 +240,7 @@ face "star signal" {
     Column {
       gap: 2
       onTap: settings("battery")
-      for i in range(5) { Star { r: 13; tint: level > (4 - i) * 20 ? (low ? coral : mustard) : alpha(#ffffff, 0.35) } }
+      for i in range(5) { Star { r: sh < 400 ? 9 : 13; tint: level > (4 - i) * 20 ? (low ? coral : mustard) : alpha(#ffffff, 0.35) } }
       Tag { label: "${bat.level ?? "…"}%"; tint: low ? coral : #ffffff; turn: -4 }
     }
   }
@@ -253,7 +258,7 @@ face "star signal" {
       Tobi {}
       Column {
         fill: true
-        padding: [14, screenTop + timeS * 0.95 + 14, 0, 18]
+        padding: [14, padT + timeS * 0.95 + 14, 0, 18]
         gap: 8
         Tag { label: upper(fmtTime(now, str.date)); tint: cream; turn: -4 }
         if cur != null { Tag { label: "${cur.temp_C}°"; tint: mustard; turn: 3 } }
@@ -364,7 +369,7 @@ face "star signal" {
       Column {
         fill: true
         gap: 8
-        padding: [14, (wide ? screenTop : 0) + 24, 14 + (wide ? screenRight : 0), screenInset + 10]
+        padding: [14, (wide ? padT : 0) + 24, 14 + (wide ? padR : 0), padB + 10]
         Box { height: 100; fill: width; OnAir {} }
         for m, i in mail key m.key { Box { height: 62; fill: width; Bubble { msg: m; i: i } } }
         if allowed && len(mail) == 0 {
@@ -376,15 +381,24 @@ face "star signal" {
     }
   }
 
-  if wide {
-    Row { fill: true; gap: 0
-      Box { width: sw; fill: height; Scene {} }
-      Box { weight: 1; fill: height; Desk {} }
-    }
-  } else {
-    Column { fill: true; gap: 0
-      Box { height: sh; fill: width; Scene {} }
-      Box { weight: 1; fill: width; Desk {} }
+  Box {
+    fill: true
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      if wide {
+        Row { fill: true; gap: 0
+          Box { width: sw; fill: height; Scene {} }
+          Box { weight: 1; fill: height; Desk {} }
+        }
+      } else {
+        Column { fill: true; gap: 0
+          Box { height: sh; fill: width; Scene {} }
+          Box { weight: 1; fill: width; Desk {} }
+        }
+      }
     }
   }
 }

@@ -121,19 +121,25 @@ face "boulevard" {
   let spark = big.closes
   let up = (big.change ?? 0) >= 0
 
-  let W = tileWidth ?? 412
-  let wide = W > (tileHeight ?? 900)
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let H = (tileHeight ?? 915) / zoom
+  let padB = screenInset / zoom
+  let W = (tileWidth ?? 412) / zoom
+  let wide = W > H
   let m = 12
   let g = 8
   // The gutter between the two top panels leans like a manga's: S across over their height, gp wide. The panels
   // overlap by S, and the right one draws nothing left of its edge.
-  let topH = wide ? (tileHeight ?? 900) - 2 * m : ((tileHeight ?? 900) - 2 * m) * 0.4
+  let topH = wide ? H - 2 * m : (H - 2 * m) * 0.4
   let S = round(topH * 0.06)
   let gp = 10
   let CW = (wide ? floor(W / 2) : W) - 2 * m
   let leftW = floor(CW * 0.47)
   let rightW = CW - leftW
-  let coinW = floor(CW * 0.6)
+  let coinW = floor(CW * (CW < 310 ? 0.72 : 0.6))
+  // The cover, as big as the player's panel leaves over its bar and keys.
+  let cover = clamp(((wide ? H - 18 : (H - 10) * 0.6) - padB - g) * 0.48 - 90, 56, 124)
   let catW = CW - coinW - g
 
   // A tap's `time` can be seconds behind the frame clock's, as it read the clock before the frames started again: so the tap
@@ -620,7 +626,7 @@ face "boulevard" {
           gap: 12
           weight: 1
           Box {
-            size: 124
+            size: cover
             border: 1.5
             borderColor: foreground
             radius: 0
@@ -652,18 +658,18 @@ face "boulevard" {
             Text {
               text: has ? mp.title : (allowed ? str.nothingOn : str.noAccess)
               font: heavy
-              fontSize: 20
-              maxLines: 3
+              fontSize: cover < 124 ? 16 : 20
+              maxLines: cover < 110 ? 1 : 3
             }
             Text {
               text: has ? (mp.artist ?? mp.album ?? "") : (allowed ? str.playSomething : str.allowMedia)
               font: mono
               fontSize: 12
               color: muted
-              maxLines: 2
+              maxLines: cover < 110 ? 1 : 2
             }
             Spacer { weight: 1 }
-            if has {
+            if has && cover >= 80 {
               Text { text: "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")}${dur > 0 ? " / ${floor(dur / 60)}:${pad(floor(dur % 60), 2, "0")}" : ""}"; font: mono; fontSize: 11; color: muted; maxLines: 1 }
             }
           }
@@ -710,10 +716,10 @@ face "boulevard" {
           Text {
             text: big.price == null ? "…" : fmtNum(big.price, big.price >= 1000 ? 0 : big.price >= 1 ? 2 : 4)
             font: heavy
-            fontSize: 24
+            fontSize: CW < 310 ? 16 : 24
             maxLines: 1
           }
-          Text { text: big.change == null ? "…" : "${fmtNum(big.change, {digits: 1, sign: true})}% · ${str.oneDay}"; font: mono; fontSize: 12; color: up ? green : red; maxLines: 1 }
+          Text { text: big.change == null ? "…" : "${fmtNum(big.change, {digits: 1, sign: true})}% · ${str.oneDay}"; font: mono; fontSize: CW < 310 ? 9 : 12; color: up ? green : red; maxLines: 1 }
           Sparkline { values: spark; min: min(spark); color: up ? green : red; area: true; thickness: 1.5; weight: 1; fill: width }
           Text { text: upper(str.watchlist); font: mono; fontSize: 10; letterSpacing: 2; color: muted; maxLines: 1 }
         }
@@ -760,22 +766,40 @@ face "boulevard" {
     }
   }
 
-  if wide {
-    Row {
-      fill: true
-      gap: 2 * m
-      padding: [m, 10, m, screenInset + 8]
-      Box { width: CW; fill: height; Top {} }
-      Box { width: CW; fill: height; Rest {} }
-    }
-  } else {
+  Row {
+    fill: true
+    gap: 0
+    Spacer { weight: zoom - 1 }
     Column {
-      fill: true
-      gap: g
-      padding: [m, 10, m, 0]
-      Box { weight: 0.4; fill: width; Top {} }
-      Box { weight: 0.6; fill: width; Rest {} }
-      Spacer { height: screenInset }
+      weight: 2
+      fill: height
+      gap: 0
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
+        fill: width
+        scale: zoom
+        if wide {
+          Row {
+            fill: true
+            gap: 2 * m
+            padding: [m, 10, m, padB + 8]
+            Box { width: CW; fill: height; Top {} }
+            Box { width: CW; fill: height; Rest {} }
+          }
+        } else {
+          Column {
+            fill: true
+            gap: g
+            padding: [m, 10, m, 0]
+            Box { weight: 0.4; fill: width; Top {} }
+            Box { weight: 0.6; fill: width; Rest {} }
+            Spacer { height: padB }
+          }
+        }
+      }
+      Spacer { weight: zoom - 1 }
     }
+    Spacer { weight: zoom - 1 }
   }
 }

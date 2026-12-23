@@ -115,14 +115,20 @@ face "bauhaus phone" {
 
   // The grid: square cells c dp across, four columns, two blocks of four side by side when the screen is wide. The page's
   // squares take rowsA rows in the first block and rowsB in the second; the rows left over are the poster's own.
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 915
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let m = 16
   let headH = 52
   let footH = 26
-  let availW = W - 2 * m - screenLeft - screenRight
-  let availH = H - screenTop - 8 - headH - footH - screenInset
+  let availW = W - 2 * m - padL - padR
+  let availH = H - padT - 8 - headH - footH - padB
   let c = floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
   let rowsFit = floor(availH / c)
   let day = floor(now / 86400)
@@ -275,7 +281,7 @@ face "bauhaus phone" {
             Label { t: str.memory; tint: paper }
             Spacer { weight: 1 }
             Text { text: "${round(memF * 100)}%"; font: jost; fontSize: c * 0.24; fontWeight: 600; color: paper }
-            Label { t: sys.memory == null ? "…" : str.free(fmtBytes(sys.memory.available)); tint: alpha(paper, 0.75) }
+            if c >= 80 { Label { t: sys.memory == null ? "…" : str.free(fmtBytes(sys.memory.available)); tint: alpha(paper, 0.75) } }
           }
         }
         Box {
@@ -293,7 +299,7 @@ face "bauhaus phone" {
             Label { t: str.storage; tint: paper }
             Spacer { weight: 1 }
             Text { text: "${round(diskF * 100)}%"; font: jost; fontSize: c * 0.24; fontWeight: 600; color: paper }
-            Label { t: sys.storage == null ? "…" : str.free(fmtBytes(sys.storage.free)); tint: alpha(paper, 0.75) }
+            if c >= 80 { Label { t: sys.storage == null ? "…" : str.free(fmtBytes(sys.storage.free)); tint: alpha(paper, 0.75) } }
           }
         }
       }
@@ -468,41 +474,50 @@ face "bauhaus phone" {
     }
   }
 
-  Column {
+  Box {
     fill: true
-    gap: 0
     align: center
-    padding: [m + screenLeft, screenTop + 8, m + screenRight, 0]
-    Header { no: pageNo; what: pageWhat }
-    Spacer { weight: 1 }
-    if wide {
-      Row {
-        gap: 0
-        Column {
-          gap: 0
-          PartA { }
-          Filler { n: max(rowsFit - rowsA, 0); off: 0 }
-        }
-        Column {
-          gap: 0
-          PartB { }
-          Filler { n: max(rowsFit - rowsB, 0); off: 24 }
-        }
-      }
-    } else {
-      Column {
-        gap: 0
-        PartA { }
-        PartB { }
-        Filler { n: max(rowsFit - rowsA - rowsB, 0); off: 0 }
-      }
-    }
-    Spacer { weight: 1 }
     Box {
-      height: footH
-      align: center
-      Text { text: "staatliches bauhaus"; font: jost; fontSize: 10; fontWeight: 500; letterSpacing: 3; color: alpha(ink, 0.6) }
+      width: W
+      height: H
+      scale: zoom
+      Column {
+        fill: true
+        gap: 0
+        align: center
+        padding: [m + padL, padT + 8, m + padR, 0]
+        Header { no: pageNo; what: pageWhat }
+        Spacer { weight: 1 }
+        if wide {
+          Row {
+            gap: 0
+            Column {
+              gap: 0
+              PartA { }
+              Filler { n: max(rowsFit - rowsA, 0); off: 0 }
+            }
+            Column {
+              gap: 0
+              PartB { }
+              Filler { n: max(rowsFit - rowsB, 0); off: 24 }
+            }
+          }
+        } else {
+          Column {
+            gap: 0
+            PartA { }
+            PartB { }
+            Filler { n: max(rowsFit - rowsA - rowsB, 0); off: 0 }
+          }
+        }
+        Spacer { weight: 1 }
+        Box {
+          height: footH
+          align: center
+          Text { text: "staatliches bauhaus"; font: jost; fontSize: 10; fontWeight: 500; letterSpacing: 3; color: alpha(ink, 0.6) }
+        }
+        Spacer { height: padB }
+      }
     }
-    Spacer { height: screenInset }
   }
 }

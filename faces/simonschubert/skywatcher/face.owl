@@ -8,7 +8,7 @@ face "skywatcher" {
   meta {
     owl: 24
     description: "A cat looks up at a sky that follows the day: sunrise, afternoon sun, an orange evening moon and a starry night, with the weather, the battery, what's playing and your apps"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "time"
   }
@@ -108,8 +108,14 @@ face "skywatcher" {
 
   let nunito = "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
 
   let hour = num(fmtTime(now, "H"))
@@ -162,21 +168,32 @@ face "skywatcher" {
   // wide screen both move to the right half and the words take the left.
   let artW = wide ? W * 0.5 : W
   let artX = wide ? W * 0.5 : 0
-  let orbS = wide ? min(artW * 0.5, H * 0.42) : W * 0.46
-  let orbY = wide ? H * 0.06 + screenTop : H * 0.235
+  let orbS = wide ? min(artW * 0.5, H * 0.42) : min(W * 0.46, H * 0.28)
+  let orbY = wide ? H * 0.06 + padT : H * 0.235
   let catW = wide ? min(artW * 0.62, H * 0.5) : min(W * 0.8, H * 0.37)
   let textW = wide ? W * 0.5 - 32 : min(W - 48, 340)
 
   background: linear(0, 0, 0, 1, sky)
+
+  component Song(side) {
+    Row {
+      gap: 8
+      align: center
+      padding: [side, 0]
+      onTap: media("open")
+      Text { text: "♪"; fontSize: 16; color: "#ffffff" }
+      Text { text: song; font: nunito; fontSize: 15; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
+    }
+  }
 
   component Dock() {
     Column {
       gap: 14
       align: center
       Row {
-        gap: wide ? 18 : clamp((textW - 6 * 46) / 5, 8, 18)
+        gap: clamp((textW - 6 * 46) / 5, 8, 18)
         align: center
-        for a in dock key a.key {
+        for a in dock.take(floor((textW + 8) / 54)) key a.key {
           Box {
             size: 46
             align: center
@@ -197,108 +214,115 @@ face "skywatcher" {
 
   Box {
     fill: true
-
-    if nStars > 0 {
-      Canvas {
-        fill: true
-        for s in shown {
-          circle(s[0] * width, s[1] * height, s[2], fill: alpha(s[3] == 1 ? starTint : "#ffffff", 0.35 + s[2] * 0.25))
-        }
-      }
-    }
-
-    // Clouds drift past in daylight, clear of the words at the top.
-    if !dark {
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
       Box {
         fill: true
-        align: topStart
-        Image { src: cloud; width: artW * 0.36; height: artW * 0.144; offset: [artX + artW * 0.04, orbY + orbS * 0.62]; opacity: 0.9 }
-        Image { src: cloud; width: artW * 0.26; height: artW * 0.104; offset: [artX + artW * 0.68, orbY + orbS * 0.14]; opacity: 0.75 }
-        Image { src: cloud; width: artW * 0.2; height: artW * 0.08; offset: [artX + artW * 0.76, orbY + orbS * 0.58]; opacity: 0.6 }
-      }
-    }
 
-    // The sun or the moon.
-    Box {
-      fill: true
-      align: topStart
-      Image { src: orb; size: orbS; offset: [artX + (artW - orbS) / 2, orbY] }
-    }
-
-    // The cat, looking up at it.
-    Box {
-      fill: true
-      align: bottomEnd
-      Image { src: cat; width: catW; height: catW * 1.3; offset: [wide ? -W * 0.08 : W * 0.06, 0] }
-    }
-
-    // What's playing, under the sky body.
-    if playing {
-      Box {
-        fill: true
-        align: topStart
-        Column {
-          width: artW
-          gap: 6
-          align: center
-          offset: [artX, orbY + orbS + (wide ? 4 : 6)]
-          onTap: media("open")
-          Row {
-            gap: 8
-            align: center
-            padding: [32, 0]
-            Text { text: "♪"; fontSize: 16; color: "#ffffff" }
-            Text { text: song; font: nunito; fontSize: 15; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
-          }
-        }
-      }
-    }
-
-    // The greeting, the date and the weather, and a line about the day.
-    Column {
-      fill: true
-      gap: 0
-      align: wide ? "start" : "center"
-      padding: [screenLeft + 24, screenTop + (wide ? 24 : H * 0.05), screenRight + 24, 0]
-      Column {
-        width: textW
-        gap: 0
-        align: wide ? "start" : "center"
-        Text { text: greet; align: wide ? "start" : "center"; font: nunito; fontSize: clamp(W * 0.075, 26, 36); fontWeight: 700; color: "#ffffff"; maxLines: 1 }
-        Spacer { height: 8 }
-        Row {
-          gap: 12
-          align: center
-          Text { text: fmtTime(now, "EEE d MMM yyyy"); font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1; onTap: { if calApp != null { androidApp(calApp.key) } } }
-          if temp != null {
-            Box { width: 1.5; height: 22; background: alpha("#ffffff", 0.6) }
-            Row {
-              gap: 6
-              align: center
-              onTap: { if here != null && !here.granted { location("request") } else { url("https://wttr.in/") } }
-              Text { text: weatherIcon(code, dark); font: icon; fontSize: 20; color: "#ffd76a" }
-              Text { text: temp; font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
+        if nStars > 0 {
+          Canvas {
+            fill: true
+            for s in shown {
+              circle(s[0] * width, s[1] * height, s[2], fill: alpha(s[3] == 1 ? starTint : "#ffffff", 0.35 + s[2] * 0.25))
             }
           }
         }
-        Spacer { height: 14 }
-        Text { text: sentence; font: nunito; fontSize: 13.5; fontWeight: 500; color: alpha("#ffffff", 0.88); align: wide ? "start" : "center"; maxLines: 3; padding: wide ? 0 : [16, 0] }
-        if wide {
-          Spacer { height: 24 }
-          Dock { }
-        }
-      }
-    }
 
-    // The apps along the bottom, over the cat.
-    if !wide {
-      Column {
-        fill: true
-        gap: 0
-        align: center
-        Spacer { weight: 1 }
-        Dock { }
-        Spacer { height: screenInset + 10 }
+        // Clouds drift past in daylight, clear of the words at the top.
+        if !dark {
+          Box {
+            fill: true
+            align: topStart
+            Image { src: cloud; width: artW * 0.36; height: artW * 0.144; offset: [artX + artW * 0.04, orbY + orbS * 0.62]; opacity: 0.9 }
+            Image { src: cloud; width: artW * 0.26; height: artW * 0.104; offset: [artX + artW * 0.68, orbY + orbS * 0.14]; opacity: 0.75 }
+            Image { src: cloud; width: artW * 0.2; height: artW * 0.08; offset: [artX + artW * 0.76, orbY + orbS * 0.58]; opacity: 0.6 }
+          }
+        }
+
+        // The sun or the moon.
+        Box {
+          fill: true
+          align: topStart
+          Image { src: orb; size: orbS; offset: [artX + (artW - orbS) / 2, orbY] }
+        }
+
+        // The cat, looking up at it.
+        Box {
+          fill: true
+          align: bottomEnd
+          Image { src: cat; width: catW; height: catW * 1.3; offset: [wide ? -W * 0.08 : W * 0.06, 0] }
+        }
+
+        // What's playing, under the sky body.
+        if playing && !wide {
+          Box {
+            fill: true
+            align: topStart
+            Column {
+              width: W
+              gap: 6
+              align: center
+              offset: [0, orbY + orbS + 6]
+              onTap: media("open")
+              Song { side: 32 }
+            }
+          }
+        }
+
+        // The greeting, the date and the weather, and a line about the day.
+        Column {
+          fill: true
+          gap: 0
+          align: wide ? "start" : "center"
+          padding: [padL + 24, padT + (wide ? 24 : H * 0.05), padR + 24, 0]
+          Column {
+            width: textW
+            gap: 0
+            align: wide ? "start" : "center"
+            Text { text: greet; align: wide ? "start" : "center"; font: nunito; fontSize: clamp(W * 0.075, 26, 36); fontWeight: 700; color: "#ffffff"; maxLines: 1 }
+            Spacer { height: 8 }
+            Row {
+              gap: 12
+              align: center
+              Text { text: fmtTime(now, "EEE d MMM yyyy"); font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1; onTap: { if calApp != null { androidApp(calApp.key) } } }
+              if temp != null {
+                Box { width: 1.5; height: 22; background: alpha("#ffffff", 0.6) }
+                Row {
+                  gap: 6
+                  align: center
+                  onTap: { if here != null && !here.granted { location("request") } else { url("https://wttr.in/") } }
+                  Text { text: weatherIcon(code, dark); font: icon; fontSize: 20; color: "#ffd76a" }
+                  Text { text: temp; font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
+                }
+              }
+            }
+            Spacer { height: 14 }
+            Text { text: sentence; font: nunito; fontSize: 13.5; fontWeight: 500; color: alpha("#ffffff", 0.88); align: wide ? "start" : "center"; maxLines: 3; padding: wide ? 0 : [16, 0] }
+            if wide {
+              if playing {
+                Spacer { height: 14 }
+                Song { side: 0 }
+              }
+              Spacer { height: 24 }
+              Dock { }
+            }
+          }
+        }
+
+        // The apps along the bottom, over the cat.
+        if !wide {
+          Column {
+            fill: true
+            gap: 0
+            align: center
+            Spacer { weight: 1 }
+            Dock { }
+            Spacer { height: padB + 10 }
+          }
+        }
       }
     }
   }

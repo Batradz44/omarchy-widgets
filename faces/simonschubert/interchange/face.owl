@@ -3,7 +3,7 @@ face "interchange" {
   // at your messages; Power and Music are solid track as far as they've got and hollow beyond. The river is the weather. On arrival
   // the lines draw themselves and the trains roll to where they are. By day it's printed on white, by night on blue; a tap on the key
   // at the foot picks one. An invented network: no operator's map, name or type is in it.
-  meta { owl: 30; description: "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"; version: "1.0"; license: "MIT"; category: "home" }
+  meta { owl: 30; description: "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"; version: "1.0.1"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
 
@@ -105,25 +105,33 @@ face "interchange" {
   }
   let ease = 1 - pow(1 - go, 3)
 
-  let W = tileWidth ?? 411
-  let H = tileHeight ?? 923
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 411, tileHeight ?? 923) / 570, max(tileWidth ?? 411, tileHeight ?? 923) / 860), 1, 1.6)
+  let W = (tileWidth ?? 411) / zoom
+  let H = (tileHeight ?? 923) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H * 0.85
-  let top = max(screenTop, wide ? 8 : 20)
-  let foot = max(screenInset, 14)
-  let sl = wide ? max(screenLeft, 16) : 0
-  let sr = wide ? max(screenRight, 16) : 0
+  let top = max(padT, wide ? 8 : 20)
+  let foot = max(padB, 14)
+  let sl = wide ? max(padL, 16) : 0
+  let sr = wide ? max(padR, 16) : 0
 
   // The map's fixed points. The lines run round the Circle at one distance, gap.
   let gap = 19
-  let yd = top + (wide ? 62 : 80)
-  let hl = wide ? clamp((H - foot - 50 - yd) / 2 - gap, 70, min(170, W * 0.2)) : clamp(W * 0.292, 90, 140)
+  let small = !wide && H < 700
+  let yd = top + (wide ? 62 : small ? 64 : 80)
+  let hl = wide ? clamp((H - foot - 50 - yd) / 2 - gap, 70, min(190, W * 0.21)) : clamp(min(W * 0.292, (H - 430) / 2), 80, H > 880 ? 165 : 140)
   let cx = wide ? sl + 30 + gap + hl : W / 2
   let cy = yd + gap + hl
   let cut = hl * 0.64
   let hg = hl + gap
   let cg = cut + gap * 0.586
-  let L = 32
-  let R = W - 32
+  // The sides keep near the Circle on a broad screen, or the step half way would run through the stops.
+  let L = max(32, cx - hg - 44)
+  let R = W - L
   let xl = cx - hg
   let xr = cx + hg
   let yp = cy + hg
@@ -132,11 +140,11 @@ face "interchange" {
 
   // Upright: Day and Post run down the sides. Half way, Day steps in and Post steps out.
   let ym = wide ? cy : yp + 60
-  let ya = H - foot - 92
+  let ya = H - foot - (small ? 34 : 92)
   let y0 = hasSong ? ym + 84 : yp + 58
   let ex = W - sr - 44
   let wx0 = xr + 62
-  let stops = wide ? clamp(floor((ex - 50 - wx0) / 150) + 1, 2, 5) : clamp(floor((ya - 40 - y0) / 52) + 1, 2, 6)
+  let stops = wide ? clamp(floor((ex - 50 - wx0) / (H > 500 ? 135 : 150)) + 1, 2, 5) : clamp(floor((ya - 40 - y0) / 52) + 1, 2, 6)
   let pitch = wide ? (ex - 40 - wx0) / stops : (ya - 52 - y0) / max(1, stops - 1)
   let jog = R - xr
   let RT = R - jog
@@ -198,8 +206,8 @@ face "interchange" {
   let mails = n == null ? [] : n.available != true ? [{key: "allow", title: str.allowPost, text: str.tapPost}]
     : len(n.items) == 0 ? [{key: "", title: str.quiet, text: str.noPost}] : n.items.take(stops)
   let favs = (drawer.apps ?? []).filter(a => a.kind == "android" && a.profile == null && !a.paused).sortBy(a => -num(a.score, 0)).take(5)
-  let appSpots = range(5).map(i => wide ? [ex, lerp(yd + 46, yp - 46, i / 4)] : [lerp(L + jog + 50, R - 50, i / 4), ya])
-  let appSize = wide ? clamp((yp - yd - 92) / 4 - 6, 30, 48) : 48
+  let appSpots = range(5).map(i => wide ? [ex, lerp(yd + 46, yp - 46, i / 4)] : [lerp(L + jog + (small ? 30 : 50), R - (small ? 30 : 50), i / 4), ya])
+  let appSize = wide ? clamp((yp - yd - 92) / 4 - 6, 30, 48) : clamp((R - L - jog - (small ? 60 : 100)) / 4 - 3, 36, 48)
 
   let cur = wx.current_condition[0]
   let code = num(cur.weatherCode, 0)
@@ -243,171 +251,180 @@ face "interchange" {
 
   Box {
     fill: true
-    align: topStart
-
-    // The map
-    Canvas {
-      fill: true
-      // Clipped, as the page next to it would show the river running on.
-      clip(0, 0, width, height) {
-        for g in grounds.drop(1) { path(g, closed: true, fill: park) }
-        path(bent[0], closed: true, fill: field)
-        path(grounds[0], stroke: water, width: 38, cap: butt)
-        path(shown[0], closed: go >= 1, stroke: gold_, width: 9)
-        path(shown[3], stroke: green_, width: 8, cap: butt)
-        if level < 100 && go > 0.3 { path([{m: meas[3], s: pw0 + pwLen * level / 100}].map(onFrom)[0], stroke: field, width: 4, cap: butt) }
-        if hasSong {
-          line(mx0, ym, lerp(mx0, mx1, ease), ym, stroke: pink_, width: 8)
-          line(mx, ym, max(mx, lerp(mx0, mx1, ease)), ym, stroke: field, width: 4)
-        }
-        path(shown[2], stroke: blue_, width: 8, cap: butt)
-        path(shown[1], stroke: red_, width: 8, cap: butt)
-        if wide { line(ex, yd, ex, lerp(yd, yp, ease), stroke: ink, width: 8) } else { line(L + jog, ya, lerp(L + jog, R, ease), ya, stroke: ink, width: 8) }
-        for h, i in hoursAt { circle(h.x, h.y, (i % 3 == 0 ? 6.5 : 4.4) * clamp(ease * 13 - i, 0, 1), fill: i == hour % 12 ? ink : field, stroke: ink, width: i % 3 == 0 ? 2.6 : 2.2) }
-        if pop > 0 {
-          for q in quarters { circle(q.x, q.y, 4.4 * pop, fill: field, stroke: ink, width: 2.2) }
-          for c in meets { circle(c[0], c[1], 8.5 * pop, fill: field, stroke: ink, width: 3) }
-          for s, i in day_ { circle(daySpots[i][0], daySpots[i][1], (i == 1 ? 7.5 : 5.6) * pop, fill: i == 0 ? soft : field, stroke: ink, width: 2.6) }
-          for s, i in mails { circle(postSpots[i][0], postSpots[i][1], 5.6 * pop, fill: field, stroke: ink, width: 2.6) }
-        }
-      }
-    }
-
-    // The trains
-    Canvas {
-      fill: true
-      rotate(minuteAt.a, minuteAt.x, minuteAt.y) { rect(minuteAt.x - 12, minuteAt.y - 6.5, 24, 13, radius: 5, fill: ink, stroke: field, width: 2) }
-      rotate(pwAt.a, pwAt.x, pwAt.y) { rect(pwAt.x - 11, pwAt.y - 6, 22, 12, radius: 5, fill: ink, stroke: paper, width: 2) }
-      if hasSong { rect(mx - 12, ym - 6.5, 24, 13, radius: 5, fill: ink, stroke: paper, width: 2) }
-      if wide {
-        let tx = lerp(daySpots[0][0] + 23, daySpots[1][0] - 25, trip * ease)
-        rect(tx - 12, yd - 6.5, 24, 13, radius: 5, fill: ink, stroke: paper, width: 2)
-      } else {
-        let ty = lerp(daySpots[0][1] + 23, daySpots[1][1] - 25, trip * ease)
-        rect(L - 6.5, ty - 12, 13, 24, radius: 5, fill: ink, stroke: paper, width: 2)
-      }
-      text("${round(level * ease)}%", wide ? pwAt.x - 27 : min(pwAt.x, xr - 32), wide ? pwAt.y : yp + 20, size: 13, align: center, font: fUp, fontWeight: 700, color: ink)
-      if bat.charging == true && !wide { text(str.charging, min(pwAt.x, xr - 32) + (pwAt.x > cx ? -24 : 24), yp + 20, size: 12, align: pwAt.x > cx ? "end" : "start", font: fIt, fontWeight: 500, color: soft) }
-    }
-
-    // The time, and the river's name. A tap runs the lines again.
+    align: center
     Box {
-      offset: [cx - hl * 0.8, cy - hl * 0.62]
-      width: hl * 1.6
-      height: hl * 0.8
-      ripple: false
-      onTap: { haptic("light"); go = 0 }
-      Canvas { fill: true; text(fmtTime(now, "HH:mm"), width / 2, height * 0.545, size: 70 * size, align: center, font: fUp, fontWeight: 800, letterSpacing: -2.5, color: ink) }
-    }
-    Box {
-      offset: [cx - hl * 0.8, cy + 42 * size - 19]
-      width: hl * 1.6
-      height: 38
-      align: center
-      ripple: false
-      onTap: refresh()
-      Text { text: cur == null ? "" : "${sky}  ${degrees}°"; font: fIt; fontSize: 15; fontWeight: 600; letterSpacing: 0.6; color: waterInk; align: center; fill: width; maxLines: 1 }
-    }
-
-    // The date
-    if wide {
-      Text { offset: [xl + 20, top + 12]; width: ex - xl - 60; spans: [{text: weekday, fontSize: 24, fontWeight: 800, letterSpacing: -0.5}, {text: "   " + fmtTime(now, str.date) + (allDay == null ? "" : "  ·  " + allDay.title), fontSize: 15, fontWeight: 500, color: soft}]; font: fUp; color: ink; maxLines: 1 }
-    } else {
-      Column {
-        offset: [24, top + 8]
-        width: xr - 40
-        gap: 0
-        Text { text: weekday; font: fUp; fontSize: 27; fontWeight: 800; letterSpacing: -0.6; color: ink; maxLines: 1 }
-        Text { text: fmtTime(now, str.date) + (allDay == null ? "" : "  ·  " + allDay.title); font: fUp; fontSize: 15; fontWeight: 500; color: soft; maxLines: 1 }
-      }
-    }
-
-    for s, i in day_ {
-      let far = s.t - now
+      width: W
+      height: H
+      scale: zoom
       Box {
-        offset: wide ? [daySpots[i][0] - 8, yd + 10] : [daySpots[i][0] - 16, daySpots[i][1] - 24]
-        width: wide ? pitch - 8 : W / 2 - L + 10 - (i < half ? 0 : 20)
-        height: 48
+        fill: true
         align: topStart
-        ripple: false
-        onTap: { if s.ask { calendar("request") } else if s.e != null { calendar("open", s.e) } }
-        Name { px: wide ? 0 : 33; py: wide ? 20 : 24; w: wide ? pitch - 12 : W / 2 - L - 23 - (i < half ? 0 : 20); a: s.name; bold_: i == 1; right: false
-          b: s.ask ? s.where : fmtTime(s.t, "HH:mm") + (i == 1 && far < 5400 ? "  " + str.inMin(max(1, ceil(far / 60))) : s.where == "" ? "" : "  " + s.where) }
-      }
-    }
-    for m, i in mails key m.key {
-      let w = wide ? pitch - 8 : W / 2 - L + 10 - (i < half ? 20 : 0)
-      Box {
-        offset: wide ? [postSpots[i][0] - 8, yp + 10] : [postSpots[i][0] + 16 - w, postSpots[i][1] - 24]
-        width: w
-        height: 48
-        align: topStart
-        ripple: false
-        onTap: { if m.key != "" { notification("open", m.key) } }
-        onLongPress: { if m.key != "" && m.key != "allow" { haptic(); notification("dismiss", m.key) } }
-        Name { px: wide ? 0 : w - 33; py: wide ? 20 : 24; w: wide ? w - 4 : w - 33; a: (m.title ?? "") == "" ? m.app : m.title; b: replace(m.text ?? "", "\n", " "); bold_: false; right: !wide }
-      }
-    }
 
-    if hasSong {
-      Row {
-        offset: wide ? [wx0 - 16, ym + 8] : [L + 22, ym + 11]
-        width: wide ? min(330, ex - wx0 - 30) : RT - L - 44
-        height: 44
-        gap: 2
-        align: center
-        opacity: pop
-        Sign { kind: "previous" }
-        Column {
-          weight: 1
-          gap: 0
-          ripple: false
-          onTap: media("open")
-          Text { text: mp.title; font: fUp; fontSize: 14.5; fontWeight: 700; color: ink; fill: width; align: center; maxLines: 1 }
-          Text { text: mp.playing == true ? (mp.artist ?? "") : str.held; font: mp.playing == true ? fUp : fIt; fontSize: 12; fontWeight: 500; color: soft; fill: width; align: center; maxLines: 1 }
-        }
-        Sign { kind: "toggle" }
-        Sign { kind: "next" }
-      }
-    }
-
-    for a, i in favs key a.key {
-      Box {
-        offset: [appSpots[i][0] - appSize / 2, appSpots[i][1] - appSize / 2]
-        size: appSize
-        radius: appSize / 2
-        background: field
-        border: 3
-        borderColor: ink
-        align: center
-        scale: clamp(go * 5 - 1.6 - i * 0.35, 0, 1)
-        onTap: open(a.key)
-        onLongPress: { haptic(); appAction("info", a.key) }
-        Image { src: a.icon; size: appSize * 0.68; label: a.label }
-      }
-    }
-
-    // The key. A tap picks the printing: by the hour, day, night.
-    if !wide {
-      Row {
-        offset: [16, H - foot - 50]
-        width: W - 32
-        height: 34
-        padding: [8, 0]
-        gap: 9
-        align: center
-        ripple: false
-        onTap: { haptic("light"); look = look == "auto" ? (dark ? "day" : "night") : look == "night" ? "day" : "auto" }
-        for k in [[str.day, red_], [str.post, blue_], [str.circle, gold_]] + (hasSong ? [[str.music, pink_]] : []) + [[str.power, green_]] {
-          Row {
-            gap: 5
-            align: center
-            Box { width: 13; height: 6; background: k[1]; radius: 0 }
-            Text { text: k[0]; font: fUp; fontSize: 11; fontWeight: 600; color: ink; maxLines: 1 }
+        // The map
+        Canvas {
+          fill: true
+          // Clipped, as the page next to it would show the river running on.
+          clip(0, 0, width, height) {
+            for g in grounds.drop(1) { path(g, closed: true, fill: park) }
+            path(bent[0], closed: true, fill: field)
+            path(grounds[0], stroke: water, width: 38, cap: butt)
+            path(shown[0], closed: go >= 1, stroke: gold_, width: 9)
+            path(shown[3], stroke: green_, width: 8, cap: butt)
+            if level < 100 && go > 0.3 { path([{m: meas[3], s: pw0 + pwLen * level / 100}].map(onFrom)[0], stroke: field, width: 4, cap: butt) }
+            if hasSong {
+              line(mx0, ym, lerp(mx0, mx1, ease), ym, stroke: pink_, width: 8)
+              line(mx, ym, max(mx, lerp(mx0, mx1, ease)), ym, stroke: field, width: 4)
+            }
+            path(shown[2], stroke: blue_, width: 8, cap: butt)
+            path(shown[1], stroke: red_, width: 8, cap: butt)
+            if wide { line(ex, yd, ex, lerp(yd, yp, ease), stroke: ink, width: 8) } else { line(L + jog, ya, lerp(L + jog, R, ease), ya, stroke: ink, width: 8) }
+            for h, i in hoursAt { circle(h.x, h.y, (i % 3 == 0 ? 6.5 : 4.4) * clamp(ease * 13 - i, 0, 1), fill: i == hour % 12 ? ink : field, stroke: ink, width: i % 3 == 0 ? 2.6 : 2.2) }
+            if pop > 0 {
+              for q in quarters { circle(q.x, q.y, 4.4 * pop, fill: field, stroke: ink, width: 2.2) }
+              for c in meets { circle(c[0], c[1], 8.5 * pop, fill: field, stroke: ink, width: 3) }
+              for s, i in day_ { circle(daySpots[i][0], daySpots[i][1], (i == 1 ? 7.5 : 5.6) * pop, fill: i == 0 ? soft : field, stroke: ink, width: 2.6) }
+              for s, i in mails { circle(postSpots[i][0], postSpots[i][1], 5.6 * pop, fill: field, stroke: ink, width: 2.6) }
+            }
           }
         }
-        Spacer { weight: 1 }
-        Text { text: look == "auto" ? str.scale : look == "night" ? str.nightMap : str.dayMap; font: fIt; fontSize: 11; fontWeight: 500; color: soft; maxLines: 1 }
+
+        // The trains
+        Canvas {
+          fill: true
+          rotate(minuteAt.a, minuteAt.x, minuteAt.y) { rect(minuteAt.x - 12, minuteAt.y - 6.5, 24, 13, radius: 5, fill: ink, stroke: field, width: 2) }
+          rotate(pwAt.a, pwAt.x, pwAt.y) { rect(pwAt.x - 11, pwAt.y - 6, 22, 12, radius: 5, fill: ink, stroke: paper, width: 2) }
+          if hasSong { rect(mx - 12, ym - 6.5, 24, 13, radius: 5, fill: ink, stroke: paper, width: 2) }
+          if wide {
+            let tx = lerp(daySpots[0][0] + 23, daySpots[1][0] - 25, trip * ease)
+            rect(tx - 12, yd - 6.5, 24, 13, radius: 5, fill: ink, stroke: paper, width: 2)
+          } else {
+            let ty = lerp(daySpots[0][1] + 23, daySpots[1][1] - 25, trip * ease)
+            rect(L - 6.5, ty - 12, 13, 24, radius: 5, fill: ink, stroke: paper, width: 2)
+          }
+          text("${round(level * ease)}%", wide ? pwAt.x - 27 : min(pwAt.x, xr - 32), wide ? pwAt.y : yp + 20, size: 13, align: center, font: fUp, fontWeight: 700, color: ink)
+          if bat.charging == true && !wide { text(str.charging, min(pwAt.x, xr - 32) + (pwAt.x > cx ? -24 : 24), yp + 20, size: 12, align: pwAt.x > cx ? "end" : "start", font: fIt, fontWeight: 500, color: soft) }
+        }
+
+        // The time, and the river's name. A tap runs the lines again.
+        Box {
+          offset: [cx - hl * 0.8, cy - hl * 0.62]
+          width: hl * 1.6
+          height: hl * 0.8
+          ripple: false
+          onTap: { haptic("light"); go = 0 }
+          Canvas { fill: true; text(fmtTime(now, "HH:mm"), width / 2, height * 0.545, size: 70 * size, align: center, font: fUp, fontWeight: 800, letterSpacing: -2.5, color: ink) }
+        }
+        Box {
+          offset: [cx - hl * 0.8, cy + 42 * size - 19]
+          width: hl * 1.6
+          height: 38
+          align: center
+          ripple: false
+          onTap: refresh()
+          Text { text: cur == null ? "" : "${sky}  ${degrees}°"; font: fIt; fontSize: 15; fontWeight: 600; letterSpacing: 0.6; color: waterInk; align: center; fill: width; maxLines: 1 }
+        }
+
+        // The date
+        if wide {
+          Text { offset: [xl + 20, top + 12]; width: ex - xl - 60; spans: [{text: weekday, fontSize: 24, fontWeight: 800, letterSpacing: -0.5}, {text: "   " + fmtTime(now, str.date) + (allDay == null ? "" : "  ·  " + allDay.title), fontSize: 15, fontWeight: 500, color: soft}]; font: fUp; color: ink; maxLines: 1 }
+        } else {
+          Column {
+            offset: [24, top + 8]
+            width: xr - 40
+            gap: 0
+            Text { text: weekday; font: fUp; fontSize: 27; fontWeight: 800; letterSpacing: -0.6; color: ink; maxLines: 1 }
+            Text { text: fmtTime(now, str.date) + (allDay == null ? "" : "  ·  " + allDay.title); font: fUp; fontSize: 15; fontWeight: 500; color: soft; maxLines: 1 }
+          }
+        }
+
+        for s, i in day_ {
+          let far = s.t - now
+          Box {
+            offset: wide ? [daySpots[i][0] - 8, yd + 10] : [daySpots[i][0] - 16, daySpots[i][1] - 24]
+            width: wide ? pitch - 8 : W / 2 - L + 10 - (i < half ? 0 : 20)
+            height: 48
+            align: topStart
+            ripple: false
+            onTap: { if s.ask { calendar("request") } else if s.e != null { calendar("open", s.e) } }
+            Name { px: wide ? 0 : 33; py: wide ? 20 : 24; w: wide ? pitch - 12 : W / 2 - L - 23 - (i < half ? 0 : 20); a: s.name; bold_: i == 1; right: false
+              b: s.ask ? s.where : fmtTime(s.t, "HH:mm") + (i == 1 && far < 5400 ? "  " + str.inMin(max(1, ceil(far / 60))) : s.where == "" ? "" : "  " + s.where) }
+          }
+        }
+        for m, i in mails key m.key {
+          let w = wide ? pitch - 8 : W / 2 - L + 10 - (i < half ? 20 : 0)
+          Box {
+            offset: wide ? [postSpots[i][0] - 8, yp + 10] : [postSpots[i][0] + 16 - w, postSpots[i][1] - 24]
+            width: w
+            height: 48
+            align: topStart
+            ripple: false
+            onTap: { if m.key != "" { notification("open", m.key) } }
+            onLongPress: { if m.key != "" && m.key != "allow" { haptic(); notification("dismiss", m.key) } }
+            Name { px: wide ? 0 : w - 33; py: wide ? 20 : 24; w: wide ? w - 4 : w - 33; a: (m.title ?? "") == "" ? m.app : m.title; b: replace(m.text ?? "", "\n", " "); bold_: false; right: !wide }
+          }
+        }
+
+        if hasSong {
+          Row {
+            offset: wide ? [wx0 - 16, ym + 8] : [L + 22, ym + 11]
+            width: wide ? min(330, ex - wx0 - 30) : RT - L - 44
+            height: 44
+            gap: 2
+            align: center
+            opacity: pop
+            Sign { kind: "previous" }
+            Column {
+              weight: 1
+              gap: 0
+              ripple: false
+              onTap: media("open")
+              Text { text: mp.title; font: fUp; fontSize: 14.5; fontWeight: 700; color: ink; fill: width; align: center; maxLines: 1 }
+              Text { text: mp.playing == true ? (mp.artist ?? "") : str.held; font: mp.playing == true ? fUp : fIt; fontSize: 12; fontWeight: 500; color: soft; fill: width; align: center; maxLines: 1 }
+            }
+            Sign { kind: "toggle" }
+            Sign { kind: "next" }
+          }
+        }
+
+        for a, i in favs key a.key {
+          Box {
+            offset: [appSpots[i][0] - appSize / 2, appSpots[i][1] - appSize / 2]
+            size: appSize
+            radius: appSize / 2
+            background: field
+            border: 3
+            borderColor: ink
+            align: center
+            scale: clamp(go * 5 - 1.6 - i * 0.35, 0, 1)
+            onTap: open(a.key)
+            onLongPress: { haptic(); appAction("info", a.key) }
+            Image { src: a.icon; size: appSize * 0.68; label: a.label }
+          }
+        }
+
+        // The key. A tap picks the printing: by the hour, day, night.
+        if !wide && !small {
+          Row {
+            offset: [16, H - foot - 50]
+            width: W - 32
+            height: 34
+            padding: [8, 0]
+            gap: 9
+            align: center
+            ripple: false
+            onTap: { haptic("light"); look = look == "auto" ? (dark ? "day" : "night") : look == "night" ? "day" : "auto" }
+            for k in [[str.day, red_], [str.post, blue_], [str.circle, gold_]] + (hasSong ? [[str.music, pink_]] : []) + [[str.power, green_]] {
+              Row {
+                gap: 5
+                align: center
+                Box { width: 13; height: 6; background: k[1]; radius: 0 }
+                Text { text: k[0]; font: fUp; fontSize: 11; fontWeight: 600; color: ink; maxLines: 1 }
+              }
+            }
+            Spacer { weight: 1 }
+            Text { text: look == "auto" ? str.scale : look == "night" ? str.nightMap : str.dayMap; font: fIt; fontSize: 11; fontWeight: 500; color: soft; maxLines: 1 }
+          }
+        }
       }
     }
   }

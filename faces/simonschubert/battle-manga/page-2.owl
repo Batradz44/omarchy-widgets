@@ -306,8 +306,14 @@ face "battle manga missions" {
   let today = fmtTime(now, "yyyyMMdd")
   let yesterday = fmtTime(now - 86400, "yyyyMMdd")
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   // Turned sideways the page splits in two: the heading, the new mission and the search down the left, HW wide, and
   // the missions down the right, the full height, so more than one or two of them show.
   let wide = W > H
@@ -318,9 +324,9 @@ face "battle manga missions" {
   let turn = 4
   let drop = HW * tan(rad(turn))
   let orderSlant = drop * (HW - 2 * m) / HW
-  let headH = wide ? max(screenTop + 100, H - screenInset - 135 - orderSlant + drop * (HW - m) / HW) : screenTop + 128
-  let hcx = wide ? (screenLeft + HW) * 0.5 : HW * 0.5
-  let hcy = wide ? screenTop + (headH - screenTop - drop) * 0.45 : screenTop + 50
+  let headH = wide ? max(padT + 100, H - padB - 135 - orderSlant + drop * (HW - m) / HW) : padT + 128
+  let hcx = wide ? (padL + HW) * 0.5 : HW * 0.5
+  let hcy = wide ? padT + (headH - padT - drop) * 0.45 : padT + 50
   let orderTop = headH - 3 - drop * (HW - m) / HW + 10
   let rays = range(90).map(i => [rad(i * 4 + hash(i, 5) * 3), 1 + hash(i, 6) * 0.6, rad(0.15 + hash(i, 7) * 0.6)])
 
@@ -411,7 +417,7 @@ face "battle manga missions" {
       }
       Column {
         fill: true
-        padding: [m, screenTop + 2, m, 0]
+        padding: [m, padT + 2, m, 0]
         Row {
           opacity: boomAt < -1 ? 1 : 0
           if len(liveOnes) > 0 {
@@ -680,7 +686,7 @@ face "battle manga missions" {
     Column {
       fill: width
       gap: 10
-      padding: [m + (wide ? screenLeft : 0), 0, m, 10]
+      padding: [m + (wide ? padL : 0), 0, m, 10]
       if len(squad) == 0 {
         Text { text: str.noSquad; fontSize: 15; padding: [8, 12, 8, 0] }
         Row { padding: [8, 0]; Button { text: str.recruit; color: accent; onTap: launcher("agents") } }
@@ -721,42 +727,51 @@ face "battle manga missions" {
         }
       }
       // Room at the end, so the last mission scrolls up clear of the navigation bar the list runs under.
-      Spacer { height: screenInset + 8 }
+      Spacer { height: padB + 8 }
     }
   }
 
   // The heading under the rest, which starts above its foot so the box under the rule can follow its tilt. Sideways
   // all of that is the left side, and the missions run down the right.
-  Row {
+  Box {
     fill: true
-    gap: 0
+    align: center
     Box {
-      width: HW
-      fill: height
-      Column { fill: true; gap: 0; Heading {} }
-      Column {
+      width: W
+      height: H
+      scale: zoom
+      Row {
         fill: true
         gap: 0
-        // This column lies over the heading, so the heading's tap is caught here, without a ripple: the blast answers it.
-        Box { height: orderTop; fill: width; ripple: false; onTap: { boomTap = time; boomAt = -1; boomN = boomN + 1 } }
-        Controls {}
-        // The missions run on under the navigation bar, and scroll up clear of it at the end.
-        if !wide && len(squad) > 0 {
-          Missions { pad: [m, 2, m, 0] }
+        Box {
+          width: HW
+          fill: height
+          Column { fill: true; gap: 0; Heading {} }
+          Column {
+            fill: true
+            gap: 0
+            // This column lies over the heading, so the heading's tap is caught here, without a ripple: the blast answers it.
+            Box { height: orderTop; fill: width; ripple: false; onTap: { boomTap = time; boomAt = -1; boomN = boomN + 1 } }
+            Controls {}
+            // The missions run on under the navigation bar, and scroll up clear of it at the end.
+            if !wide && len(squad) > 0 {
+              Missions { pad: [m, 2, m, 0] }
+            }
+            if wide || len(squad) == 0 {
+              Spacer { weight: 1 }
+              Spacer { height: padB + 4 }
+            }
+          }
         }
-        if wide || len(squad) == 0 {
-          Spacer { weight: 1 }
-          Spacer { height: screenInset + 4 }
+        if wide {
+          Column {
+            weight: 1
+            fill: height
+            gap: 0
+            Box { height: 2 + padT; fill: width }
+            Missions { pad: [4, m, padR + m, 0] }
+          }
         }
-      }
-    }
-    if wide {
-      Column {
-        weight: 1
-        fill: height
-        gap: 0
-        Box { height: 2 + screenTop; fill: width }
-        Missions { pad: [4, m, screenRight + m, 0] }
       }
     }
   }

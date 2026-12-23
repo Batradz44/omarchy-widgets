@@ -6,7 +6,7 @@ face "pinstripe" {
   meta {
     owl: 28
     description: "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "fun"
   }
@@ -130,24 +130,31 @@ face "pinstripe" {
   fps: fly != "" ? 60 : 20
 
   // ---- Layout, in dp ----
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 923
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 923) / 570, max(tileWidth ?? 412, tileHeight ?? 923) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 923) / zoom
+  let padT = screenTop / zoom
+  let padB = screenInset / zoom
   let wide = W > H
-  let bar = max(screenTop, 30)
+  let bar = max(padT, 30)
   let barMid = bar > 40 ? bar / 2 : bar - 15
+  // A small phone, upright or on its side, has the windows closer together.
+  let small = !wide && W < 390
+  let tight = wide && W < 800
   let dockH = 66
-  let dockY = H - max(screenInset, 6) - dockH
+  let dockY = H - max(padB, 6) - dockH
   let hour = num(fmtTime(now, "H"))
   let dark = hour < 6 || hour >= 20
 
   let sizes = {
-    clock: [240, 132], sky: [124, 132], player: [min(W - 24, 388), 128], mail: [min(W - 48, 340), 136], about: [min(W - 60, 300), 292]
+    clock: [240, 132], sky: [124, 132], player: [min(W - 24, tight ? 330 : 388), 128], mail: [min(W - 48, tight ? 310 : 340), 136], about: [min(W - 60, 300), 292]
   }
   let homes = {
     clock: [12, bar + 14]
-    sky: [264, bar + 14]
-    player: wide ? [W - sizes.player[0] - 16, bar + 14] : [(W - sizes.player[0]) / 2, dockY - 128 - 22]
-    mail: wide ? [W - sizes.mail[0] - 30, bar + 160] : [30, max(bar + 200, dockY - 330)]
+    sky: small ? [W - 136, bar + 136] : tight ? [6, bar + 150] : [264, bar + 14]
+    player: tight ? [W - sizes.player[0] - 12, bar + 6] : wide ? [W - sizes.player[0] - 16, bar + 14] : [(W - sizes.player[0]) / 2, dockY - 128 - 22]
+    mail: tight ? [W - sizes.mail[0] - 22, dockY - 138] : wide ? [W - sizes.mail[0] - 30, bar + 160] : [30, max(bar + (small ? 212 : 200), dockY - 330)]
     about: [(W - sizes.about[0]) / 2, max(bar + 40, H * 0.27)]
   }
   let ids = keys(sizes)
@@ -158,7 +165,7 @@ face "pinstripe" {
   let front = last(open_)
 
   // ---- The dock ----
-  let fav = (drawer.apps ?? []).filter(a => a.kind == "android" && a.profile == null && !a.paused).sortBy(a => -num(a.score, 0)).take(wide ? 9 : 5)
+  let fav = (drawer.apps ?? []).filter(a => a.kind == "android" && a.profile == null && !a.paused).sortBy(a => -num(a.score, 0)).take(wide && !tight ? 9 : 5)
   let items = fav.map(a => {k: a.key, name: a.name, icon: a.icon, dot: a.dot}) + [{k: "@apps", name: str.apps}] + docked.filter(id => id != "mail" || mail != null || fly == id).map(id => {k: "w:" + id, name: get(names, id), w: id})
   let cell = min(62, (W - 28) / max(1, len(items)))
   let dockX0 = (W - cell * len(items)) / 2
@@ -576,7 +583,7 @@ face "pinstripe" {
         let ax = width - 134
         for i in range(3) { arc(ax, y + 5.5, 3.6 + i * 3.8, -42, 84, stroke: online ? ink : #b9c0c9, width: 1.9) }
         circle(ax, y + 5, 1.5, fill: online ? ink : #b9c0c9)
-        if allowed && n.count > 0 {
+        if allowed && n.count > 0 && W >= 340 {
           let ex = width - 168
           rect(ex, y - 5, 15, 10.5, radius: 1.5, stroke: ink, width: 1.1)
           path([[ex + 0.8, y - 4.4], [ex + 7.5, y + 1.4], [ex + 14.2, y - 4.4]], stroke: ink, width: 1.1)
@@ -739,20 +746,29 @@ face "pinstripe" {
 
   Box {
     fill: true
-    Canvas {
-      fill: true
-      // The picture covers the page.
-      let pw = max(width, height * 0.4459)
-      let ph = pw / 0.4459
-      clip(0, 0, width, height) {
-        image(wall, (width - pw) / 2, (height - ph) / 2, pw, ph)
-        if dark { rect(0, 0, width, height, fill: linear(0, 0, 0, height, [alpha(#040c2c, 0.62), alpha(#0a1a4c, 0.38)])) }
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      Box {
+        fill: true
+        Canvas {
+          fill: true
+          // The picture covers the page.
+          let pw = max(width, height * 0.4459)
+          let ph = pw / 0.4459
+          clip(0, 0, width, height) {
+            image(wall, (width - pw) / 2, (height - ph) / 2, pw, ph)
+            if dark { rect(0, 0, width, height, fill: linear(0, 0, 0, height, [alpha(#040c2c, 0.62), alpha(#0a1a4c, 0.38)])) }
+          }
+        }
+        Box { offset: tight ? [160, bar + 160] : wide ? [404, bar + 20] : [W - 90, bar + 162]; Drive { } }
+        for id in open_ key id { Win { id: id } }
+        Dock { }
+        if menu != "" { Sheet { } }
+        Bar { }
       }
     }
-    Box { offset: [W - 90, (wide ? H * 0.5 : bar + 162)]; Drive { } }
-    for id in open_ key id { Win { id: id } }
-    Dock { }
-    if menu != "" { Sheet { } }
-    Bar { }
   }
 }

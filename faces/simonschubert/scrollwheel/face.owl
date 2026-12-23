@@ -6,7 +6,7 @@ face "scrollwheel" {
   meta {
     owl: 23
     description: "Your phone as a pocket music player: spin the big wheel through messages, music and every app, press to open, and play bricks with it. In six metal colors. Matches the scrollwheel app drawer"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -107,18 +107,23 @@ face "scrollwheel" {
   let hi = bodies[tone].h
 
   // ---- Layout, in dp ----
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 923
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 923) / 570, max(tileWidth ?? 412, tileHeight ?? 923) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 923) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padB = screenInset / zoom
   // Lying down, the wheel goes beside the screen; standing up, under it.
-  let side = W > H && H < 560
-  let foot = max(screenInset, 10)
-  let head = max(screenTop, 30)
+  let side = W > H
+  let foot = max(padB, 10)
+  let head = max(padT, 30)
   let wD = side ? min(H - 44, W * 0.42) : min(W * 0.775, H * 0.37)
   let wR = wD / 2
   let cR = wR * 0.36
   let wx_ = side ? W - wD - 34 : (W - wD) / 2
   let wy_ = side ? (H - wD) / 2 : H - foot - wD - 20
-  let sx = side ? max(screenLeft, 20) : 16
+  let sx = side ? max(padL, 20) : 16
   let sy = side ? 20 : head + 6
   let sw = side ? wx_ - sx - 24 : W - 32
   let sh = side ? H - 40 : wy_ - sy - 24
@@ -176,7 +181,7 @@ face "scrollwheel" {
   // Home, from top to bottom: the messages there is room for, the song, the apps.
   let songH = 60
   let favH = 82
-  let clockH = side ? 92 : 138
+  let clockH = side || ih < 285 ? 92 : 138
   let mailRoom = clamp(floor((ih - clockH - songH - favH) / 50), 0, 3)
   let homeMails = allowed ? mails.take(mailRoom) : [{key: "allow", title: str.allow, text: str.allowSub}].take(mailRoom)
   let homeList = homeMails.map(m => {k: m.key == "allow" ? "allow" : "mail", m: m}) + [{k: "song"}] + fav.map(a => {k: "app", m: a})
@@ -555,7 +560,7 @@ face "scrollwheel" {
           gap: 0
           ripple: false
           onTap: { if al.app != null { androidApp(al.app) } }
-          Text { text: fmtTime(now, "HH:mm"); font: fThin; fontSize: side ? 62 : 88; letterSpacing: -3; color: ink }
+          Text { text: fmtTime(now, "HH:mm"); font: fThin; fontSize: iw < 320 || H < 450 ? 62 : 88; letterSpacing: -3; color: ink }
         }
         Column {
           width: 104
@@ -780,8 +785,17 @@ face "scrollwheel" {
 
   Box {
     fill: true
-    Metal { }
-    Box { offset: [sx, sy]; Screen { } }
-    Box { offset: [wx_, wy_]; Wheel { } }
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      Box {
+        fill: true
+        Metal { }
+        Box { offset: [sx, sy]; Screen { } }
+        Box { offset: [wx_, wy_]; Wheel { } }
+      }
+    }
   }
 }

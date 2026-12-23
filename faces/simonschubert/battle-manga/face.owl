@@ -7,7 +7,7 @@ face "battle manga" {
   meta {
     owl: 23
     description: "A battle manga page: the time on speed lines, your battery as a power level, the newest notification as an impact frame and your next event as the next battle"
-    version: "1.4"
+    version: "1.4.1"
     license: "MIT"
     category: "fun"
   }
@@ -296,23 +296,29 @@ face "battle manga" {
 
   // The page: the clock full-bleed up top, a row of two panels, then the next battle. The gutters between
   // them run on a slant, S dp over the page's width, so each panel's corners come from where it sits.
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let m = 12
   let g = 10
   let S = wide ? 0 : 30
+  let tight = wide ? H < 400 : W < 360
   let artW = wide ? floor(W / 2) : W
   let CW = (wide ? W - artW : W) - 2 * m
   let clockH = wide ? H : floor(H * 0.34)
-  let rowTop = wide ? screenTop + m : clockH - S + g
-  let rowH = wide ? floor((H - screenTop - m - screenInset - 8 - g) * 0.45) : floor(H * 0.26) + S
+  let rowTop = wide ? padT + m : clockH - S + g
+  let rowH = wide ? floor((H - padT - m - padB - 8 - g) * 0.45) : floor(H * 0.26) + S
   let battleTop = rowTop + rowH - S + g
   // The clock panel's slanted foot, in degrees: the alarm and the alarm · timer button tilt with it. The alarm, on the
   // left where the slant is lower, drops by about what the slant falls between it and the button.
   let footTurn = -deg(atan2(S, W))
   let alarmDrop = S * (W - 2 * m - 135) / W
-  let battleH = H - battleTop - screenInset - 8
+  let battleH = H - battleTop - padB - 8
   let powerW = floor(CW * 0.46)
   let hitW = CW - powerW - g
   // What fits in the next battle's panel, by priority. Its heading, title and time take about 76 dp, 34 more when
@@ -322,7 +328,7 @@ face "battle manga" {
   // next two days (24).
   let senseiOn = cal.granted && next == null && sensei != null
   let battleTitle = upper(!cal.granted ? str.whoNext : next != null ? next.title : str.noBattles)
-  let room = battleH - S - 24 - 76 - (len(battleTitle) * 20 > CW - 32 - (senseiOn ? 58 : 0) ? 34 : 0) - (soon && !fighting ? 18 : 0) - 48
+  let room = battleH - S - 24 - 76 - (!tight && len(battleTitle) * 20 > CW - 32 - (senseiOn ? 58 : 0) ? 34 : 0) - (soon && !fighting ? 18 : 0) - (wide ? 70 : 48)
   let showDetail = cur != null && room >= 20
   let room1 = room - (showDetail ? 20 : 0)
   let showHours = cur != null && room1 >= 100
@@ -350,12 +356,12 @@ face "battle manga" {
 
   // The speed lines: wedges from an oval round the clock out past the panel's edges.
   let cx = artW / 2
-  let cy = wide ? H * 0.5 : screenTop + (clockH - screenTop - S) * 0.5
+  let cy = wide ? H * 0.5 : padT + (clockH - padT - S) * 0.5
   let rx = artW * 0.44
-  let ry = (wide ? H : clockH - screenTop) * 0.27
+  let ry = (wide ? H : clockH - padT) * 0.27
   let far = artW + clockH
   let rays = range(120).map(i => [rad(i * 3 + hash(i) * 2.5), 1 + hash(i, 1) * 0.6, rad(0.15 + hash(i, 2) * 0.6)])
-  let clockSize = min(artW * 0.23, (clockH - screenTop) * 0.3)
+  let clockSize = min(artW * 0.23, (clockH - padT) * 0.3)
 
   // A starburst behind the power level.
   let burst = range(28).map(i => [rad(i * 360 / 28), i % 2 == 0 ? 1 : 0.62 + hash(i, 7) * 0.12])
@@ -414,8 +420,9 @@ face "battle manga" {
         Text {
           text: "＋ " + upper(str.setClock)
           font: dela
-          fontSize: 11
-          letterSpacing: 1
+          fontSize: artW < 360 ? 9 : 11
+          letterSpacing: artW < 360 ? 0 : 1
+          maxLines: 1
           padding: [10, 6]
           color: background
           background: foreground
@@ -503,7 +510,7 @@ face "battle manga" {
       }
       Column {
         fill: true
-        padding: [m, screenTop + 8, m, S + 10]
+        padding: [m, padT + 8, m, S + 10]
         Row {
           // Out of the way while the blast goes off.
           opacity: boomAt < -1 ? 1 : 0
@@ -612,8 +619,8 @@ face "battle manga" {
           Text {
             text: battleTitle
             font: dela
-            fontSize: 26
-            maxLines: 2
+            fontSize: tight ? 20 : 26
+            maxLines: tight ? 1 : 2
             weight: 1
           }
           // No battles: the default agent's button, a new conversation with it straight away, in a tmux session the
@@ -650,7 +657,7 @@ face "battle manga" {
         if cur != null {
           // Rain, snow or a storm streaks across the panel over the weather; a plain rule otherwise.
           Canvas {
-            height: 16
+            height: tight ? 0 : 16
             fill: width
             if rainy || thunder || snowy {
               for i in range(0, 22) {
@@ -662,8 +669,8 @@ face "battle manga" {
           }
           Row {
             align: bottom
-            Text { text: upper(skyLine); font: dela; fontSize: 15; maxLines: 2; weight: 1 }
-            Text { text: "${cur.temp_C}°"; font: dela; fontSize: 38; color: yellow; maxLines: 1 }
+            Text { text: upper(skyLine); font: dela; fontSize: tight ? 12 : 15; maxLines: 2; weight: 1 }
+            Text { text: "${cur.temp_C}°"; font: dela; fontSize: tight ? 28 : 38; color: yellow; maxLines: 1 }
           }
           if showDetail {
             Text {
@@ -721,57 +728,66 @@ face "battle manga" {
     }
   }
 
-  if wide {
-    Row {
-      fill: true
-      gap: 0
-      Box { width: artW; fill: height; Clock {} }
-      Column {
-        weight: 1
-        fill: height
-        gap: g
-        padding: [m, screenTop + m, screenRight + m, screenInset + 8]
-        Row {
-          height: rowH
-          fill: width
-          gap: g
-          Power { e: [0, 0, 0, 0, 0, 0, 0, 0] }
-          Hit { e: [0, 0, 0, 0, 0, 0, 0, 0]; weight: 1 }
-        }
-        Battle { e: [0, 0, 0, 0, 0, 0, 0, 0]; weight: 1 }
-      }
-    }
-  } else {
+  Box {
+    fill: true
+    align: center
     Box {
-      fill: true
-      Column {
-        fill: true
-        gap: 0
-        Box { height: clockH; fill: width; Clock {} }
-      }
-      // The two panels under the clock: their tops follow its slant, their feet slant the other way.
-      Column {
-        fill: true
-        gap: 0
-        Spacer { height: rowTop }
+      width: W
+      height: H
+      scale: zoom
+      if wide {
         Row {
-          height: rowH
-          fill: width
-          gap: g
-          padding: [m, 0]
-          Power { e: [0, S * (1 - m / W), 0, S * (1 - (m + powerW) / W), 0, S * (1 - (m + powerW) / W), 0, S * (1 - m / W)] }
-          Hit { e: [0, S * (1 - (m + powerW + g) / W), 0, S * m / W, 0, S * m / W, 0, S * (1 - (m + powerW + g) / W)]; weight: 1 }
+          fill: true
+          gap: 0
+          Box { width: artW; fill: height; Clock {} }
+          Column {
+            weight: 1
+            fill: height
+            gap: g
+            padding: [m, padT + m, padR + m, padB + 8]
+            Row {
+              height: rowH
+              fill: width
+              gap: g
+              Power { e: [0, 0, 0, 0, 0, 0, 0, 0] }
+              Hit { e: [0, 0, 0, 0, 0, 0, 0, 0]; weight: 1 }
+            }
+            Battle { e: [0, 0, 0, 0, 0, 0, 0, 0]; weight: 1 }
+          }
         }
-      }
-      Column {
-        fill: true
-        gap: 0
-        Spacer { height: battleTop }
+      } else {
         Box {
-          height: battleH
-          fill: width
-          padding: [m, 0]
-          Battle { e: [0, S * m / W, 0, S * (1 - m / W), 0, 0, 0, 0] }
+          fill: true
+          Column {
+            fill: true
+            gap: 0
+            Box { height: clockH; fill: width; Clock {} }
+          }
+          // The two panels under the clock: their tops follow its slant, their feet slant the other way.
+          Column {
+            fill: true
+            gap: 0
+            Spacer { height: rowTop }
+            Row {
+              height: rowH
+              fill: width
+              gap: g
+              padding: [m, 0]
+              Power { e: [0, S * (1 - m / W), 0, S * (1 - (m + powerW) / W), 0, S * (1 - (m + powerW) / W), 0, S * (1 - m / W)] }
+              Hit { e: [0, S * (1 - (m + powerW + g) / W), 0, S * m / W, 0, S * m / W, 0, S * (1 - (m + powerW + g) / W)]; weight: 1 }
+            }
+          }
+          Column {
+            fill: true
+            gap: 0
+            Spacer { height: battleTop }
+            Box {
+              height: battleH
+              fill: width
+              padding: [m, 0]
+              Battle { e: [0, S * m / W, 0, S * (1 - m / W), 0, 0, 0, 0] }
+            }
+          }
         }
       }
     }

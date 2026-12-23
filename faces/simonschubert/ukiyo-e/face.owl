@@ -9,7 +9,7 @@ face "ukiyo-e" {
   meta {
     owl: 16
     description: "A woodblock print that follows the hour, the weather and the moon, the 72 seasons of the old Japanese calendar, your letters and apps"
-    version: "1.3"
+    version: "1.3.1"
     license: "MIT"
     category: "fun"
   }
@@ -701,11 +701,18 @@ face "ukiyo-e" {
   let letters = n.available ? n.items.take(6) : []
   let top = (apps ?? []).filter(a => !a.system || a.score > 0).sortBy(a => -a.score).take(4)
 
-  let W = tileWidth ?? 412
-  let H = tileHeight ?? 900
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 900) / 570, max(tileWidth ?? 412, tileHeight ?? 900) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 900) / zoom
+  let padT = screenTop / zoom
+  let padL = screenLeft / zoom
+  let padR = screenRight / zoom
+  let padB = screenInset / zoom
   let wide = W > H
   let artW = wide ? floor(W / 2) : W
   let m = 18
+  let small = min(W, H) < 370
 
   let print = """
     uniform half4 paper;
@@ -1001,7 +1008,7 @@ face "ukiyo-e" {
       }
       Row {
         fill: true
-        padding: [screenLeft + m, screenTop + m, m, m]
+        padding: [padL + m, padT + m, m, m]
         align: top
         // The clock in a cartouche with a double rule.
         Column {
@@ -1050,8 +1057,8 @@ face "ukiyo-e" {
       Text { text: str.ko(kNow[0], kNow[3]); font: mincho; fontSize: 23; color: foreground; maxLines: 2 }
       Text {
         spans: [
-          {text: kNow[2], font: garamondI, fontSize: 15, color: muted},
-          {text: "  ·  " + str.next(num(kNext[0]) % 100, floor(num(kNext[0]) / 100), str.ko(kNext[0], kNext[3])), font: garamond, fontSize: 14, color: muted}
+          {text: small ? "" : kNow[2], font: garamondI, fontSize: 15, color: muted},
+          {text: (small ? "" : "  ·  ") + str.next(num(kNext[0]) % 100, floor(num(kNext[0]) / 100), str.ko(kNext[0], kNext[3])), font: garamond, fontSize: 14, color: muted}
         ]
         maxLines: 2
       }
@@ -1178,8 +1185,8 @@ face "ukiyo-e" {
   component Page() {
     Column {
       fill: true
-      gap: 14
-      padding: [m, wide ? screenTop + m : 16, screenRight + m, screenInset + 12]
+      gap: small ? 8 : 14
+      padding: [m, wide ? padT + m : 16, padR + m, padB + 12]
       Season {}
       Rule {}
       Row {
@@ -1194,20 +1201,29 @@ face "ukiyo-e" {
     }
   }
 
-  if wide {
-    Row {
-      fill: true
-      gap: 0
-      Box { width: artW; fill: height; Print {} }
-      Page { weight: 1 }
-    }
-  } else {
-    Column {
-      fill: true
-      gap: 0
-      // The print gives up some of the page while there are letters to read.
-      Box { weight: len(letters) > 0 ? 0.46 : 0.54; fill: width; Print {} }
-      Page { weight: len(letters) > 0 ? 0.54 : 0.46 }
+  Box {
+    fill: true
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: zoom
+      if wide {
+        Row {
+          fill: true
+          gap: 0
+          Box { width: artW; fill: height; Print {} }
+          Page { weight: 1 }
+        }
+      } else {
+        Column {
+          fill: true
+          gap: 0
+          // The print gives up some of the page while there are letters to read.
+          Box { weight: len(letters) > 0 ? (small ? 0.36 : 0.46) : 0.54; fill: width; Print {} }
+          Page { weight: len(letters) > 0 ? (small ? 0.64 : 0.54) : 0.46 }
+        }
+      }
     }
   }
 }

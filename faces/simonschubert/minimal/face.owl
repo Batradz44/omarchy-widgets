@@ -1,7 +1,7 @@
 face "minimal" {
   // A quiet page: a thin clock, the day as a hairline, one line about the phone and your apps as words.
 
-  meta { owl: 16; description: "A quiet page: a thin clock, the day as a hairline, one line about the phone and your most used apps as plain words"; version: "1.3"; license: "MIT"; category: "productivity" }
+  meta { owl: 16; description: "A quiet page: a thin clock, the day as a hairline, one line about the phone and your most used apps as plain words"; version: "1.3.1"; license: "MIT"; category: "productivity" }
 
   // What it says, in the phone's language where it has a set. Day and month names come from the phone.
   strings {
@@ -35,10 +35,15 @@ face "minimal" {
   let msgs = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "org.fossify.messages"], a.package))
   let missed = n.available && phone != null ? len(n.items.filter(i => i.package == phone.package)) : 0
   let unread = n.available && msgs != null ? len(n.items.filter(i => i.package == msgs.package)) : 0
+  // On a tablet the page is laid out for a screen zoom times smaller and drawn zoom times larger.
+  let zoom = clamp(min(min(tileWidth ?? 412, tileHeight ?? 915) / 570, max(tileWidth ?? 412, tileHeight ?? 915) / 860), 1, 1.6)
+  let W = (tileWidth ?? 412) / zoom
+  let H = (tileHeight ?? 915) / zoom
+  let padB = screenInset / zoom
+  let wide = W > H
   // A work profile or a clone has the same name: the list shows each name once. Under phone and messages,
-  // portrait has room for six more names, landscape for three.
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
-  let top = values(groupBy((apps ?? []).filter(a => (!a.system || a.score > 0) && a.package != phone.package && a.package != msgs.package).sortBy(a => -a.score), a => a.name)).map(g => g[0]).take(wide ? 3 : 6)
+  // portrait has room for six more names (fewer on a short screen), landscape for three.
+  let top = values(groupBy((apps ?? []).filter(a => (!a.system || a.score > 0) && a.package != phone.package && a.package != msgs.package).sortBy(a => -a.score), a => a.name)).map(g => g[0]).take(wide ? clamp(floor((H - 260) / 50), 2, 6) : clamp(floor((H - 480) / 50), 2, 6))
   // Only what there is to say: no alarm, no notifications, no words for them.
   let status = [
     bat == null ? null : bat.charging ? str.charging(bat.level) : "${bat.level}%",
@@ -108,24 +113,42 @@ face "minimal" {
   }
 
   // Portrait stacks them, the apps at the bottom where the thumb reaches; landscape sets them side by side.
-  if wide {
-    Row {
-      fill: true
-      gap: 56
-      padding: [40, 20]
-      Column { weight: 1; gap: 0; Spacer { weight: 1 }  Day { }  Spacer { weight: 1 } }
-      Column { weight: 1; gap: 0; Spacer { weight: 1 }  Apps { }  Spacer { height: screenInset } }
-    }
-  } else {
+  Row {
+    fill: true
+    gap: 0
+    Spacer { weight: zoom - 1 }
     Column {
-      fill: true
+      weight: 2
+      fill: height
       gap: 0
-      padding: [32, 24]
-      Spacer { height: 40 }
-      Day { }
-      Spacer { weight: 1 }
-      Apps { }
-      Spacer { height: screenInset }
+      Spacer { weight: zoom - 1 }
+      Box {
+        weight: 2
+        fill: width
+        scale: zoom
+        if wide {
+          Row {
+            fill: true
+            gap: 56
+            padding: [40, 20]
+            Column { weight: 1; gap: 0; Spacer { weight: 1 }  Day { }  Spacer { weight: 1 } }
+            Column { weight: 1; gap: 0; Spacer { weight: 1 }  Apps { }  Spacer { height: padB } }
+          }
+        } else {
+          Column {
+            fill: true
+            gap: 0
+            padding: [32, 24]
+            Spacer { height: 40 }
+            Day { }
+            Spacer { weight: 1 }
+            Apps { }
+            Spacer { height: padB }
+          }
+        }
+      }
+      Spacer { weight: zoom - 1 }
     }
+    Spacer { weight: zoom - 1 }
   }
 }
