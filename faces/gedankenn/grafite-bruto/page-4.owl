@@ -38,12 +38,12 @@ face "Terminal and koi" {
   // Long enough to swim there, eat, swim home and for the body to follow.
   let feeding = since < 30
 
+  let W = tileWidth ?? 300
+  let H = (tileHeight ?? 900) < 520 ? 110 : (tileWidth ?? 400) >= 600 && (tileHeight ?? 900) >= 1000 ? 280 : 190
   // One art pixel, in dp. With no padding the Canvas is the whole tile.
-  let p = clamp(round(min(tileWidth ?? 300, 190) / 70), 2, 5)
+  let p = clamp(round(min(W, H) / 70), 2, 5)
   // The koi are worked out here rather than in the Canvas, because onTap
   // stores how they are at the tap. The Canvas fills the tile.
-  let W = tileWidth ?? 300
-  let H = 190
   // Body segments are this far apart, in dp.
   let ds = 1.5 * p
   let turn = 2 * rad(180)
@@ -200,7 +200,7 @@ face "Terminal and koi" {
   // seam shows where p isn't whole device pixels.
   let leaf = mix(mix(green, foreground, 0.3), background, 0.3)
   // Centre column and row, and radius, in art pixels
-  let pad = [floor((tileWidth ?? 300) * 0.66 / p), floor((190) * 0.38 / p), round(0.13 * min(tileWidth ?? 300, 190) / p)]
+  let pad = [floor(W * 0.66 / p), floor(H * 0.38 / p), round(0.13 * min(W, H) / p)]
   let slope = 0.8
   let padRects = flatten([
     // Rows: [j, half width, slit column, slit width]
@@ -230,7 +230,7 @@ face "Terminal and koi" {
     }
   }
   Terminal { weight: 1 }
-  Canvas { fill: width; height: 190
+  Canvas { fill: width; height: H
     let fed = since
 
     onTap: {

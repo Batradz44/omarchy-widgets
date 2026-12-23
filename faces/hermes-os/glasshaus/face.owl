@@ -14,7 +14,7 @@ face "glasshaus" {
   meta {
     owl: 19
     description: "Frosted glass in your Omarchy theme's colours, three pages where every key does something: Linux, Claude Code and Codex sessions and limits; music, notifications, apps; battery, network, switches"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "dev"
   }
@@ -169,15 +169,23 @@ face "glasshaus" {
   let gp = clamp(gapsIn / 2, 2, 4)
   let kd = 5
   let ds = 4
-  let headH = 72
+  let headH = !wide && W >= 760 ? 96 : 72
+  let hz = headH / 72
   let footH = 48
   // Sideways the header and the pages' marks stand left of the grid, which gets the whole height.
   let sideW = 168
   let availW = W - 2 * m - screenLeft - screenRight - (wide ? sideW : 0)
+  // Too narrow for two blocks of keys a finger can hit: one block that scrolls, beside the header.
+  let slim = wide && availW < 580
+  let two = wide && !slim
   let availH = H - screenTop - 8 - (wide ? 0 : headH + footH) - 12 - screenInset
-  let c = floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  let c = slim ? floor(min(availW / 4, 100)) : floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  // Words and glyphs grow and shrink with the cells, and keep their size on cells of a usual phone.
+  let z = c < 84 ? max(0.72, c / 84) : c > 100 ? min(1.7, c / 100) : 1
   let rowsFit = floor(availH / c)
-  let gw = c * (wide ? 8 : 4)
+  let gw = c * (two ? 8 : 4)
+  // Rows under the panels, so many that both blocks end level and no row runs out of keys.
+  let rowsUsed = min(rowsFit, max(rowsA, rowsB) + 1)
   let tagW = c * 0.7
   let capH = c - 2 * gp - kd
   let stripH = c / 2 - 2 * gp - ds
@@ -363,23 +371,23 @@ face "glasshaus" {
           padding: [bw + 5, bw + 5, bw + 5, 0]
           Row {
             gap: 0
-            height: 28
+            height: 28 * z
             background: alpha(tint, bandL)
             align: center
             padding: [big != "" ? 7 : 4, 0]
             if big != "" {
-              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5, fontWeight: 600}]; font: grot; fontSize: len(big) > 3 ? 14 : 19; fontWeight: 700; color: onCap; maxLines: 1 }
+              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5 * z, fontWeight: 600}]; font: grot; fontSize: (len(big) > 3 ? 14 : 19) * z; fontWeight: 700; color: onCap; maxLines: 1 }
             } else {
-              Icon { name: glyph; col: onCap; size: 20 }
+              Icon { name: glyph; col: onCap; size: 20 * z }
             }
           }
           Spacer { weight: 1 }
           if hint != "" {
             Box {
-              size: 18
+              size: 18 * z
               background: alpha(tint, bandL)
               align: center
-              Icon { name: hint; col: onCap; size: 11 }
+              Icon { name: hint; col: onCap; size: 11 * z }
             }
           }
         }
@@ -388,8 +396,8 @@ face "glasshaus" {
           fill: width
           background: alpha(tint, bandL)
           padding: [bw + 6, 4, bw + 4, bw + 4]
-          Text { text: name; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
-          Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
+          Text { text: name; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
+          Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
         }
       }
     }
@@ -410,12 +418,12 @@ face "glasshaus" {
         radius: 0
         gap: 0
         padding: [9, 8, 9, 8]
-        Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+        Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
         Text { text: value; font: grot; fontSize: c * 0.26; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
         Progress { value: clamp(num(frac, 0), 0, 1) * 100; max: 100; color: num(frac, 0) >= 0.9 ? cRed : tint; track: rule; fill: width; height: 6; animate value: spring() }
         Spacer { height: 5 }
-        Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+        Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
       }
     }
   }
@@ -442,15 +450,15 @@ face "glasshaus" {
           background: alpha(tint, bandA)
           frost: glass
           align: center
-          Text { text: no; font: grot; fontSize: 18; fontWeight: 700; color: onCap; align: center }
+          Text { text: no; font: grot; fontSize: 18 * hz; fontWeight: 700; color: onCap; align: center }
         }
         Column {
           gap: 1
           weight: 1
-          Text { text: what; font: grot; fontSize: 18; fontWeight: 700; color: ink; maxLines: 1 }
-          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Text { text: what; font: grot; fontSize: gw < 340 ? 16 : 18 * hz; fontWeight: 700; color: ink; maxLines: 1 }
+          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10 * hz; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
         }
-        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: 32; fontWeight: 700; color: ink; maxLines: 1 }
+        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: gw < 340 ? 26 : 32 * hz; fontWeight: 700; color: ink; maxLines: 1 }
       }
     }
   }
@@ -593,7 +601,7 @@ face "glasshaus" {
           Canvas {
             let s = height * 0.36
             let ox = width - s - 14
-            let oy = height - 50 - s
+            let oy = height - 50 * z - s
             path([[0.5, 0], [1, 1], [0.7, 0.84], [0.62, 0.62], [0.5, 0.56], [0.38, 0.62], [0.3, 0.84], [0, 1]].map(p => [ox + p[0] * s, oy + p[1] * s]), closed: true, fill: cBlue)
           }
           Column {
@@ -609,21 +617,21 @@ face "glasshaus" {
                 gap: 0
                 background: alpha(cBlue, bandL)
                 padding: [9, 6, 12, 8]
-                Text { text: upper(linux ? (lx.os ?? "arch linux") : "arch linux"); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: alpha(onCap, 0.8); maxLines: 1 }
+                Text { text: upper(linux ? (lx.os ?? "arch linux") : "arch linux"); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: alpha(onCap, 0.8); maxLines: 1 }
                 Text { text: !linux ? "—" : lx == null ? "…" : str(lx.pkgs); font: grot; fontSize: len(str(lx.pkgs ?? "")) > 3 ? c * 0.36 : c * 0.46; fontWeight: 700; color: onCap; maxLines: 1 }
-                Text { text: !linux ? "Not installed" : "packages"; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
-                Text { text: !linux || lx == null ? "" : "${lx.explicit} explicit"; font: grot; fontSize: 10; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
+                Text { text: !linux ? "Not installed" : "packages"; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
+                Text { text: !linux || lx == null ? "" : "${lx.explicit} explicit"; font: grot; fontSize: 10 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
               }
             }
             Row {
               gap: 8
               fill: width
-              height: 36
+              height: 36 * z
               background: alpha(cBlue, bandL)
               align: center
               padding: [bw + 9, 0, bw + 6, bw]
-              Icon { name: "term"; col: onCap; size: 18 }
-              Text { text: "Open terminal"; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
+              Icon { name: "term"; col: onCap; size: 18 * z }
+              Text { text: "Open terminal"; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
             }
           }
         }
@@ -641,16 +649,16 @@ face "glasshaus" {
           radius: 0
           padding: [11, 6, 11, 10]
           if !linux {
-            Text { text: "Install Linux to see Arch, Claude Code and Codex here."; font: grot; fontSize: 13; fontWeight: 500; color: ink; maxLines: 5; padding: [0, 6, 0, 0] }
+            Text { text: "Install Linux to see Arch, Claude Code and Codex here."; font: grot; fontSize: 13 * z; fontWeight: 500; color: ink; maxLines: 5; padding: [0, 6, 0, 0] }
           } else {
             for r in [["kernel", first(split(lx.kernel ?? "…", "-"))], ["shell", lx.shell ?? "…"], ["upgraded", upgraded == null ? "never" : fmtAgo(upgraded, now) + " ago"], ["agents", len(agents) == 0 ? "none" : agents.map(a => a.bin).join(", ")]] {
               Row {
                 gap: 6
                 fill: width
-                height: 25
+                height: 25 * z
                 align: center
-                Text { text: upper(r[0]); font: grot; fontSize: 9; fontWeight: 700; letterSpacing: 0.8; color: soft; width: 62; maxLines: 1 }
-                Text { text: r[1]; font: grot; fontSize: 12.5; fontWeight: 600; color: ink; weight: 1; maxLines: 1 }
+                Text { text: upper(r[0]); font: grot; fontSize: 9 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; width: 62 * z; maxLines: 1 }
+                Text { text: r[1]; font: grot; fontSize: 12.5 * z; fontWeight: 600; color: ink; weight: 1; maxLines: 1 }
               }
               Box { fill: width; height: 1; background: rule }
             }
@@ -658,17 +666,17 @@ face "glasshaus" {
           Spacer { weight: 1 }
           Box {
             fill: width
-            height: 34 + ds
+            height: 34 * z + ds
             onPress: held = "update"
             onRelease: held = ""
             onTap: { haptic(); if !linux { launcher("linux") } else { terminal("pacman -Syu", "update") } }
             ripple: false
             let tint = !linux ? cBlue : updates > 0 ? cYellow : cGreen
-            Box { fill: width; height: ds; offset: [0, 34]; background: tint; visible: !(held == "update") }
+            Box { fill: width; height: ds; offset: [0, 34 * z]; background: tint; visible: !(held == "update") }
             Row {
               gap: 8
               fill: width
-              height: 34
+              height: 34 * z
               offset: [0, held == "update" ? ds : 0]
               animate offset: spring(0.62, 1600)
               background: alpha(tint, held == "update" ? downA : bandA)
@@ -678,8 +686,8 @@ face "glasshaus" {
               radius: 0
               align: center
               padding: [10, 0]
-              Icon { name: !linux ? "dn" : updates > 0 ? "up" : "check"; col: onCap; size: 16 }
-              Text { text: !linux ? "Install Linux" : updates > 0 ? "Upgrade ${updates} ${updates == 1 ? "package" : "packages"}" : "Up to date · check"; font: grot; fontSize: 11.5; fontWeight: 700; color: onCap; maxLines: 1 }
+              Icon { name: !linux ? "dn" : updates > 0 ? "up" : "check"; col: onCap; size: 16 * z }
+              Text { text: !linux ? "Install Linux" : updates > 0 ? "Upgrade ${updates} ${updates == 1 ? "package" : "packages"}" : "Up to date · check"; font: grot; fontSize: 11.5 * z; fontWeight: 700; color: onCap; maxLines: 1 }
             }
           }
         }
@@ -779,10 +787,10 @@ face "glasshaus" {
             borderColor: keyWall
             radius: 0
             padding: [14, 12]
-            Text { text: "SESSIONS"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft }
+            Text { text: "SESSIONS"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft }
             Spacer { weight: 1 }
             Text { text: linux ? "Nothing running" : "No Linux yet"; font: grot; fontSize: c * 0.24; fontWeight: 700; color: ink; maxLines: 1 }
-            Text { text: linux ? "Start a session with the Claude Code or the Codex key." : "Install Linux with the key above."; font: grot; fontSize: 11; fontWeight: 500; color: soft; maxLines: 2 }
+            Text { text: linux ? "Start a session with the Claude Code or the Codex key." : "Install Linux with the key above."; font: grot; fontSize: 11 * z; fontWeight: 500; color: soft; maxLines: 2 }
           }
         }
       } else {
@@ -814,19 +822,19 @@ face "glasshaus" {
                 background: alpha(s.kind == "claude" ? cOrange : cTeal, bandA)
                 frost: glass
                 align: center
-                Text { text: s.kind == "claude" ? "Claude" : "Codex"; font: grot; fontSize: 10.5; fontWeight: 700; color: onCap; align: center; maxLines: 1 }
+                Text { text: s.kind == "claude" ? "Claude" : "Codex"; font: grot; fontSize: 10.5 * z; fontWeight: 700; color: onCap; align: center; maxLines: 1 }
               }
               Column {
                 gap: 0
                 weight: 1
                 padding: [9, 0, 6, 0]
-                Text { text: s.title; font: grot; fontSize: 12; fontWeight: 700; color: ink; maxLines: 1 }
-                Text { text: [last(split(s.cwd, "/")), s.model, s.ctx == null ? null : "${round(s.ctx)}% context"].filter(x => x != null && x != "").join(" · "); font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+                Text { text: s.title; font: grot; fontSize: 12 * z; fontWeight: 700; color: ink; maxLines: 1 }
+                Text { text: [last(split(s.cwd, "/")), s.model, s.ctx == null ? null : "${round(s.ctx)}% context"].filter(x => x != null && x != "").join(" · "); font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
               }
               if s.hot { Box { size: 7; background: cOrange } }
-              Text { text: s.note; font: grot; fontSize: 9.5; fontWeight: 600; color: s.hot ? cOrange : soft; padding: [5, 0, 9, 0]; maxLines: 1 }
-              Icon { name: s.run ? "term" : "play"; col: ink; size: 15 }
-              Spacer { width: 10 }
+              Text { text: s.note; font: grot; fontSize: 9.5 * z; fontWeight: 600; color: s.hot ? cOrange : soft; padding: [5, 0, 9, 0]; maxLines: 1 }
+              Icon { name: s.run ? "term" : "play"; col: ink; size: 15 * z }
+              Spacer { width: 10 * z }
             }
           }
         }
@@ -845,9 +853,9 @@ face "glasshaus" {
               borderColor: keyWall
               radius: 0
               padding: [12, 9]
-              Text { text: "NO MORE SESSIONS"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+              Text { text: "NO MORE SESSIONS"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
               if len(strips) < 3 {
-                Text { text: "Your Claude Code and Codex sessions show here. Tap one to open it where it left off."; font: grot; fontSize: 10.5; fontWeight: 500; color: soft; maxLines: 3 }
+                Text { text: "Your Claude Code and Codex sessions show here. Tap one to open it where it left off."; font: grot; fontSize: 10.5 * z; fontWeight: 500; color: soft; maxLines: 3 }
               }
             }
           }
@@ -884,7 +892,7 @@ face "glasshaus" {
   component Rail(no, what, tint) {
     Column {
       width: sideW
-      height: c * min(rowsFit, max(rowsA, rowsB) + 1)
+      height: slim ? availH : c * rowsUsed
       gap: 0
       padding: [gp, gp, 10, gp]
       Column {
@@ -955,19 +963,32 @@ face "glasshaus" {
     padding: [m + screenLeft, screenTop + 8, m + screenRight, 0]
     if !wide { Header { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint } }
     Spacer { weight: 1 }
-    if wide {
+    if slim {
+      Row {
+        gap: 0
+        Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
+        Column {
+          gap: 0
+          height: availH
+          scroll: true
+          PartA { }
+          PartB { }
+          Extra { n: 2; from: 0 }
+        }
+      }
+    } else if wide {
       Row {
         gap: 0
         Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
         Column {
           gap: 0
           PartA { }
-          Extra { n: max(rowsFit - rowsA, 0); from: 0 }
+          Extra { n: rowsUsed - rowsA; from: 0 }
         }
         Column {
           gap: 0
           PartB { }
-          Extra { n: max(rowsFit - rowsB, 0); from: max(rowsFit - rowsA, 0) * 4 }
+          Extra { n: rowsUsed - rowsB; from: (rowsUsed - rowsA) * 4 }
         }
       }
     } else {

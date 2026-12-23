@@ -12,7 +12,7 @@ face "console ops" {
   meta {
     owl: 19
     description: "A starship-bridge console in three pages, in frosted glass of your theme's colours: Arch, Claude Code and Codex sessions and limits; music, notifications and apps; battery, network and switches"
-    version: "2.0.1"
+    version: "2.0.2"
     license: "MIT"
     category: "dev"
   }
@@ -157,7 +157,15 @@ face "console ops" {
   let W = tileWidth ?? 412
   let H = tileHeight ?? 915
   let wide = W > H
-  let sw = wide ? 120 : 80
+  let tight = W < 370
+  let sw = wide ? 120 : tight ? 68 : 80
+  // Sideways on a small screen the page has two columns, not three.
+  let two = wide && W - screenLeft - screenRight < 800
+  // Too low for everything at once: the page scrolls, without the numbers.
+  let low = H - screenTop - screenInset < (two ? 560 : wide ? 395 : 800)
+  let narrow = tight || (wide && W < 1000)
+  // The words' scale: a little less on a narrow phone, more on a tablet.
+  let z = tight ? 0.9 : W >= 760 && H >= 700 ? (wide ? 1.25 : 1.4) : 1
   let bar = 18
   let R = 32
   let ri = 14
@@ -167,6 +175,8 @@ face "console ops" {
   let botH = wide ? 52 : 64
   // The height of every sidebar key.
   let bh = wide ? clamp(floor((H - screenTop - 6 - topH - botH - screenInset - 10 * gp) / 8), 18, 44) : 44
+  // The tall ones at the foot, less tall where the screen is low.
+  let bh2 = clamp((H - screenTop - 6 - topH - botH - screenInset - 10 * gp - 5 * bh) / 3, 44, 2 * bh)
   let eX = sw + 52
 
   let yr = num(fmtTime(now, "yyyy"), 2026)
@@ -227,7 +237,7 @@ face "console ops" {
           Text { text: code; font: antonio; fontSize: 14.5; fontWeight: 500; color: void; align: end }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, -7] }
+      Text { text: upper(name); font: antonio; fontSize: tight ? 22 : 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, tight ? -4 : -7] }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -288,7 +298,7 @@ face "console ops" {
           }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] }
+      if !tight { Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] } }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -314,8 +324,8 @@ face "console ops" {
         background: alpha(tint, gA); frost: fz
         padding: [6, 4, 6, 4]
         Spacer { weight: 1 }
-        Text { text: upper(label); font: antonio; fontSize: 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
-        Text { text: code; font: antonio; fontSize: 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: tight ? 14.5 : 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
+        Text { text: code; font: antonio; fontSize: tight ? 11 : 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
       }
     }
   }
@@ -327,8 +337,8 @@ face "console ops" {
       align: center
       fill: width
       Cap { w: 22; h: 14; c: tint; side: -1 }
-      Text { text: upper(t); font: antonio; fontSize: 19; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
-      Box { weight: 1; height: 14; background: alpha(tint, gA); frost: fz }
+      Text { text: upper(t); font: antonio; fontSize: 19 * z; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
+      Box { weight: 1; height: 14 * z; background: alpha(tint, gA); frost: fz }
       Cap { w: 14; h: 14; c: tint; side: 1 }
     }
   }
@@ -338,8 +348,8 @@ face "console ops" {
     Row {
       gap: 8
       fill: width
-      Text { text: upper(k); font: antonio; fontSize: 14.5; color: txLabel; maxLines: 1; weight: 1 }
-      Text { text: upper(v); font: antonio; fontSize: 15.5; fontWeight: 500; color: vc; maxLines: 1 }
+      Text { text: upper(k); font: antonio; fontSize: 14.5 * z; color: txLabel; maxLines: 1; weight: 1 }
+      Text { text: upper(v); font: antonio; fontSize: 15.5 * z; fontWeight: 500; color: vc; maxLines: 1 }
     }
   }
 
@@ -352,12 +362,12 @@ face "console ops" {
         fill: width
         align: bottom
         gap: 4
-        Text { text: upper(label); font: antonio; fontSize: 14.5; color: txLabel; weight: 1; maxLines: 1 }
-        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: (tight ? 13 : 14.5) * z; color: txLabel; weight: 1; maxLines: 1 }
+        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22 * z; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
       }
       Canvas {
         fill: width
-        height: 10
+        height: 10 * z
         let n = 12
         let sg = (width - (n - 1) * 2) / n
         let lit = pct == null ? 0 : round(clamp(pct, 0, 100) / 100 * n)
@@ -365,7 +375,7 @@ face "console ops" {
           rect(i * (sg + 2), 0, sg, height, fill: alpha(i < lit ? (pct >= 90 ? rose : tint) : off, gA))
         }
       }
-      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5; color: txNote; maxLines: 1 }
+      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5 * z; color: txNote; maxLines: 1 }
     }
   }
 
@@ -378,11 +388,11 @@ face "console ops" {
       Column {
         weight: 1
         gap: 0
-        Text { text: "STARDATE"; font: antonio; fontSize: 14.5; letterSpacing: 2; color: txLabel }
-        Text { text: stardate; font: antonio; fontSize: 24; fontWeight: 500; color: gold }
-        Text { text: upper(fmtTime(now, "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
+        Text { text: "STARDATE"; font: antonio; fontSize: 14.5 * z; letterSpacing: 2; color: txLabel }
+        Text { text: stardate; font: antonio; fontSize: 24 * z; fontWeight: 500; color: gold; maxLines: 1 }
+        Text { text: upper(fmtTime(now, narrow ? "EEE d MMM" : "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
       }
-      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: 60; fontWeight: 400; color: amber; maxLines: 1 }
+      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: (tight || two ? 50 : 60) * z; fontWeight: 400; color: amber; maxLines: 1 }
     }
   }
 
@@ -510,13 +520,13 @@ face "console ops" {
       if !linux {
         Box {
           fill: width
-          height: 34
-          radius: 17
+          height: 34 * z
+          radius: 17 * z
           background: alpha(rose, gA); frost: fz
           align: end
           padding: [14, 0]
           onTap: launcher("linux")
-          Text { text: "LINUX OFFLINE · INSTALL"; font: antonio; fontSize: 16.5; fontWeight: 600; color: void }
+          Text { text: "LINUX OFFLINE · INSTALL"; font: antonio; fontSize: 16.5 * z; fontWeight: 600; color: void }
         }
       } else {
         Row {
@@ -527,10 +537,10 @@ face "console ops" {
             onTap: terminal("bash -l", "arch")
             Column {
               gap: 0
-              width: 86
-              Text { text: lx == null ? "…" : str(lx.pkgs); font: antonio; fontSize: 40; fontWeight: 500; color: amber; maxLines: 1 }
-              Text { text: "PACKAGES"; font: antonio; fontSize: 13.5; letterSpacing: 1; color: txLabel }
-              Text { text: lx == null ? "" : "${lx.explicit} EXPLICIT"; font: antonio; fontSize: 13.5; color: lilac }
+              width: 86 * z
+              Text { text: lx == null ? "…" : str(lx.pkgs); font: antonio; fontSize: 40 * z; fontWeight: 500; color: amber; maxLines: 1 }
+              Text { text: "PACKAGES"; font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: txLabel }
+              Text { text: lx == null ? "" : "${lx.explicit} EXPLICIT"; font: antonio; fontSize: 13.5 * z; color: lilac }
             }
           }
           Column {
@@ -544,13 +554,13 @@ face "console ops" {
         }
         Box {
           fill: width
-          height: 30
-          radius: 15
+          height: 30 * z
+          radius: 15 * z
           background: alpha(updates > 0 ? gold : off, gA); frost: fz
           align: end
           padding: [14, 0]
           onTap: { haptic(); terminal("pacman -Syu", "update") }
-          Text { text: updates > 0 ? "${updates} ${updates == 1 ? "UPDATE" : "UPDATES"} · UPGRADE" : "ALL SYSTEMS NOMINAL · CHECK"; font: antonio; fontSize: 16.5; fontWeight: 600; letterSpacing: 1; color: updates > 0 ? void : periw }
+          Text { text: updates > 0 ? "${updates} ${updates == 1 ? "UPDATE" : "UPDATES"} · UPGRADE" : "ALL SYSTEMS NOMINAL · CHECK"; font: antonio; fontSize: 16.5 * z; fontWeight: 600; letterSpacing: 1; color: updates > 0 ? void : periw }
         }
       }
     }
@@ -571,10 +581,10 @@ face "console ops" {
           onLongPress: launcher("agents")
           Column {
             gap: 0
-            width: 64
-            Text { text: linux ? str(len(sess)) : "—"; font: antonio; fontSize: 34; fontWeight: 500; color: peach }
-            Text { text: "SESSIONS"; font: antonio; fontSize: 13.5; letterSpacing: 1; color: txLabel }
-            Text { text: busy > 0 ? "${busy} ACTIVE" : "STANDBY"; font: antonio; fontSize: 13.5; color: busy > 0 ? gold : txNote }
+            width: 64 * z
+            Text { text: linux ? str(len(sess)) : "—"; font: antonio; fontSize: 34 * z; fontWeight: 500; color: peach }
+            Text { text: "SESSIONS"; font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: txLabel }
+            Text { text: busy > 0 ? "${busy} ACTIVE" : "STANDBY"; font: antonio; fontSize: 13.5 * z; color: busy > 0 ? gold : txNote }
           }
         }
         Meter {
@@ -608,10 +618,10 @@ face "console ops" {
           onLongPress: androidApp("com.openai.chatgpt")
           Column {
             gap: 0
-            width: 64
-            Text { text: gptErr != null ? "—" : upper(gu.plan_type ?? "chatgpt"); font: antonio; fontSize: 22; fontWeight: 500; color: periw; maxLines: 1 }
-            Text { text: "PLAN"; font: antonio; fontSize: 13.5; letterSpacing: 1; color: txLabel }
-            Text { text: "USAGE ↗"; font: antonio; fontSize: 13.5; fontWeight: 600; letterSpacing: 1; color: periw }
+            width: 64 * z
+            Text { text: gptErr != null ? "—" : upper(gu.plan_type ?? "chatgpt"); font: antonio; fontSize: 22 * z; fontWeight: 500; color: periw; maxLines: 1 }
+            Text { text: "PLAN"; font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: txLabel }
+            Text { text: "USAGE ↗"; font: antonio; fontSize: 13.5 * z; fontWeight: 600; letterSpacing: 1; color: periw }
           }
         }
         Meter {
@@ -641,55 +651,55 @@ face "console ops" {
         align: center
         fill: width
         Cap { w: 22; h: 14; c: amber; side: -1 }
-        Text { text: "SESSIONS"; font: antonio; fontSize: 19; fontWeight: 500; letterSpacing: 1; color: amber; maxLines: 1 }
+        Text { text: "SESSIONS"; font: antonio; fontSize: 19 * z; fontWeight: 500; letterSpacing: 1; color: amber; maxLines: 1 }
         Box {
           weight: 1
-          height: 24
-          radius: 12
+          height: 24 * z
+          radius: 12 * z
           background: alpha(peach, gA); frost: fz
           align: end
-          padding: [10, 0]
+          padding: [narrow ? 6 : 10, 0]
           onTap: { haptic(); if claudeCodeAg != null { open(claudeCodeAg.key) } else { launcher("agents") } }
-          Text { text: claudeCodeAg == null ? "GET CLAUDE" : "+ CLAUDE"; font: antonio; fontSize: 14.5; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
+          Text { text: claudeCodeAg == null ? (narrow ? "GET CC" : "GET CLAUDE") : narrow ? "+ CC" : "+ CLAUDE"; font: antonio; fontSize: 14.5 * z; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
         }
         Box {
           weight: 1
-          height: 24
-          radius: 12
+          height: 24 * z
+          radius: 12 * z
           background: alpha(sky, gA); frost: fz
           align: end
-          padding: [10, 0]
+          padding: [narrow ? 6 : 10, 0]
           onTap: { haptic(); if codexAg != null { open(codexAg.key) } else { launcher("agents") } }
-          Text { text: codexAg == null ? "GET CODEX" : xRunning > 0 ? "+ CODEX · ${xRunning}" : "+ CODEX"; font: antonio; fontSize: 14.5; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
+          Text { text: codexAg == null ? (narrow ? "GET CX" : "GET CODEX") : narrow ? "+ CX" : xRunning > 0 ? "+ CODEX · ${xRunning}" : "+ CODEX"; font: antonio; fontSize: 14.5 * z; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
         }
         Cap { w: 14; h: 14; c: amber; side: 1 }
       }
       if len(strips) == 0 {
-        Text { text: linux ? "NO SESSIONS ON RECORD" : "LINUX OFFLINE"; font: antonio; fontSize: 16.5; letterSpacing: 1; color: lilac; padding: [0, 4] }
+        Text { text: linux ? "NO SESSIONS ON RECORD" : "LINUX OFFLINE"; font: antonio; fontSize: 16.5 * z; letterSpacing: 1; color: lilac; padding: [0, 4] }
       } else {
         for s in strips key s.id {
           Row {
             gap: 8
             fill: width
-            height: 37
+            height: 37 * z
             align: center
             onTap: { haptic(); if s.kind == "grok" { terminal("cd ${sh(s.cwd)} && grok -r ${sh(s.id)}", "grok") } else if s.kind == "codex" { terminal("cd ${sh(s.cwd)} && codex resume ${sh(s.id)}", "codex") } else if s.run { terminal("cd ${sh(s.cwd)}", "shell") } else { terminal("cd ${sh(s.cwd)} && claude --resume ${sh(s.id)}", "claude") } }
             onLongPress: launcher("agents")
             Box {
-              width: 42
-              height: 28
-              radius: 14
+              width: 42 * z
+              height: 28 * z
+              radius: 14 * z
               align: center
               background: alpha(s.hot ? (s.kind == "claude" ? peach : s.kind == "codex" ? sky : periw) : off, gA); frost: fz
-              Text { text: s.kind == "claude" ? "CC" : s.kind == "codex" ? "CX" : "GK"; font: antonio; fontSize: 15.5; fontWeight: 600; color: s.hot ? void : (s.kind == "claude" ? peach : s.kind == "codex" ? sky : periw); align: center }
+              Text { text: s.kind == "claude" ? "CC" : s.kind == "codex" ? "CX" : "GK"; font: antonio; fontSize: 15.5 * z; fontWeight: 600; color: s.hot ? void : (s.kind == "claude" ? peach : s.kind == "codex" ? sky : periw); align: center }
             }
             Column {
               gap: 0
               weight: 1
-              Text { text: upper(s.name); font: antonio; fontSize: 16.5; fontWeight: 500; color: amber; maxLines: 1 }
-              Text { text: upper([last(split(s.cwd, "/")), s.model, s.ctx == null ? null : "${round(s.ctx)}% context"].filter(x => x != null && x != "").join(" · ")); font: antonio; fontSize: 12.5; color: txNote; maxLines: 1 }
+              Text { text: upper(s.name); font: antonio; fontSize: 16.5 * z; fontWeight: 500; color: amber; maxLines: 1 }
+              Text { text: upper([last(split(s.cwd, "/")), s.model, s.ctx == null ? null : "${round(s.ctx)}% context"].filter(x => x != null && x != "").join(" · ")); font: antonio; fontSize: 12.5 * z; color: txNote; maxLines: 1 }
             }
-            Text { text: upper(s.note) + (s.run ? "  ›_" : "  ▶"); font: antonio; fontSize: 13.5; fontWeight: 500; color: s.hot ? gold : txNote; maxLines: 1 }
+            Text { text: upper(s.note) + (s.run ? "  ›_" : "  ▶"); font: antonio; fontSize: 13.5 * z; fontWeight: 500; color: s.hot ? gold : txNote; maxLines: 1 }
           }
         }
       }
@@ -704,37 +714,46 @@ face "console ops" {
         Column {
           weight: 1
           fill: height
-          scroll: true
+          scroll: low
           gap: 8
           Clock { }
           Arch { }
+          if !low { Cascade { salt: 7; weight: 1; fill: width } }
         }
         Column {
           weight: 1
           fill: height
-          scroll: true
+          scroll: low
           gap: 8
           ClaudeBlock { }
           GptBlock { }
+          if two {
+            Sessions { }
+          }
+          if !low { Cascade { salt: 8; weight: 1; fill: width } }
         }
-        Column {
-          weight: 1
-          fill: height
-          gap: 8
-          Sessions { }
-          Cascade { salt: 2; weight: 1; fill: width }
+        if !two {
+          Column {
+            weight: 1
+            fill: height
+            scroll: low
+            gap: 8
+            Sessions { }
+            if !low { Cascade { salt: 2; weight: 1; fill: width } }
+          }
         }
       }
     } else {
       Column {
         fill: true
+        scroll: low
         gap: 10
         Clock { }
         Arch { }
         ClaudeBlock { }
         GptBlock { }
         Sessions { }
-        Cascade { salt: 1; weight: 1; fill: width }
+        if !low { Cascade { salt: 1; weight: 1; fill: width } }
       }
     }
   }
@@ -762,10 +781,10 @@ face "console ops" {
         Box { onTap: { haptic(); launcher("store") }; Side { label: "store"; code: "01-02"; tint: lilac; h: bh } }
         Box { onTap: { haptic(); run("omarchy-files") }; Side { label: "files"; code: "01-03"; tint: gold; h: bh } }
         Box { onTap: { haptic(); launcher("agents") }; Side { label: "agents"; code: "01-04"; tint: lilac; h: bh } }
-        Box { onTap: { haptic(); androidApp("com.anthropic.claude") }; Side { label: "claude"; code: "01-05"; tint: peach; h: 2 * bh } }
-        Box { onTap: { haptic(); androidApp("com.openai.chatgpt") }; Side { label: "chatgpt"; code: "01-06"; tint: periw; h: 2 * bh } }
+        Box { onTap: { haptic(); androidApp("com.anthropic.claude") }; Side { label: "claude"; code: "01-05"; tint: peach; h: bh2 } }
+        Box { onTap: { haptic(); androidApp("com.openai.chatgpt") }; Side { label: "chatgpt"; code: "01-06"; tint: periw; h: bh2 } }
         // The herdr app, found in the drawer by its name; a plain shell where there's none.
-        Box { onTap: { haptic(); if herdrApp != null { open(herdrApp.key) } else { terminal("bash -l", "arch") } }; Side { label: "herdr"; code: "01-07"; tint: amber; h: 2 * bh } }
+        Box { onTap: { haptic(); if herdrApp != null { open(herdrApp.key) } else { terminal("bash -l", "arch") } }; Side { label: "herdr"; code: "01-07"; tint: amber; h: bh2 } }
         Column { width: sw; weight: 1; background: alpha(tan, gA); frost: fz }
         Box { width: sw; height: bh; background: alpha(violet, gA); frost: fz; onTap: { haptic(); androidApp("com.google.android.dialer") } }
       }

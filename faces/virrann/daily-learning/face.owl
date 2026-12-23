@@ -1,5 +1,5 @@
 face "Daily learning" {
-  meta { owl: 18; description: "Published daily word and a daily selection of sourced college math problems"; version: "4.1.2"; license: "MIT"; category: "productivity" }
+  meta { owl: 18; description: "Published daily word and a daily selection of sourced college math problems"; version: "4.1.3"; license: "MIT"; category: "productivity" }
   page: 0
   padding: 0
   background: linear(0, 0, 1, 1, [background, mix(background, blue, 0.12), background])
@@ -115,6 +115,9 @@ console.log(JSON.stringify({word,problem}));
   let word = data.word
   let problem = data.problem
   on date { problemOffset = 0 }
+  // Sideways: the word on the left, the problem on the right.
+  let two = (tileWidth ?? 400) >= 600 && (tileWidth ?? 400) > (tileHeight ?? 900)
+  let mathW = two ? (tileWidth - 58) / 2 - 42 : tileWidth - 72
   Column {
     fill: true
     gap: 14
@@ -124,60 +127,67 @@ console.log(JSON.stringify({word,problem}));
         fill: width
         scroll: true
         gap: 18
-        Text { text: "DAILY / LEARNING"; fontSize: 12; letterSpacing: 3; color: accent }
-        Text { text: fmtTime(now, "EEEE, d MMMM"); fontSize: 23; font: serif }
-        Column {
-          fill: width
-          gap: 12
-          padding: 20
-          background: alpha(surface, 0.85)
-          border: 1
-          borderColor: alpha(accent, 0.3)
-          radius: 20
-          Text { text: "01   WORD OF THE DAY"; fontSize: 11; letterSpacing: 2; color: accent }
-          Text { text: word.title ?? "Fetching today's word…"; font: serif; fontSize: 32 }
-          Text { text: word.body ?? "Connect to the internet to load the publisher's word."; fontSize: 16 }
-          Text { text: "Merriam-Webster · ${word.published ?? "loading"}"; fontSize: 11; color: muted }
-          if word.error { Text { text: word.error; fontSize: 12; color: yellow } }
-          Button { text: "Word entry in browser ↗"; onTap: url(word.url ?? "https://www.merriam-webster.com/word-of-the-day") }
-        }
-        Column {
-          fill: width
-          gap: 14
-          padding: 20
-          background: alpha(surface, 0.85)
-          border: 1
-          borderColor: alpha(blue, 0.35)
-          radius: 20
-          Row {
+        Grid {
+          columns: two ? 2 : 1
+          gap: 18
+          Column {
+            gap: 18
+            Text { text: "DAILY / LEARNING"; fontSize: 12; letterSpacing: 3; color: accent }
+            Text { text: fmtTime(now, "EEEE, d MMMM"); fontSize: 23; font: serif }
+            Column {
+              fill: width
+              gap: 12
+              padding: 20
+              background: alpha(surface, 0.85)
+              border: 1
+              borderColor: alpha(accent, 0.3)
+              radius: 20
+              Text { text: "01   WORD OF THE DAY"; fontSize: 11; letterSpacing: 2; color: accent }
+              Text { text: word.title ?? "Fetching today's word…"; font: serif; fontSize: 32 }
+              Text { text: word.body ?? "Connect to the internet to load the publisher's word."; fontSize: 16 }
+              Text { text: "Merriam-Webster · ${word.published ?? "loading"}"; fontSize: 11; color: muted }
+              if word.error { Text { text: word.error; fontSize: 12; color: yellow } }
+              Button { text: "Word entry in browser ↗"; onTap: url(word.url ?? "https://www.merriam-webster.com/word-of-the-day") }
+            }
+          }
+          Column {
             fill: width
-            align: center
-            Text { text: "02   DAILY MATH SELECTION"; fontSize: 11; letterSpacing: 2; color: blue; weight: 1 }
-            Box {
-              width: 32
-              height: 32
+            gap: 14
+            padding: 20
+            background: alpha(surface, 0.85)
+            border: 1
+            borderColor: alpha(blue, 0.35)
+            radius: 20
+            Row {
+              fill: width
               align: center
-              radius: 16
-              onTap: problemOffset = problemOffset + 1
-              Text { text: "↻"; fontSize: 22; color: blue; align: center }
+              Text { text: "02   DAILY MATH SELECTION"; fontSize: 11; letterSpacing: 2; color: blue; weight: 1 }
+              Box {
+                width: 32
+                height: 32
+                align: center
+                radius: 16
+                onTap: problemOffset = problemOffset + 1
+                Text { text: "↻"; fontSize: 22; color: blue; align: center }
+              }
             }
-          }
-          Text { text: problem.topic ?? "Fetching…"; fontSize: 13; color: accent }
-          if !problem.parts { Text { text: "Preparing typeset problem…"; fontSize: 16 } }
-          for part in problem.parts ?? [] {
-            if part.image {
-              Image { src: part.image; width: min(part.width, tileWidth - 72); height: part.height * min(1, (tileWidth - 72) / part.width); fit: contain; label: part.tex; tint: foreground; radius: 6 }
-            } else {
-              Text { text: part.text; fontSize: part.title ? 21 : 16; font: serif }
+            Text { text: problem.topic ?? "Fetching…"; fontSize: 13; color: accent }
+            if !problem.parts { Text { text: "Preparing typeset problem…"; fontSize: 16 } }
+            for part in problem.parts ?? [] {
+              if part.image {
+                Image { src: part.image; width: min(part.width, mathW); height: part.height * min(1, mathW / part.width); fit: contain; label: part.tex; tint: foreground; radius: 6 }
+              } else {
+                Text { text: part.text; fontSize: part.title ? 21 : 16; font: serif }
+              }
             }
+            for picture in problem.images ?? [] {
+              Image { src: picture; fill: width; height: 240; fit: contain; label: "Original problem diagram"; background: #ffffff; radius: 8 }
+            }
+            Text { text: "By ${problem.author ?? "…"} · Mathematics Stack Exchange\n${problem.license ?? ""} · selected ${problem.checked ?? "…"}"; fontSize: 11; color: muted }
+            Text { text: "Equations typeset locally with MathJax."; fontSize: 12; color: muted }
+            if problem.error { Text { text: problem.error; fontSize: 12; color: yellow } }
+            Button { text: "Solution in browser ↗"; onTap: url(problem.url ?? "https://math.stackexchange.com/") }
           }
-          for picture in problem.images ?? [] {
-            Image { src: picture; fill: width; height: 240; fit: contain; label: "Original problem diagram"; background: #ffffff; radius: 8 }
-          }
-          Text { text: "By ${problem.author ?? "…"} · Mathematics Stack Exchange\n${problem.license ?? ""} · selected ${problem.checked ?? "…"}"; fontSize: 11; color: muted }
-          Text { text: "Equations typeset locally with MathJax."; fontSize: 12; color: muted }
-          if problem.error { Text { text: problem.error; fontSize: 12; color: yellow } }
-          Button { text: "Solution in browser ↗"; onTap: url(problem.url ?? "https://math.stackexchange.com/") }
         }
         Button { text: "Refresh from websites"; onTap: reload = reload + 1 }
         Text { text: "Published content · saved locally for offline reading\nMath is selected daily from the archive."; fontSize: 11; color: muted; align: center }

@@ -1,7 +1,7 @@
 face "dash" {
   // A Material 3 daily dash after Noctalia and DankMaterialShell: tonal cards in the theme's colors.
 
-  meta { owl: 11; description: "A Material 3 daily dash: clock and week, weather, quick tiles, media, phone stats and notifications on tonal cards"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 11; description: "A Material 3 daily dash: clock and week, weather, quick tiles, media, phone stats and notifications on tonal cards"; version: "1.0.1"; license: "MIT"; category: "productivity" }
   requires { pacman: ["btop"] }
 
   padding: 0
@@ -41,7 +41,9 @@ face "dash" {
   let playing = m.available && m.title != null
   let mem = sys.memory.total ? sys.memory.used / sys.memory.total : 0
   let disk = sys.storage.total ? sys.storage.used / sys.storage.total : 0
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // Two columns when wider than tall, and on an unfolded phone, which is about square.
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1) || ((tileWidth ?? 0) >= 600 && (tileHeight ?? 0) < 1000)
+  let slim = (wide ? ((tileWidth ?? 400) - 44) / 2 : (tileWidth ?? 400) - 32) < 340
 
   component Ic(g, sz = 22, tint = foreground) {
     Text { text: g; font: mi; fontSize: sz; color: tint; maxLines: 1; align: center }
@@ -174,6 +176,23 @@ face "dash" {
     }
   }
 
+  component MediaKeys() {
+    Row {
+      gap: 14
+      align: center
+      Box { size: 40; align: center; onTap: media("previous"); Ic { g: ""; sz: 26 } }
+      Box {
+        size: 46
+        align: center
+        background: primary
+        radius: 16
+        onTap: media("toggle")
+        Ic { g: m.playing ? "" : ""; sz: 26; tint: onPrimary }
+      }
+      Box { size: 40; align: center; onTap: media("next"); Ic { g: ""; sz: 26 } }
+    }
+  }
+
   component Media() {
     if playing {
       Column {
@@ -201,16 +220,11 @@ face "dash" {
             Text { text: m.title; font: inter; fontSize: 15; fontWeight: 600; maxLines: 1 }
             Text { text: m.artist ?? m.app ?? ""; font: inter; fontSize: 12; color: muted; maxLines: 1 }
           }
-          Box { size: 40; align: center; onTap: media("previous"); Ic { g: ""; sz: 26 } }
-          Box {
-            size: 46
-            align: center
-            background: primary
-            radius: 16
-            onTap: media("toggle")
-            Ic { g: m.playing ? "" : ""; sz: 26; tint: onPrimary }
-          }
-          Box { size: 40; align: center; onTap: media("next"); Ic { g: ""; sz: 26 } }
+          if !slim { MediaKeys { } }
+        }
+        // In a narrow card the keys take a row of their own, so the title keeps its room.
+        if slim {
+          Row { fill: width; justify: center; MediaKeys { } }
         }
         if m.duration {
           Progress { value: m.position ?? 0; max: m.duration; color: primary; track: alpha(primary, 0.18); height: 4 }
@@ -330,6 +344,7 @@ face "dash" {
   if wide {
     Row {
       gap: 12
+      align: top
       fill: true
       padding: [16, 12]
       Column {

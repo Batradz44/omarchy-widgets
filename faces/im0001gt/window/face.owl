@@ -7,7 +7,7 @@ face "window" {
   meta {
     owl: 13
     description: "The time, five days of weather, and a sky for this hour. On a wide screen each bar is that day's low and high, on one scale shared by all five days."
-    version: "1.6"
+    version: "1.6.1"
     license: "MIT"
     category: "home"
   }
@@ -59,7 +59,9 @@ face "window" {
   let windU = imperial ? "mph" : "km/h"
   let windDir = lower(cur.winddir16Point ?? "")
   let humid = cur.humidity ?? ""
-  let fold = (tileWidth ?? 0) >= 600
+  // A phone held sideways: the clock and the outlook as on a small phone, with the sky beside them.
+  let lying = (tileHeight ?? 900) < 520 && (tileWidth ?? 0) > (tileHeight ?? 900)
+  let fold = (tileWidth ?? 0) >= 600 && !lying
   let short = (tileHeight ?? 900) < 520
   let clockSize = short ? 36 : fold ? 68 : 56
   let glass = alpha(surface, 0.92)
@@ -375,9 +377,19 @@ face "window" {
     fill: true
     gap: 14
     padding: fold ? [22, 14, 22, 8] : [16, 12, 16, 8]
-    Mast { }
-    Outlook { }
-    Window { weight: 1 }
+    if lying {
+      Row {
+        weight: 1
+        gap: 16
+        align: top
+        Column { weight: 1; fill: height; scroll: true; gap: 12; Mast { }  Outlook { } }
+        Column { weight: 1.4; fill: height; Window { weight: 1 } }
+      }
+    } else {
+      Mast { }
+      Outlook { }
+      Window { weight: 1 }
+    }
     Spacer { height: screenInset }
   }
 }

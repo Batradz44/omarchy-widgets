@@ -1,5 +1,5 @@
 face "christmas tree" {
-  meta { owl: 19; description: "A fullscreen Christmas night: a tree hung with Tux and omarchy-logo baubles, twinkling lights, snow and a live countdown to christmas"; version: "1.0"; license: "MIT"; category: "fun" }
+  meta { owl: 19; description: "A fullscreen Christmas night: a tree hung with Tux and omarchy-logo baubles, twinkling lights, snow and a live countdown to christmas"; version: "1.0.1"; license: "MIT"; category: "fun" }
   statusBar: false
   padding: 0
   edge: true               // it runs under the navigation bar too
@@ -27,6 +27,9 @@ face "christmas tree" {
   // Turned on its side the phone is too low for the tree above the countdown: the tree
   // moves to the left at the full height and the countdown stands beside it.
   let land = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // The countdown stays on one line, and is larger on a big screen.
+  let grow = min(tileWidth ?? 400, tileHeight ?? 900) >= 600 ? 1.5 : 1
+  let room = land ? (tileWidth ?? 0) * 0.5 - 16 : (tileWidth ?? 400) - 32
   let lights = [red, green, yellow, blue, magenta, cyan, orange, accent]
 
   // Tux in a santa hat: one letter per art pixel, "." empty.
@@ -90,8 +93,11 @@ face "christmas tree" {
       let tB = land ? height - bottom - 56 : height - 182
       let tH = tB - tA
       // The baubles shrink with a short tree, so they don't hang over each other.
-      let k = clamp(tH / 420, 0.55, 1)
-      let tW = min(width * 0.4, 118)
+      // On a tablet or an unfolded phone the tree is as broad as its height asks for, and all on it grows along.
+      let big = min(width, height) >= 600
+      let tW = big ? min(width * 0.4, tH * 0.36) : min(width * 0.4, 118)
+      let g = big ? max(1, tW / 118 * 0.75) : 1
+      let k = big ? g : clamp(tH / 420, 0.55, 1)
       let groundY = tB + 32
 
       // Stars in the sky, twinkling.
@@ -102,14 +108,17 @@ face "christmas tree" {
       // A star on top, pulsing.
       let starX = cx
       let starY = tA - 20
-      circle(starX, starY, 30 + sin(time * 2) * 4, fill: alpha(yellow, 0.22))
-      circle(starX, starY, 19 + sin(time * 2) * 3, fill: alpha(yellow, 0.3))
-      for k in range(5) {
-        rotate(k * 72, starX, starY) {
-          path([{ x: starX, y: starY - 16 }, { x: starX - 5.5, y: starY + 4 }, { x: starX + 5.5, y: starY + 4 }], closed: true, fill: yellow)
+      let sg = land ? 1 : min(g, 1.3)
+      scale(sg, sg, starX, tA) {
+        circle(starX, starY, 30 + sin(time * 2) * 4, fill: alpha(yellow, 0.22))
+        circle(starX, starY, 19 + sin(time * 2) * 3, fill: alpha(yellow, 0.3))
+        for k in range(5) {
+          rotate(k * 72, starX, starY) {
+            path([{ x: starX, y: starY - 16 }, { x: starX - 5.5, y: starY + 4 }, { x: starX + 5.5, y: starY + 4 }], closed: true, fill: yellow)
+          }
         }
+        circle(starX, starY, 4, fill: yellow)
       }
-      circle(starX, starY, 4, fill: yellow)
 
       // Five tiers of branches as trapezoids, darker as they go down, snow settled on them.
       for i in range(5) {
@@ -125,15 +134,15 @@ face "christmas tree" {
       }
 
       // Trunk, snowy ground and presents.
-      rect(cx - 11, tB - 4, 22, 30, radius: 2, fill: mix(orange, color0, 0.25))
+      rect(cx - 11 * g, tB - 4, 22 * g, 30, radius: 2, fill: mix(orange, color0, 0.25))
       rect(0, groundY, width, height - groundY, fill: alpha(foreground, 0.08))
       for i in range(10) {
         circle(hash(i, 51) * width, groundY + hash(i, 52) * (height - groundY) * 0.6, 6 + hash(i, 53) * 8, fill: alpha(foreground, 0.05))
       }
       for i in range(4) {
         let px = cx + [-0.6, -0.2, 0.24, 0.62][i] * tW
-        let pw = 18 + hash(i, 41) * 12
-        let ph = 13 + hash(i, 42) * 10
+        let pw = (18 + hash(i, 41) * 12) * g
+        let ph = (13 + hash(i, 42) * 10) * g
         let py = groundY - ph
         rect(px - pw / 2, py, pw, ph, radius: 2, fill: lights[i % 8])
         rect(px - 1.5, py, 3, ph, fill: alpha(foreground, 0.85))
@@ -156,8 +165,8 @@ face "christmas tree" {
         let ly = tA + tH * t + 5
         let c = lights[i % 8]
         let on = sin(time * 2.5 + i * 1.7) > -0.4
-        circle(lx, ly, 4.5, fill: alpha(c, on ? 0.3 : 0.05))
-        circle(lx, ly, 2.2, fill: on ? c : alpha(c, 0.3))
+        circle(lx, ly, 4.5 * g, fill: alpha(c, on ? 0.3 : 0.05))
+        circle(lx, ly, 2.2 * g, fill: on ? c : alpha(c, 0.3))
       }
 
       // Baubles: tux and the omarchy mark, swaying on their threads.
@@ -201,7 +210,7 @@ face "christmas tree" {
       Text {
         text: isXmas ? "merry christmas!" : "${days}d ${pad(hh, 2, "0")}:${pad(mm, 2, "0")}:${pad(ss, 2, "0")}"
         font: mono
-        fontSize: isXmas ? 40 : 44
+        fontSize: isXmas ? min(40 * grow, room / 9.4) : min(44 * grow, room / 8.2)
         color: isXmas ? green : soon ? accent : foreground
         align: center
       }

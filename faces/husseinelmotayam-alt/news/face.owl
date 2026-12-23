@@ -1,6 +1,6 @@
 face "news" {
   page: 0
-  meta { owl: 11; description: "Google News as a page of its own: headlines with pictures, the whole story with its pictures in a reader, and settings for sections, keywords, sources and refresh"; version: "1.1"; license: "MIT"; category: "news" }
+  meta { owl: 11; description: "Google News as a page of its own: headlines with pictures, the whole story with its pictures in a reader, and settings for sections, keywords, sources and refresh"; version: "1.1.1"; license: "MIT"; category: "news" }
   requires { pacman: ["python", "python-lxml", "python-readability-lxml"] }
 
   // The face carries its own fetcher: the helper below is written to ~/.cache/news/owl-news on the first
@@ -796,8 +796,11 @@ main()
   let spinning = busy == "yes" || num(ack, 0) < sent || (fetch.fetching == true && now - (fetch.since ?? 0) < 180)
 
   // Unfolded or on its side: stories in two columns, no lead story.
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
-  let sw = screenWidth ?? tileWidth ?? 360
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1) || (tileWidth ?? 0) >= 600
+  let sw = tileWidth ?? screenWidth ?? 360
+  // The reader and the settings keep a line's length that reads well: the rest of a wide screen is margin.
+  let marginX = max(4, (sw - 720) / 2)
+  let pw = min(sw, 720)
 
   // The story the reader shows: from the feed, or one of a story's related ones.
   let story = all.find(i => i.id == openId)
@@ -1000,8 +1003,9 @@ main()
     } else if wide {
       Grid {
         lazy: true
+        fill: width
         weight: 1
-        columns: 2
+        columns: (tileWidth ?? 0) >= 1000 ? 3 : 2
         gap: 0
         padding: [4, 0]
         // 16 dp each side of a story: room between the columns, so a headline doesn't run into the
@@ -1049,7 +1053,7 @@ main()
         gap: 6
         Box {
           fill: width
-          height: (sw - 24) * (b.ratio ?? 0.62)
+          height: (pw - 24) * (b.ratio ?? 0.62)
           radius: 8 * corners
           clip: true
           background: surface
@@ -1066,7 +1070,7 @@ main()
     Column {
       scroll: true
       gap: 14
-      padding: [4, 8]
+      padding: [marginX, 8]
       let lead = a.lead ?? story.img
       let source = a.source ?? story.source ?? ""
       let when = a.time ?? story.time
@@ -1213,7 +1217,7 @@ main()
         visible: edOpen
         onDismiss: edOpen = false
         // As wide as the field: the screen less the settings' padding.
-        width: (screenWidth ?? 360) - 8
+        width: (tileWidth ?? screenWidth ?? 360) - 2 * marginX
         gap: 4
         Column {
           gap: 0
@@ -1221,7 +1225,7 @@ main()
           Input { placeholder: "search ${len(editions)} editions…"; padding: [14, 4]; onChange: edFilter = value }
           Column {
             lazy: true
-            height: clamp((screenHeight ?? 700) * 0.5, 200, 460)
+            height: clamp((tileHeight ?? screenHeight ?? 700) * 0.5, 200, 460)
             fill: width
             gap: 0
             for e in edShown key e.code {
@@ -1251,7 +1255,7 @@ main()
     Column {
       scroll: true
       gap: 10
-      padding: [4, 8]
+      padding: [marginX, 8]
       Text {
         text: spinning ? "Updating the stories…" : "Changes apply at once and sync to your other devices."
         style: small

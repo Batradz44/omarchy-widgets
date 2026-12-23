@@ -5,7 +5,7 @@ face "music notification" {
   meta {
     owl: 25
     description: "Full-screen media player, volume & output controls, and interactive notification manager with inline reply, snooze, and app filters"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "productivity"
   }
@@ -63,7 +63,9 @@ face "music notification" {
   // When "snooze 1h" expires.
   state snoozedUntil = 0 persist
 
-  let twoCol = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // Side by side when wider than tall, and on an unfolded phone, which is about square.
+  let twoCol = (tileWidth ?? 0) > (tileHeight ?? 1) || ((tileWidth ?? 0) >= 600 && (tileHeight ?? 0) < 1000)
+  let slim = (twoCol ? ((tileWidth ?? 400) - 46) / 2 : (tileWidth ?? 400) - 28) < 330
   let cardFrost = tileFrost > 0 ? tileFrost : 24
   let cardBg = linear(0, 0, 1, 1, [alpha(mix(background, surface, 0.45), 0.92), alpha(background, 0.88)])
   let pillBg = alpha(background, 0.88)
@@ -833,7 +835,7 @@ face "music notification" {
           } else {
             Image { src: icBell; size: 18; tint: accent }
           }
-          Text { text: "notifications"; fontSize: full ? 20 : 18; bold: true; color: accent; maxLines: 1 }
+          Text { text: "notifications"; fontSize: full ? 20 : slim ? 14 : 18; bold: true; color: accent; maxLines: 1 }
           if len(notifList) > 0 {
             Text {
               text: "${len(notifList)}"
@@ -896,8 +898,8 @@ face "music notification" {
                 dismissed = dismissed + notifList.filter(i => i.clearable).map(i => {k: i.key, t: now})
                 notification("clear")
               }
-              Image { src: icTrash; size: 13; tint: background }
-              Text { text: full ? "clear all" : "clear"; style: small; bold: true; color: background; maxLines: 1 }
+              Image { src: icTrash; size: 13; tint: background; label: "clear" }
+              if full || !slim { Text { text: full ? "clear all" : "clear"; style: small; bold: true; color: background; maxLines: 1 } }
             }
           }
           if !full && !twoCol {

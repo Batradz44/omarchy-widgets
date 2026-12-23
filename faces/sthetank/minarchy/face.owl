@@ -1,7 +1,7 @@
 face "minarchy" {
   // Distraction-free home page inspired by Olauncher. Heavily edited version based on minimal by Simon Schubert.
 
-  meta { owl: 14; description: "Olauncher-inspired minimalist home page (based on minimal by Simon Schubert) with a customizable text app list, custom app renaming & emojis, settings sheet, and 20 languages"; version: "1.4.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 14; description: "Olauncher-inspired minimalist home page (based on minimal by Simon Schubert) with a customizable text app list, custom app renaming & emojis, settings sheet, and 20 languages"; version: "1.4.2"; license: "MIT"; category: "productivity" }
   requires { pacman: ["ttf-jetbrains-mono"] }
 
   state showStatusBar = false persist
@@ -137,16 +137,19 @@ face "minarchy" {
   let appSpacingPad = appSpacing == "Compact" ? 4 : (appSpacing == "Spacious" ? 14 : (appSpacing == "Extra Spacious" ? 20 : 8))
   let spacingLabel = appSpacing == "Compact" ? t[40] : (appSpacing == "Spacious" ? t[42] : (appSpacing == "Extra Spacious" ? t[43] : t[41]))
   let appWeight = boldFont ? 700 : 400
-  let appSize = round(26 * textSize)
+  // Bigger words where there's a tablet's room for them.
+  let big = min(tileWidth ?? 360, tileHeight ?? 800) >= 700 ? 1.4 : 1
+  let narrow = (tileWidth ?? 360) < (wide ? 700 : 350)
+  let appSize = round(26 * textSize * big)
   let clockText = (clockFormat == "24-hour" ? fmtTime(now, "HH:mm", null, localeArg) : (clockFormat == "12-hour" ? fmtTime(now, "h:mm", null, localeArg) : fmtTime(now, "h:mm a", null, localeArg))) ?? "00:00"
   let cjkClockExtra = clockFormat != "24-hour" && clockFormat != "12-hour" && contains(["zh", "ja", "ko"], activeLang) ? 2 : 0
   let clockUnits = max(5, len(clockText) + cjkClockExtra)
-  let clockSize = min(round(76 * textSize), floor(clockRoom / (clockUnits * 0.64)))
+  let clockSize = min(round(76 * textSize * big), floor(clockRoom / (clockUnits * 0.64)))
   let subLine = (showDate ? fmtTime(now, "EEE, d MMM", null, localeArg) : "") + (showDate && showBattery && bat != null ? ", " : "") + (showBattery && bat != null ? "${bat.level}%" : "")
   let headerVisible = showHeader && (showTime || subLine != "")
-  let headerH = headerVisible ? (showTime ? round(clockSize * 1.32) : 0) + (subLine != "" ? round(20 * textSize) : 0) + 12 : 0
+  let headerH = headerVisible ? (showTime ? round(clockSize * 1.32) : 0) + (subLine != "" ? round(20 * textSize * big) : 0) + 12 : 0
   let availH = max(120, (tileHeight ?? 800) - (screenInset ?? 0) - (wide ? 128 : 184 + headerH))
-  let slotsH = len(activeSlots) * (round(34 * textSize) + (appSpacingPad * 2))
+  let slotsH = len(activeSlots) * (round(34 * textSize * big) + (appSpacingPad * 2))
   let maxScroll = max(0, slotsH - availH)
   let needsScroll = maxScroll > 16
   let curY = clamp(scrollY, 0, maxScroll)
@@ -186,7 +189,7 @@ face "minarchy" {
         Text {
           text: subLine
           font: activeFont
-          fontSize: round(15 * textSize)
+          fontSize: round(15 * textSize * big)
           fontWeight: appWeight
           color: alpha(foreground, 0.9)
           maxLines: 1
@@ -297,14 +300,16 @@ face "minarchy" {
   component BottomBar() {
     Row {
       fill: width
+      gap: narrow ? 2 : 8
       align: center
-      Text { text: t[1]; font: activeFont; fontSize: 13; letterSpacing: 2; color: alpha(foreground, 0.45); padding: [6, 12]; onTap: launcher("drawer") }
+      Text { text: t[1]; font: activeFont; fontSize: 13 * big; maxLines: 1; letterSpacing: narrow ? 0.5 : 2; color: alpha(foreground, 0.45); padding: [6, 12]; onTap: launcher("drawer") }
       Spacer { weight: 1 }
       Text {
         text: t[2]
+        maxLines: 1
         font: activeFont
-        fontSize: 13
-        letterSpacing: 2
+        fontSize: 13 * big
+        letterSpacing: narrow ? 0.5 : 2
         color: alpha(foreground, 0.45)
         padding: [6, 12]
         onTap: {
@@ -317,9 +322,10 @@ face "minarchy" {
         Spacer { weight: 1 }
         Text {
           text: t[3]
+          maxLines: 1
           font: activeFont
-          fontSize: 13
-          letterSpacing: 2
+          fontSize: 13 * big
+          letterSpacing: narrow ? 0.5 : 2
           color: alpha(foreground, 0.45)
           padding: [6, 12]
           onTap: {

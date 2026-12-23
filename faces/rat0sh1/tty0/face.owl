@@ -5,7 +5,7 @@ face "tty0" {
   meta {
     owl: 13
     description: "An Arch Linux dashboard styled as a tmux session: panes and a status bar"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "system"
   }
@@ -122,11 +122,18 @@ face "tty0" {
 
   let cardBg = alpha(surface, 0.45)
   let cardBorder = alpha(border, 0.4)
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let W = tileWidth ?? 400
+  let H = tileHeight ?? 900
+  // Two columns of panes sideways and on a foldable
+  let wide = W > H || W >= 600 && H < W * 1.4
+  // Too short for every pane: they scroll, without the one that only looks like a shell
+  let short = wide ? H < 600 : H < 860
 
   let bg = alpha(background, 0.88)
   let dim = alpha(foreground, 0.55)
-  let fs = 14
+  // Larger type on a big screen
+  let fs = W < 600 ? 14 : round(clamp(wide ? min(W / 60, H / 44) : H / 66, 14, 19))
+  let sfs = W < 380 ? 10.5 : W < 500 ? 12 : fs
   let barBg = green
 
   background: alpha(background, 0.94)
@@ -153,9 +160,9 @@ face "tty0" {
       gap: 6
       align: center
       fill: width
-      Text { text: label; font: font; fontSize: fs; color: dim; width: 40 }
+      Text { text: label; font: font; fontSize: fs; color: dim; width: 40 * fs / 14 }
       Progress { value: pct; color: hot ? red : accent; track: alpha(foreground, 0.12); height: 4; radius: 0; weight: 1 }
-      Text { text: shown; font: font; fontSize: fs; color: foreground; width: 120; align: end; maxLines: 1 }
+      Text { text: shown; font: font; fontSize: fs; color: foreground; width: 120 * fs / 14; align: end; maxLines: 1 }
     }
   }
 
@@ -175,15 +182,15 @@ face "tty0" {
       fill: width
       background: barBg
       padding: [8, 5]
-      gap: 10
-      Text { text: "[0]"; font: font; fontSize: fs; color: background; bold: true }
-      Text { text: " 0:home* "; font: font; fontSize: fs; color: green; bold: true; background: background; onTap: launcher("drawer") }
-      Text { text: "1:btop"; font: font; fontSize: fs; color: background; onTap: terminal("btop", "btop") }
-      Text { text: "2:agent"; font: font; fontSize: fs; color: background; onTap: { haptic(); if ag.default != null { open(ag.default.key) } else { launcher("agents") } } }
-      Text { text: "3:style"; font: font; fontSize: fs; color: background; onTap: launcher("style") }
-      Text { text: modes.torch ? "4:torch!" : "4:torch"; font: font; fontSize: fs; color: background; bold: modes.torch; onTap: { haptic(); torch("toggle") } }
+      gap: W < 500 ? 4 : 10
+      Text { visible: W >= 380; text: "[0]"; font: font; fontSize: sfs; color: background; bold: true }
+      Text { text: " 0:home* "; font: font; fontSize: sfs; color: green; bold: true; background: background; onTap: launcher("drawer") }
+      Text { text: "1:btop"; font: font; fontSize: sfs; color: background; onTap: terminal("btop", "btop") }
+      Text { text: "2:agent"; font: font; fontSize: sfs; color: background; onTap: { haptic(); if ag.default != null { open(ag.default.key) } else { launcher("agents") } } }
+      Text { text: "3:style"; font: font; fontSize: sfs; color: background; onTap: launcher("style") }
+      Text { text: modes.torch ? "4:torch!" : "4:torch"; font: font; fontSize: sfs; color: background; bold: modes.torch; onTap: { haptic(); torch("toggle") } }
       Spacer { weight: 1 }
-      Text { text: "${bat.level}%${bat.charging ? "+" : ""} ${fmtTime(now, "HH:mm")}"; font: font; fontSize: fs; color: background; maxLines: 1 }
+      Text { text: (W < 380 ? "" : "${bat.level}%${bat.charging ? "+" : ""}" + " ") + fmtTime(now, "HH:mm"); font: font; fontSize: sfs; color: background; maxLines: 1 }
     }
   }
 
@@ -273,7 +280,7 @@ face "tty0" {
         Row {
           gap: 8
           fill: width
-          Text { text: e.allDay ? "all day" : lower(fmtTime(e.t, "h:mm a")); font: font; fontSize: fs; color: accent; width: 84 }
+          Text { text: e.allDay ? "all day" : lower(fmtTime(e.t, "h:mm a")); font: font; fontSize: fs; color: accent; width: 84 * fs / 14 }
           Text { text: e.title; font: font; fontSize: fs; weight: 1; maxLines: 1 }
         }
       }
@@ -318,7 +325,7 @@ face "tty0" {
           gap: 8
           fill: width
           onTap: notification("open", it.key)
-          Text { text: fmtAgo(it.time, now); font: font; fontSize: fs; color: dim; width: 56 }
+          Text { text: fmtAgo(it.time, now); font: font; fontSize: fs; color: dim; width: 56 * fs / 14 }
           Text { text: "${it.app}: ${it.title}"; font: font; fontSize: fs; weight: 1; maxLines: 1 }
         }
       }
@@ -413,9 +420,14 @@ face "tty0" {
           gap: 4
           fill: true
           weight: 1
-          padding: [28, 4, 4, 4]
-          Column { gap: 4; weight: 1; fill: height; Clock { } SysPane { } ClaudePane { } PlayPane { } CalPane { } NotifPane { } Spacer { weight: 1 } }
-          Column { gap: 4; weight: 1; fill: height; RecentPane { } AppsPane { } SearchPane { } }
+          padding: [W > H ? 28 : 4, 4, 4, 4]
+          if short {
+            Column { gap: 4; weight: 1; fill: height; scroll: true; Clock { } SysPane { } ClaudePane { } PlayPane { } }
+            Column { gap: 4; weight: 1; fill: height; scroll: true; RecentPane { } AppsPane { } CalPane { } NotifPane { } }
+          } else {
+            Column { gap: 4; weight: 1; fill: height; Clock { } SysPane { } ClaudePane { } PlayPane { } CalPane { } NotifPane { } Spacer { weight: 1 } }
+            Column { gap: 4; weight: 1; fill: height; RecentPane { } AppsPane { } SearchPane { } }
+          }
         }
         StatusBar { }
         Spacer { height: screenInset }
@@ -426,6 +438,8 @@ face "tty0" {
         Column {
           gap: 4
           weight: 1
+          fill: width
+          scroll: short
           padding: [4, 4]
           Clock { }
           SysPane { }
@@ -435,7 +449,7 @@ face "tty0" {
           NotifPane { }
           RecentPane { }
           AppsPane { }
-          SearchPane { }
+          if !short { SearchPane { } }
         }
         StatusBar { }
         Spacer { height: screenInset }

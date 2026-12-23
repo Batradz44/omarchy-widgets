@@ -7,7 +7,7 @@ face "rules" {
   meta {
     owl: 11
     description: "The rules and reminders you live by, filling a whole page. Hold anywhere to add, reorder and trim them."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "productivity"
   }
@@ -16,6 +16,9 @@ face "rules" {
   requires { pacman: [] }
 
   page: -1
+
+  // Larger type on a foldable or a tablet.
+  let fs = clamp(min((tileWidth ?? 411) / 411, (tileHeight ?? 900) / 480), 1, 1.8)
 
   // Kept by the launcher across restarts. This is only the starting list:
   // long press to make it yours.
@@ -69,7 +72,7 @@ face "rules" {
               fill: width
               align: center
               padding: [32, 12]
-              fontSize: len(rules) <= 2 ? 36 : len(rules) <= 4 ? 28 : len(rules) <= 6 ? 22 : len(rules) <= 9 ? 17 : len(rules) <= 13 ? 14 : 12
+              fontSize: fs * (len(rules) <= 2 ? 36 : len(rules) <= 4 ? 28 : len(rules) <= 6 ? 22 : len(rules) <= 9 ? 17 : len(rules) <= 13 ? 14 : 12)
               fontWeight: len(rules) <= 4 ? 300 : 400
             }
           }

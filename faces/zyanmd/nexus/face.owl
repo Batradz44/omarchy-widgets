@@ -3,7 +3,7 @@ face "nexus" {
   meta {
     owl: 10
     description: "An elegant, minimalist Arch Linux dashboard with precision typography, day progress, system vitals, online quotes, and app launcher"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "system"
   }
@@ -36,7 +36,6 @@ face "nexus" {
 
   let playing = m != null && m.available != false && m.title != null
   let allApps = values(groupBy((apps ?? []).sortBy(a => -a.score), a => a.name)).map(g => g[0])
-  let topApps = allApps.filter(a => !a.system || a.score > 0).take(8)
 
   let memUsed = sys.memory.used ?? 0
   let memTotal = sys.memory.total ?? 1
@@ -48,6 +47,16 @@ face "nexus" {
   let cardBg = alpha(surface, 0.45)
   let cardBorder = alpha(border, 0.4)
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let big = min(tileWidth ?? 400, tileHeight ?? 900) >= 600
+  // A phone held sideways, a small phone, and a column too narrow for everything in full.
+  let low = wide && (tileHeight ?? 900) < 500
+  let small = !wide && (tileHeight ?? 900) < 700
+  let slim = (wide ? ((tileWidth ?? 900) - 96) / 2 : (tileWidth ?? 400) - 40) < 340
+  // More apps on a big screen, one row less on a small one.
+  let appCols = !big ? 4 : wide ? 5 : 6
+  let appN = !big ? (small || (low && slim) ? 4 : 8) : (tileHeight ?? 0) >= 1000 ? 24 : wide ? 20 : 12
+
+  let topApps = allApps.filter(a => !a.system || a.score > 0).take(appN)
 
   background: linear(0, 0, 0, 1, [alpha(background, 0.96), alpha(background, 0.88), alpha(background, 0.97)])
   padding: 0
@@ -64,8 +73,8 @@ face "nexus" {
         Text {
           spans: [
             {text: "archlinux", color: accent, fontWeight: 600},
-            {text: "@", color: muted},
-            {text: host, color: foreground},
+            {text: slim ? "" : "@", color: muted},
+            {text: slim ? "" : host, color: foreground},
             {text: " ~$", color: accent}
           ]
           font: font
@@ -105,7 +114,7 @@ face "nexus" {
       Text {
         spans: [fmtTime(now, "HH"), {text: ":", color: accent}, fmtTime(now, "mm")]
         font: font
-        fontSize: wide ? 76 : 94
+        fontSize: big ? 120 : wide || small ? 76 : 94
         fontWeight: 200
         letterSpacing: -4
       }
@@ -117,7 +126,7 @@ face "nexus" {
         align: center
         fill: width
         Text {
-          text: lower(fmtTime(now, "EEEE, d MMMM yyyy"))
+          text: lower(fmtTime(now, slim ? "EEE, d MMM" : "EEEE, d MMMM yyyy"))
           font: font
           fontSize: 13
           fontWeight: 300
@@ -228,8 +237,8 @@ face "nexus" {
         }
       }
 
-      // Quote from internet
-      Column {
+      // Quote from internet, where there's room
+      if !small && !(low && slim) { Column {
         gap: 2
         fill: width
         onTap: { haptic(); refresh() }
@@ -252,7 +261,7 @@ face "nexus" {
             maxLines: 1
           }
         }
-      }
+      } }
     }
   }
 
@@ -308,7 +317,7 @@ face "nexus" {
         font: font
         fontSize: 11
         color: modes.torch ? accent : foreground
-        padding: [10, 7]
+        padding: [slim ? 4 : 10, 7]
         background: modes.torch ? alpha(accent, 0.22) : cardBg
         border: 1
         borderColor: modes.torch ? accent : cardBorder
@@ -322,7 +331,7 @@ face "nexus" {
         font: font
         fontSize: 11
         color: foreground
-        padding: [10, 7]
+        padding: [slim ? 4 : 10, 7]
         background: cardBg
         border: 1
         borderColor: cardBorder
@@ -336,7 +345,7 @@ face "nexus" {
         font: font
         fontSize: 11
         color: foreground
-        padding: [10, 7]
+        padding: [slim ? 4 : 10, 7]
         background: cardBg
         border: 1
         borderColor: cardBorder
@@ -350,7 +359,7 @@ face "nexus" {
         font: font
         fontSize: 11
         color: foreground
-        padding: [10, 7]
+        padding: [slim ? 4 : 10, 7]
         background: cardBg
         border: 1
         borderColor: cardBorder
@@ -369,7 +378,7 @@ face "nexus" {
       fill: width
 
       Grid {
-        columns: 4
+        columns: appCols
         gap: 16
         for a in topApps key a.key {
           Column {
@@ -415,17 +424,22 @@ face "nexus" {
       Row {
         gap: 32
         fill: true
-        padding: [32, 24]
+        padding: [32, low ? 14 : 24]
 
         Column {
           gap: 14
           weight: 1
           fill: height
           StatusRail { }
-          HeroClock { }
-          SystemCard { }
-          NowPlaying { }
-          Spacer { weight: 1 }
+          Column {
+            gap: 14
+            weight: 1
+            fill: width
+            scroll: true
+            HeroClock { }
+            SystemCard { }
+            if !low { NowPlaying { } }
+          }
           Spacer { height: screenInset }
         }
 
@@ -434,6 +448,7 @@ face "nexus" {
           weight: 1
           fill: height
           QuickBar { }
+          if low { NowPlaying { } }
           Spacer { weight: 1 }
           Apps { }
           Spacer { height: screenInset }
@@ -441,9 +456,9 @@ face "nexus" {
       }
     } else {
       Column {
-        gap: 16
+        gap: small ? 12 : 16
         fill: true
-        padding: [20, 16]
+        padding: [20, small ? 10 : 16]
 
         StatusRail { }
         HeroClock { }

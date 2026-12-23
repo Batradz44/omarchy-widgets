@@ -1,7 +1,7 @@
 face "quick draw" {
   padding: 0
   background: minimalMode ? linear(0, 0, 0, 1, [alpha(background, 0.22), alpha(background, 0.06), alpha(background, 0.58)]) : background
-  meta { owl: 29; description: "Find apps, contacts, events and notifications in one search. Pin tags, calculate inline and toggle settings from a KISS-inspired home screen."; version: "3.6"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "Find apps, contacts, events and notifications in one search. Pin tags, calculate inline and toggle settings from a KISS-inspired home screen."; version: "3.6.1"; license: "MIT"; category: "productivity" }
 
   asset icoGear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   asset icoSearch = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjciLz48cGF0aCBkPSJtMjAgMjAtMy41LTMuNSIvPjwvc3ZnPg=="
@@ -302,6 +302,8 @@ face "quick draw" {
   let resultsAboveSearch = indexOf(layoutOrder, "results") < indexOf(layoutOrder, "search")
   let headerVisible = headerMode != "off"
   let slimHeader = kbOpen || tileHeight - screenInset < 400 || tileWidth < 285
+  // Apps two in a row on a wide screen
+  let appsPerRow = (tileWidth ?? 400) >= 600 ? 2 : 1
   let timePattern = clock12 ? "h:mm a" : "HH:mm"
   let historySpace = (tileHeight ?? 0) - screenInset - 60 - (headerVisible ? 32 : 0) - (sourceStripVisible ? 40 : 0)
   let wholeRows = floor(historySpace / historyRowHeight)
@@ -2465,8 +2467,18 @@ face "quick draw" {
 
             // 2b. Dedicated Apps list (when idle, browsing All Apps/Tags, managing tags, or in Apps tab)
             if !useUnified {
-            for a in shown key a.key {
-              AppRow { a: a }
+            for pair in chunk(shown, appsPerRow) key pair[0].key {
+              if appsPerRow == 1 {
+                AppRow { a: pair[0] }
+              } else {
+                Row {
+                  gap: 8
+                  for a in pair key a.key {
+                    Column { weight: 1; AppRow { a: a } }
+                  }
+                  if len(pair) < 2 { Spacer { weight: 1 } }
+                }
+              }
             }
 
 

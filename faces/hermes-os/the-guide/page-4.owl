@@ -49,9 +49,17 @@ face "the guide what" {
   let tabs = [{t: "WHERE", c: amber, k: 0.3}, {t: "WHEN", c: violet, k: 0.3}, {t: "WHO", c: aqua, k: 0.5}, {t: "WHAT", c: leaf, k: 0.3}]
   let barColors = [violet, aqua, leaf, amber, crimson, plum, cobalt, indigo]
 
-  let W = tileWidth ?? 420
-  let H = tileHeight ?? 933
-  let wide = W > H
+  // On a foldable or a tablet the whole page is drawn larger, z times: it's laid out in W by H and scaled up.
+  let wide = (tileWidth ?? 420) > (tileHeight ?? 933)
+  let z = clamp(min((tileWidth ?? 420) / (wide ? 853 : 480), (tileHeight ?? 933) / (wide ? 440 : 760)), 1, 1.8)
+  let W = (tileWidth ?? 420) / z
+  let H = (tileHeight ?? 933) / z
+  let inT = screenTop / z
+  let inL = screenLeft / z
+  let inR = screenRight / z
+  let inB = screenInset / z
+  let slim = W < 380
+  let low = H < 740
   let beat = floor(tick / 2)
   // Menu bars' height, and the room the knob takes.
   let bh = 30
@@ -118,7 +126,7 @@ face "the guide what" {
       fill: width
       gap: 0
       background: band
-      Spacer { height: screenTop + 8 }
+      Spacer { height: inT + 8 }
       Row {
         fill: width
         height: 28
@@ -152,11 +160,12 @@ face "the guide what" {
         }
         Spacer { weight: 1 }
         Text {
-          text: (bat.level == null ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
+          visible: W - len(q) * 8.6 > 246
+          text: (bat.level == null || W - len(q) * 8.6 < (bat.charging ? 300 : 280) ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
           font: cabin; fontSize: 13.5; fontWeight: 600; letterSpacing: 1
           color: bat.level != null && bat.level < 20 && !bat.charging ? crimson : mix(band, ink, 0.55)
           maxLines: 1
-          padding: [0, 0, 16 + screenRight, 0]
+          padding: [0, 0, 16 + inR, 0]
         }
       }
       Spacer { height: 10 }
@@ -170,7 +179,7 @@ face "the guide what" {
       height: tabsH
       gap: 5
       align: center
-      padding: [8 + screenLeft, 6, 8 + screenRight, 8]
+      padding: [8 + inL, 6, 8 + inR, 8]
       for tb, i in tabs {
         Box {
           weight: i == here ? 1.45 : 1
@@ -179,11 +188,11 @@ face "the guide what" {
           background: tb.c
           align: end
           Row {
-            gap: 4
+            gap: slim ? 3 : 4
             align: center
-            Text { text: tb.t; font: cabin; fontSize: 13; fontWeight: i == here ? 700 : 500; letterSpacing: 0.5; color: i == here ? cream : label; maxLines: 1 }
+            Text { text: tb.t; font: cabin; fontSize: slim ? 11 : 13; fontWeight: i == here ? 700 : 500; letterSpacing: slim ? 0 : 0.5; color: i == here ? cream : label; maxLines: 1 }
             // This page's knob beats, slowly.
-            Box { size: 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
+            Box { size: slim ? 20 : 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
           }
         }
       }
@@ -227,13 +236,14 @@ face "the guide what" {
   // ---- this page ----
   let has = mp != null && mp.title != null && mp.title != ""
   let playing = has && mp.playing == true
-  let notes = n.available ? n.items.take(wide ? 2 : 4) : []
+  let nMax = wide ? (H < 380 ? 1 : H < 480 ? 2 : 4) : H < 820 ? 2 : 4
+  let notes = n.available ? n.items.take(nMax) : []
   let spotify = (apps ?? []).find(a => a.package == "com.spotify.music")
   // The player's name as the drawer shows it, not its package.
   // (A player that isn't in the drawer gives its package; that shows nothing.)
   let player = (apps ?? []).find(a => a.package == mp.package).name ?? (contains(mp.app ?? "", ".") ? "" : mp.app ?? "")
   let volLv = num(vol.level, 0)
-  let barW = min(W * 0.86, 390)
+  let barW = min(W * (wide ? 0.46 : 0.86), 390)
 
   // A key that isn't on the edge: a pill with its knob.
   component Pill(text, tint) {
@@ -364,14 +374,14 @@ face "the guide what" {
     Column {
       fill: width
       gap: 10
-      Caption { t: "NOW PLAYING"; note: has ? upper(player) : ""; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+      Caption { t: "NOW PLAYING"; note: has ? upper(player) : ""; padding: [22 + inL, 0, 22 + inR, 0] }
       Row {
         fill: width
         gap: 16
         align: center
-        padding: [22 + screenLeft, 0, 22 + screenRight, 0]
+        padding: [22 + inL, 0, 22 + inR, 0]
         Box {
-          size: wide ? 96 : 128
+          size: wide && H < 380 ? 66 : wide || H < 700 ? 96 : 128
           radius: 8
           background: cream
           padding: 5
@@ -406,10 +416,10 @@ face "the guide what" {
       // The equaliser: cream bars that dance while it plays and lie down when it doesn't.
       Canvas {
         fill: width
-        height: 44
+        height: wide && H < 380 ? 24 : 44
         let k = 28
-        let x0 = 22 + screenLeft
-        let bw = (width - x0 - 22 - screenRight) / k
+        let x0 = 22 + inL
+        let bw = (width - x0 - 22 - inR) / k
         for i in range(k) {
           let h = playing ? 4 + (sin(time * (3.1 + hash(i, 1) * 3) + i * 1.7) * 0.5 + 0.5) * (sin(time * 1.3 + i * 0.4) * 0.3 + 0.7) * (height - 4) : 4
           rect(x0 + i * bw + 1.5, height - h, bw - 3, h, radius: 2, fill: i % 7 == 3 ? gold : alpha(cream, 0.8))
@@ -418,7 +428,7 @@ face "the guide what" {
       Row {
         fill: width
         gap: 6
-        padding: [22 + screenLeft, 0, 22 + screenRight, 0]
+        padding: [22 + inL, 0, 22 + inR, 0]
         Box { weight: 1; onTap: { haptic(); media("previous") }; Pill { text: "PREV"; tint: indigo } }
         Box { weight: 1.3; onTap: { haptic(); if has { media("toggle") } else if spotify != null { androidApp(spotify.key) } else { media("open") } }; Pill { text: playing ? "PAUSE" : "PLAY"; tint: playing ? crimson : leaf } }
         Box { weight: 1; onTap: { haptic(); media("next") }; Pill { text: "NEXT"; tint: indigo } }
@@ -431,7 +441,7 @@ face "the guide what" {
     Column {
       fill: width
       gap: 8
-      padding: [22 + screenLeft, 0, 22 + screenRight, 0]
+      padding: [22 + inL, 0, 22 + inR, 0]
       Caption { t: vol.muted ? "VOLUME · MUTED" : "VOLUME · ${volLv}%"; note: upper(vol.output.name ?? vol.output.type ?? "") }
       Row {
         fill: width
@@ -482,7 +492,7 @@ face "the guide what" {
       }))
     + (!n.available ? [] : [{
         id: "all",
-        t: n.count == 0 ? "ALL QUIET ON THE SUB-ETHA" : n.count > (wide ? 2 : 4) ? "ALL ${n.count} · ${n.count - (wide ? 2 : 4)} MORE" : "ALL OF THEM",
+        t: n.count == 0 ? "ALL QUIET ON THE SUB-ETHA" : n.count > nMax ? "ALL ${n.count} · ${n.count - nMax} MORE" : "ALL OF THEM",
         s: "ALL",
         c: indigo,
         h: n.count == 0 ? "NOTHING NEW" : n.count == 1 ? "1 NOTIFICATION" : "${n.count} NOTIFICATIONS",
@@ -499,7 +509,7 @@ face "the guide what" {
   let p = 50
   let pe = bh + 4
   let shortW = min(W * 0.46, 196)
-  let connEnd = W - 20 - screenRight
+  let connEnd = W - 20 - inR
   let subW = min(connEnd - shortW - 34, 230)
   let listH = (nRows - 1) * p + rh
 
@@ -508,7 +518,7 @@ face "the guide what" {
     Box {
       fill: true
       align: bottomStart
-      padding: [0, 0, 0, tabsH + screenInset + 6]
+      padding: [0, 0, 0, tabsH + inB + 6]
       // While a bar is open, the page behind it fades back under a veil of its own colour, so the menu stands clear
       // of what it covers, and a tap anywhere else closes it.
       Box { fill: true; background: alpha(navy, 0.7); opacity: openI >= 0 ? 1 : 0; animate opacity: tween(300ms, "ease") }
@@ -670,45 +680,52 @@ face "the guide what" {
     Column {
       fill: width
       gap: 4
-      Caption { t: "WHAT'S NEW"; note: !n.available ? "" : n.count == 0 ? "NOTHING" : "${n.count}"; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+      Caption { t: "WHAT'S NEW"; note: !n.available ? "" : n.count == 0 ? "NOTHING" : "${n.count}"; padding: [22 + inL, 0, 22 + inR, 0] }
       Spacer { height: listH }
     }
   }
 
   Box {
     fill: true
+    align: center
     // Not clipped: the bars that run off the screen's edge reach onto the page beside, so the pages join up as they
     // slide. What's parked off the side while a menu is closed is see-through instead, so it never shows there.
     Paper { base: navy; stars: 0.9 }
-    Column {
-      fill: true
-      gap: 0
-      Band { q: "WHAT'S UP ?" }
-      if wide {
-        Row {
-          weight: 1
-          fill: width
-          gap: 0
-          Column { weight: 1; fill: height; gap: 0; Fish { }; Spacer { weight: 1 }; News { } }
-          Column { weight: 1; fill: height; gap: 14; padding: [0, 14, 0, 0]; Audio { }; Volume { }; Spacer { weight: 1 } }
+    Box {
+      width: W
+      height: H
+      scale: z
+      Column {
+        fill: true
+        gap: 0
+        Band { q: "WHAT'S UP ?" }
+        if wide {
+          Row {
+            weight: 1
+            fill: width
+            gap: 0
+            Column { weight: 1; fill: height; gap: 0; Fish { }; Spacer { weight: 1 }; News { } }
+            Column { weight: 1; fill: height; gap: H < 380 ? 8 : 14; padding: [0, H < 380 ? 6 : 14, 0, 0]; Audio { }; Volume { }; Spacer { weight: 1 } }
+          }
+        } else {
+          Column {
+            weight: 1
+            fill: width
+            gap: 0
+            // No room for the fish on a short phone.
+            if H >= 700 { Fish { } } else { Spacer { height: 10 } }
+            Audio { }
+            Spacer { weight: 1 }
+            Volume { }
+            Spacer { weight: 1 }
+            News { }
+          }
         }
-      } else {
-        Column {
-          weight: 1
-          fill: width
-          gap: 0
-          Fish { }
-          Audio { }
-          Spacer { weight: 1 }
-          Volume { }
-          Spacer { weight: 1 }
-          News { }
-        }
+        Spacer { height: 6 }
+        Tabs { here: 3 }
+        Spacer { height: inB }
       }
-      Spacer { height: 6 }
-      Tabs { here: 3 }
-      Spacer { height: screenInset }
+      Index { }
     }
-    Index { }
   }
 }

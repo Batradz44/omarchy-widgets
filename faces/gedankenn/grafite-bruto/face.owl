@@ -1,5 +1,5 @@
 face "Grafite Bruto" {
-  meta { owl: 27; version: "1.0.2"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
+  meta { owl: 27; version: "1.0.3"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
   padding: 0
   statusBar: false
   source now = clock every 1m
@@ -39,8 +39,12 @@ face "Grafite Bruto" {
 
   // How many events and notifications fit above the labels, by the page's height.
   let room = (tileHeight ?? 900) - screenInset
-  let maxEvents = room >= 738 ? 3 : room >= 704 ? 2 : 1
-  let maxNotes = room >= 832 ? 3 : room >= 785 ? 2 : 1
+  // Wider than tall: agenda and notices get a column of their own. A tablet upright has the height to spare.
+  let two = (tileWidth ?? 400) >= 600 && (tileWidth ?? 0) > (tileHeight ?? 900)
+  let spare = (tileWidth ?? 400) < 600 ? 0 : max(room - (two ? 650 : 840), 0)
+  let maxEvents = two ? clamp(floor((room - 190) / 100), 3, 8) : room >= 738 ? 3 + floor(spare / 200) : room >= 704 ? 2 : 1
+  let maxNotes = two ? clamp(floor((room - 190) / 100), 3, 10) : room >= 832 ? 3 + floor(spare / 80) : room >= 785 ? 2 : 1
+  let barsTall = 24 + min(spare / 4, 110)
 
   let ink = "#B9B9B2"
   let paper = "#101112"
@@ -70,97 +74,103 @@ face "Grafite Bruto" {
       onTap: calendar("open")
     }
 
-    Row { fill: width; align: center
-      Text { text: fmtTime(now,"HH:mm"); font: sans; fontSize: 54; letterSpacing: -3; bold: true; color: "#EAE7DB"; weight: 1 }
-      Column { align: end
-        Text { text: fmtTime(now,"dd/MM"); color: ink; fontSize: 22; bold: true }
-        Text { text: upper(fmtTime(now,"EEEE")); color: ink; fontSize: 12 }
-      }
-    }
-    Row { fill: width; gap: 6
-      Column { weight: 1; border: 2; borderColor: "#505255"; padding: 10
-        onTap: { if al.set { androidApp(al.app) } else if desk != null { androidApp(desk.key) } else { launcher("drawer") } }
-        Text { text: "ALARME ↗"; color: ink; bold: true; fontSize: 11 }
-        Text { text: al.set ? fmtTime(al.time,"EEE HH:mm") : "Criar +"; color: ink; fontSize: 19; bold: true }
-      }
-      Column { weight: 1; border: 2; borderColor: "#505255"; padding: 10
-        onTap: { if !here.granted { location("request") } else { refresh() } }
-        Text { text: !here.granted ? "LOCALIZAR +" : upper(area.areaName[0].value ?? "CLIMA"); color: ink; bold: true; fontSize: 11; maxLines: 1 }
-        Text { text: cur != null ? "${cur.temp_C}° · ${cur.humidity}%" : "Atualizar"; color: ink; fontSize: 19; bold: true; maxLines: 1 }
-      }
-    }
-
-    Column { fill: width; gap: 5
-      Band { title: "7 DIAS"; sub: ready ? "PICO DE CHUVA · MÍN / MÁX" : "PREVISÃO INDISPONÍVEL" }
-      Grid { columns: 4; gap: 5
-        for j in range(7) {
-          let d = j + offset
-          let stamp = now + j * 86400
-          let vals = ready ? filter(drop(take(drop(probs,d*24),24),j == 0 ? hourNow : 0),v => v != null) : []
-          let lo = ready ? daily.temperature_2m_min[d] : wx.out.weather[j].mintempC
-          let hi = ready ? daily.temperature_2m_max[d] : wx.out.weather[j].maxtempC
-          Column { background: "#202224"; gap: 3; border: 1; borderColor: j == 0 ? hot : "#36383A"
-            onTap: { if ready { selectedDay = j; screen() } else if !here.granted { location("request") } else { refresh() } }
-            Row { fill: width; background: j == 0 ? hot : "#343638"; align: center; padding: [5,2]
-              Text { text: upper(fmtTime(stamp,"EEE")); color: j == 0 ? paper : ink; fontSize: 11; weight: 1; bold: true; maxLines: 1 }
-              Text { text: fmtTime(stamp,"dd"); color: j == 0 ? paper : "#EAE7DB"; fontSize: 16; bold: true }
+    Column { fill: width; weight: 1; scroll: true
+      Grid { columns: two ? 2 : 1; gap: two ? 12 : 6
+        Column { fill: width; gap: 6
+          Row { fill: width; align: center
+            Text { text: fmtTime(now,"HH:mm"); font: sans; fontSize: 54; letterSpacing: -3; bold: true; color: "#EAE7DB"; weight: 1 }
+            Column { align: end
+              Text { text: fmtTime(now,"dd/MM"); color: ink; fontSize: 22; bold: true }
+              Text { text: upper(fmtTime(now,"EEEE")); color: ink; fontSize: 12 }
             }
-            Column { fill: width; padding: [5,3]; gap: 3
-              Text { text: len(vals) > 0 ? "${last(sort(vals))}%" : "—"; color: "#8AD4CD"; fontSize: 16; bold: true }
-              if ready { RainBars { dayIndex: j; tall: 24 } } else { Spacer { height: 24 } }
-              Row { fill: width; align: center
-                Text { text: lo != null ? "${round(num(lo,0))}°" : "—"; weight: 1; fontSize: 13; color: ink; bold: true }
-                Text { text: hi != null ? "${round(num(hi,0))}°" : "—"; fontSize: 13; color: "#FF9966"; bold: true }
+          }
+          Row { fill: width; gap: 6
+            Column { weight: 1; border: 2; borderColor: "#505255"; padding: 10
+              onTap: { if al.set { androidApp(al.app) } else if desk != null { androidApp(desk.key) } else { launcher("drawer") } }
+              Text { text: "ALARME ↗"; color: ink; bold: true; fontSize: 11 }
+              Text { text: al.set ? fmtTime(al.time,"EEE HH:mm") : "Criar +"; color: ink; fontSize: 19; bold: true }
+            }
+            Column { weight: 1; border: 2; borderColor: "#505255"; padding: 10
+              onTap: { if !here.granted { location("request") } else { refresh() } }
+              Text { text: !here.granted ? "LOCALIZAR +" : upper(area.areaName[0].value ?? "CLIMA"); color: ink; bold: true; fontSize: 11; maxLines: 1 }
+              Text { text: cur != null ? "${cur.temp_C}° · ${cur.humidity}%" : "Atualizar"; color: ink; fontSize: 19; bold: true; maxLines: 1 }
+            }
+          }
+
+          Column { fill: width; gap: 5
+            Band { title: "7 DIAS"; sub: ready ? "PICO DE CHUVA · MÍN / MÁX" : "PREVISÃO INDISPONÍVEL" }
+            Grid { columns: 4; gap: 5
+              for j in range(7) {
+                let d = j + offset
+                let stamp = now + j * 86400
+                let vals = ready ? filter(drop(take(drop(probs,d*24),24),j == 0 ? hourNow : 0),v => v != null) : []
+                let lo = ready ? daily.temperature_2m_min[d] : wx.out.weather[j].mintempC
+                let hi = ready ? daily.temperature_2m_max[d] : wx.out.weather[j].maxtempC
+                Column { background: "#202224"; gap: 3; border: 1; borderColor: j == 0 ? hot : "#36383A"
+                  onTap: { if ready { selectedDay = j; screen() } else if !here.granted { location("request") } else { refresh() } }
+                  Row { fill: width; background: j == 0 ? hot : "#343638"; align: center; padding: [5,2]
+                    Text { text: upper(fmtTime(stamp,"EEE")); color: j == 0 ? paper : ink; fontSize: 11; weight: 1; bold: true; maxLines: 1 }
+                    Text { text: fmtTime(stamp,"dd"); color: j == 0 ? paper : "#EAE7DB"; fontSize: 16; bold: true }
+                  }
+                  Column { fill: width; padding: [5,3]; gap: 3
+                    Text { text: len(vals) > 0 ? "${last(sort(vals))}%" : "—"; color: "#8AD4CD"; fontSize: 16; bold: true }
+                    if ready { RainBars { dayIndex: j; tall: barsTall } } else { Spacer { height: barsTall } }
+                    Row { fill: width; align: center
+                      Text { text: lo != null ? "${round(num(lo,0))}°" : "—"; weight: 1; fontSize: 13; color: ink; bold: true }
+                      Text { text: hi != null ? "${round(num(hi,0))}°" : "—"; fontSize: 13; color: "#FF9966"; bold: true }
+                    }
+                  }
+                }
+              }
+              Column { align: center; justify: center; gap: 6; background: "#292B2D"; height: 67 + barsTall; onTap: calendar("open")
+                Text { text: "↗"; fill: width; align: center; color: hot; bold: true; fontSize: 28 }
+                Text { text: "AGENDA"; fill: width; align: center; color: ink; fontSize: 12; bold: true }
               }
             }
           }
         }
-        Column { align: center; justify: center; gap: 6; background: "#292B2D"; height: 91; onTap: calendar("open")
-          Text { text: "↗"; fill: width; align: center; color: hot; bold: true; fontSize: 28 }
-          Text { text: "AGENDA"; fill: width; align: center; color: ink; fontSize: 12; bold: true }
-        }
-      }
-    }
-    Band { title: "AGENDA"; sub: "14 DIAS" }
-    if !cal.granted {
-      Text { text: "Permitir calendário ↗"; onTap: calendar("request"); color: ink; padding: 8 }
-    } else if len(cal.events) == 0 {
-      Text { text: "Agenda livre   +"; color: ink; padding: 8; onTap: calendar("open") }
-    } else {
-      for e in take(filter(cal.events, e => find(cal.events, d => d.start == e.start && d.end == e.end && d.title == e.title && d.allDay == e.allDay).id == e.id),maxEvents) key e.id {
-        Row { fill: width; gap: 9; align: center; onTap: calendar("open",e)
-          Text { text: fmtTime(e.start,e.allDay ? "dd/MM" : "dd/MM HH:mm"); color: "#0C0D0D"; background: hot; padding: 5; fontSize: 12; bold: true }
-          Text { text: e.title != "" ? e.title : "Sem título"; color: ink; weight: 1; maxLines: 1; fontSize: 14; font: sans; bold: true }
-        }
-      }
-    }
-    Band { title: "AVISOS"; sub: n.available ? "${n.count}" : "ACESSO" }
-    if !n.available {
-      Text { text: "Permitir notificações ↗"; color: ink; padding: 8; onTap: notification("open","") }
-    } else if len(n.items) == 0 {
-      Text { text: "Sem novos avisos"; color: ink; padding: 8 }
-    } else {
-      for m in take(n.items,maxNotes) key m.key {
-        Row { fill: width; gap: 9; align: center
-          Row { weight: 1; gap: 10; align: center; onTap: notification("open",m.key)
-            let owner = find(apps ?? [], a => a.package == m.package)
-            Image { src: owner != null ? "mask:a:${owner.key}" : m.icon; size: 26; tint: owner != null ? ink : null; label: m.app }
-            Column { weight: 1
-              Text { text: m.title != "" ? m.title : m.app; color: ink; bold: true; fontSize: 14; font: sans; maxLines: 1 }
-              Text { text: m.text; color: ink; fontSize: 12; font: sans; maxLines: 1 }
+        Column { fill: width; gap: 6
+          Band { title: "AGENDA"; sub: "14 DIAS" }
+          if !cal.granted {
+            Text { text: "Permitir calendário ↗"; onTap: calendar("request"); color: ink; padding: 8 }
+          } else if len(cal.events) == 0 {
+            Text { text: "Agenda livre   +"; color: ink; padding: 8; onTap: calendar("open") }
+          } else {
+            for e in take(filter(cal.events, e => find(cal.events, d => d.start == e.start && d.end == e.end && d.title == e.title && d.allDay == e.allDay).id == e.id),maxEvents) key e.id {
+              Row { fill: width; gap: 9; align: center; onTap: calendar("open",e)
+                Text { text: fmtTime(e.start,e.allDay ? "dd/MM" : "dd/MM HH:mm"); color: "#0C0D0D"; background: hot; padding: 5; fontSize: 12; bold: true }
+                Text { text: e.title != "" ? e.title : "Sem título"; color: ink; weight: 1; maxLines: 1; fontSize: 14; font: sans; bold: true }
+              }
             }
-            Text { text: fmtTime(m.time,"HH:mm"); color: ink; fontSize: 11 }
           }
-          if m.clearable {
-            Box { size: 42; align: center; background: "#292B2D"; onTap: notification("dismiss",m.key)
-              Text { text: "×"; fill: width; align: center; fontSize: 24; bold: true; color: hot }
+          Band { title: "AVISOS"; sub: n.available ? "${n.count}" : "ACESSO" }
+          if !n.available {
+            Text { text: "Permitir notificações ↗"; color: ink; padding: 8; onTap: notification("open","") }
+          } else if len(n.items) == 0 {
+            Text { text: "Sem novos avisos"; color: ink; padding: 8 }
+          } else {
+            for m in take(n.items,maxNotes) key m.key {
+              Row { fill: width; gap: 9; align: center
+                Row { weight: 1; gap: 10; align: center; onTap: notification("open",m.key)
+                  let owner = find(apps ?? [], a => a.package == m.package)
+                  Image { src: owner != null ? "mask:a:${owner.key}" : m.icon; size: 26; tint: owner != null ? ink : null; label: m.app }
+                  Column { weight: 1
+                    Text { text: m.title != "" ? m.title : m.app; color: ink; bold: true; fontSize: 14; font: sans; maxLines: 1 }
+                    Text { text: m.text; color: ink; fontSize: 12; font: sans; maxLines: 1 }
+                  }
+                  Text { text: fmtTime(m.time,"HH:mm"); color: ink; fontSize: 11 }
+                }
+                if m.clearable {
+                  Box { size: 42; align: center; background: "#292B2D"; onTap: notification("dismiss",m.key)
+                    Text { text: "×"; fill: width; align: center; fontSize: 24; bold: true; color: hot }
+                  }
+                }
+              }
             }
           }
         }
       }
     }
-
-    Spacer { weight: 1 }
     Row { fill: width; gap: 4
       Text { text: "01 HOJE"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: "#0C0D0D"; background: hot }
       Text { text: "02 IA"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }

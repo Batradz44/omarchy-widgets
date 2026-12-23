@@ -55,7 +55,15 @@ face "console comms" {
   let W = tileWidth ?? 412
   let H = tileHeight ?? 915
   let wide = W > H
-  let sw = wide ? 120 : 80
+  let tight = W < 370
+  let sw = wide ? 120 : tight ? 68 : 80
+  // Sideways on a small screen the page has two columns, not three.
+  let two = wide && W - screenLeft - screenRight < 800
+  // Too low for everything at once: the page scrolls, without the numbers.
+  let low = H - screenTop - screenInset < (two ? 560 : wide ? 395 : 800)
+  let narrow = tight || (wide && W < 1000)
+  // The words' scale: a little less on a narrow phone, more on a tablet.
+  let z = tight ? 0.9 : W >= 760 && H >= 700 ? (wide ? 1.25 : 1.4) : 1
   let bar = 18
   let R = 32
   let ri = 14
@@ -65,6 +73,8 @@ face "console comms" {
   let botH = wide ? 52 : 64
   // The height of every sidebar key.
   let bh = wide ? clamp(floor((H - screenTop - 6 - topH - botH - screenInset - 10 * gp) / 8), 18, 44) : 44
+  // The tall ones at the foot, less tall where the screen is low.
+  let bh2 = clamp((H - screenTop - 6 - topH - botH - screenInset - 10 * gp - 5 * bh) / 3, 44, 2 * bh)
   let eX = sw + 52
 
   let yr = num(fmtTime(now, "yyyy"), 2026)
@@ -125,7 +135,7 @@ face "console comms" {
           Text { text: code; font: antonio; fontSize: 14.5; fontWeight: 500; color: void; align: end }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, -7] }
+      Text { text: upper(name); font: antonio; fontSize: tight ? 22 : 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, tight ? -4 : -7] }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -186,7 +196,7 @@ face "console comms" {
           }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] }
+      if !tight { Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] } }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -212,8 +222,8 @@ face "console comms" {
         background: alpha(tint, gA); frost: fz
         padding: [6, 4, 6, 4]
         Spacer { weight: 1 }
-        Text { text: upper(label); font: antonio; fontSize: 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
-        Text { text: code; font: antonio; fontSize: 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: tight ? 14.5 : 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
+        Text { text: code; font: antonio; fontSize: tight ? 11 : 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
       }
     }
   }
@@ -225,8 +235,8 @@ face "console comms" {
       align: center
       fill: width
       Cap { w: 22; h: 14; c: tint; side: -1 }
-      Text { text: upper(t); font: antonio; fontSize: 19; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
-      Box { weight: 1; height: 14; background: alpha(tint, gA); frost: fz }
+      Text { text: upper(t); font: antonio; fontSize: 19 * z; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
+      Box { weight: 1; height: 14 * z; background: alpha(tint, gA); frost: fz }
       Cap { w: 14; h: 14; c: tint; side: 1 }
     }
   }
@@ -236,8 +246,8 @@ face "console comms" {
     Row {
       gap: 8
       fill: width
-      Text { text: upper(k); font: antonio; fontSize: 14.5; color: txLabel; maxLines: 1; weight: 1 }
-      Text { text: upper(v); font: antonio; fontSize: 15.5; fontWeight: 500; color: vc; maxLines: 1 }
+      Text { text: upper(k); font: antonio; fontSize: 14.5 * z; color: txLabel; maxLines: 1; weight: 1 }
+      Text { text: upper(v); font: antonio; fontSize: 15.5 * z; fontWeight: 500; color: vc; maxLines: 1 }
     }
   }
 
@@ -250,12 +260,12 @@ face "console comms" {
         fill: width
         align: bottom
         gap: 4
-        Text { text: upper(label); font: antonio; fontSize: 14.5; color: txLabel; weight: 1; maxLines: 1 }
-        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: (tight ? 13 : 14.5) * z; color: txLabel; weight: 1; maxLines: 1 }
+        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22 * z; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
       }
       Canvas {
         fill: width
-        height: 10
+        height: 10 * z
         let n = 12
         let sg = (width - (n - 1) * 2) / n
         let lit = pct == null ? 0 : round(clamp(pct, 0, 100) / 100 * n)
@@ -263,7 +273,7 @@ face "console comms" {
           rect(i * (sg + 2), 0, sg, height, fill: alpha(i < lit ? (pct >= 90 ? rose : tint) : off, gA))
         }
       }
-      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5; color: txNote; maxLines: 1 }
+      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5 * z; color: txNote; maxLines: 1 }
     }
   }
 
@@ -276,11 +286,11 @@ face "console comms" {
       Column {
         weight: 1
         gap: 0
-        Text { text: "STARDATE"; font: antonio; fontSize: 14.5; letterSpacing: 2; color: txLabel }
-        Text { text: stardate; font: antonio; fontSize: 24; fontWeight: 500; color: gold }
-        Text { text: upper(fmtTime(now, "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
+        Text { text: "STARDATE"; font: antonio; fontSize: 14.5 * z; letterSpacing: 2; color: txLabel }
+        Text { text: stardate; font: antonio; fontSize: 24 * z; fontWeight: 500; color: gold; maxLines: 1 }
+        Text { text: upper(fmtTime(now, narrow ? "EEE d MMM" : "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
       }
-      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: 60; fontWeight: 400; color: amber; maxLines: 1 }
+      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: (tight || two ? 50 : 60) * z; fontWeight: 400; color: amber; maxLines: 1 }
     }
   }
 
@@ -327,12 +337,12 @@ face "console comms" {
   component Pill(label, tint) {
     Box {
       fill: width
-      height: 32
-      radius: 16
+      height: 32 * z
+      radius: 16 * z
       background: alpha(tint, gA); frost: fz
       align: end
       padding: [14, 0]
-      Text { text: upper(label); font: antonio; fontSize: 16.5; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
+      Text { text: upper(label); font: antonio; fontSize: 16.5 * z; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
     }
   }
 
@@ -347,8 +357,8 @@ face "console comms" {
         fill: width
         align: top
         Box {
-          size: 96
-          radius: 16
+          size: 96 * z
+          radius: 16 * z
           clip: true
           background: alpha(off, gA); frost: fz
           align: center
@@ -365,10 +375,10 @@ face "console comms" {
         Column {
           weight: 1
           gap: 1
-          Text { text: !has ? (mp.available == false ? "NO ACCESS" : "NO SIGNAL") : playing ? "NOW PLAYING" : "PAUSED"; font: antonio; fontSize: 13.5; letterSpacing: 2; color: playing ? gold : txLabel }
-          Text { text: upper(has ? mp.title : mp.available == false ? "allow notification access to see music here" : "play something and it shows here"); font: antonio; fontSize: has ? 20 : 15; fontWeight: 500; color: amber; maxLines: 3 }
+          Text { text: !has ? (mp.available == false ? "NO ACCESS" : "NO SIGNAL") : playing ? "NOW PLAYING" : "PAUSED"; font: antonio; fontSize: 13.5 * z; letterSpacing: 2; color: playing ? gold : txLabel }
+          Text { text: upper(has ? mp.title : mp.available == false ? "allow notification access to see music here" : "play something and it shows here"); font: antonio; fontSize: (has ? 20 : 15) * z; fontWeight: 500; color: amber; maxLines: 3 }
           if has {
-            Text { text: upper(mp.artist ?? mp.app ?? ""); font: antonio; fontSize: 14.5; color: lilac; maxLines: 1 }
+            Text { text: upper(mp.artist ?? mp.app ?? ""); font: antonio; fontSize: 14.5 * z; color: lilac; maxLines: 1 }
           }
         }
       }
@@ -388,75 +398,75 @@ face "console comms" {
     Column {
       gap: 4
       fill: width
-      Head { t: "incoming transmissions"; tint: amber }
+      Head { t: narrow ? "incoming" : "incoming transmissions"; tint: amber }
       if !n.available {
         Box { onTap: notification("open", ""); Pill { label: "access denied · tap to grant"; tint: rose } }
       } else if n.count == 0 {
-        Text { text: "NO INCOMING TRANSMISSIONS"; font: antonio; fontSize: 16.5; letterSpacing: 1; color: lilac; padding: [0, 4] }
+        Text { text: "NO INCOMING TRANSMISSIONS"; font: antonio; fontSize: 16.5 * z; letterSpacing: 1; color: lilac; padding: [0, 4] }
       } else {
         for item, i in notes key item.key {
           Row {
             gap: 8
             fill: width
-            height: 42
+            height: 42 * z
             align: center
             onTap: notification("open", item.key)
             onLongPress: { haptic(); notification("dismiss", item.key) }
             Box {
-              width: 42
-              height: 30
-              radius: 15
+              width: 42 * z
+              height: 30 * z
+              radius: 15 * z
               align: center
               background: alpha(tints[i % 8], gA); frost: fz
-              Box { size: 22; radius: 11; background: void; align: center; Image { src: item.icon; size: 16 } }
+              Box { size: 22 * z; radius: 11 * z; background: void; align: center; Image { src: item.icon; size: 16 * z } }
             }
             Column {
               gap: 0
               weight: 1
-              Text { text: upper(item.title); font: antonio; fontSize: 16.5; fontWeight: 500; color: amber; maxLines: 1 }
+              Text { text: upper(item.title); font: antonio; fontSize: 16.5 * z; fontWeight: 500; color: amber; maxLines: 1 }
               if item.text != "" {
-                Text { text: item.text; font: antonio; fontSize: 13.5; color: txLabel; maxLines: 1 }
+                Text { text: item.text; font: antonio; fontSize: 13.5 * z; color: txLabel; maxLines: 1 }
               }
             }
-            Text { text: upper(fmtAgo(item.time, now)); font: antonio; fontSize: 13.5; fontWeight: 500; color: txNote }
+            Text { text: upper(fmtAgo(item.time, now)); font: antonio; fontSize: 13.5 * z; fontWeight: 500; color: txNote }
             if item.clearable != false {
               Box {
-                width: 34
-                height: 26
-                radius: 13
+                width: 34 * z
+                height: 26 * z
+                radius: 13 * z
                 background: alpha(rose, gA); frost: fz
                 align: center
                 onTap: { haptic(); notification("dismiss", item.key) }
-                Text { text: "X"; font: antonio; fontSize: 15.5; fontWeight: 600; color: void; align: center }
+                Text { text: "X"; font: antonio; fontSize: 15.5 * z; fontWeight: 600; color: void; align: center }
               }
             }
           }
         }
         if n.count > 3 {
-          Text { text: "+ ${n.count - 3} MORE"; font: antonio; fontSize: 13.5; letterSpacing: 1; color: txNote; align: end }
+          Text { text: "+ ${n.count - 3} MORE"; font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: txNote; align: end }
         }
         Row {
           gap: 6
           fill: width
           Box {
             weight: 1
-            height: 28
-            radius: 14
+            height: 28 * z
+            radius: 14 * z
             background: alpha(rose, gA); frost: fz
             align: end
-            padding: [12, 0]
+            padding: [tight ? 8 : 12, 0]
             onTap: { haptic(); notification("clear") }
-            Text { text: "CLEAR ALL"; font: antonio; fontSize: 15.5; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
+            Text { text: "CLEAR ALL"; font: antonio; fontSize: 15.5 * z; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
           }
           Box {
             weight: 1
-            height: 28
-            radius: 14
+            height: 28 * z
+            radius: 14 * z
             background: alpha(gold, gA); frost: fz
             align: end
-            padding: [12, 0]
+            padding: [tight ? 8 : 12, 0]
             onTap: { haptic(); notification("snoozeAll", 3600) }
-            Text { text: "SNOOZE ALL 1H"; font: antonio; fontSize: 15.5; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
+            Text { text: "SNOOZE ALL 1H"; font: antonio; fontSize: 15.5 * z; fontWeight: 600; letterSpacing: 1; color: void; maxLines: 1; align: end }
           }
         }
       }
@@ -490,35 +500,44 @@ face "console comms" {
         Column {
           weight: 1
           fill: height
-          scroll: true
+          scroll: low
           gap: 8
           Clock { }
           Audio { }
+          if two {
+            Apps { }
+          }
+          if !low { Cascade { salt: 7; weight: 1; fill: width } }
         }
         Column {
           weight: 1
           fill: height
+          scroll: low
           gap: 8
           Comms { }
-          Cascade { salt: 4; weight: 1; fill: width }
+          if !low { Cascade { salt: 4; weight: 1; fill: width } }
         }
-        Column {
-          weight: 1
-          fill: height
-          gap: 8
-          Apps { }
-          Cascade { salt: 3; weight: 1; fill: width }
+        if !two {
+          Column {
+            weight: 1
+            fill: height
+            scroll: low
+            gap: 8
+            Apps { }
+            if !low { Cascade { salt: 3; weight: 1; fill: width } }
+          }
         }
       }
     } else {
       Column {
         fill: true
+        scroll: low
         gap: 14
         Clock { }
         Audio { }
         Comms { }
         Apps { }
-        Cascade { salt: 3; weight: 1; fill: width }
+        if !low { Cascade { salt: 3; weight: 1; fill: width } }
       }
     }
   }
@@ -547,9 +566,9 @@ face "console comms" {
         Box { onTap: { haptic(); if spotify != null { androidApp(spotify.key) } else { media("open") } }; Side { label: "media"; code: "02-02"; tint: peach; h: bh } }
         Box { onTap: { haptic(); settings("output") }; Side { label: "output"; code: "02-03"; tint: amber; h: bh } }
         Box { onTap: { haptic(); settings("sound") }; Side { label: "sound"; code: "02-04"; tint: violet; h: bh } }
-        Box { onTap: { haptic(); androidApp("com.android.chrome") }; Side { label: "chrome"; code: "02-05"; tint: gold; h: 2 * bh } }
-        Box { onTap: { haptic(); androidApp("com.google.android.gm") }; Side { label: "gmail"; code: "02-06"; tint: rose; h: 2 * bh } }
-        Box { onTap: { haptic(); androidApp("com.google.android.apps.messaging") }; Side { label: "messages"; code: "02-07"; tint: sky; h: 2 * bh } }
+        Box { onTap: { haptic(); androidApp("com.android.chrome") }; Side { label: "chrome"; code: "02-05"; tint: gold; h: bh2 } }
+        Box { onTap: { haptic(); androidApp("com.google.android.gm") }; Side { label: "gmail"; code: "02-06"; tint: rose; h: bh2 } }
+        Box { onTap: { haptic(); androidApp("com.google.android.apps.messaging") }; Side { label: "messages"; code: "02-07"; tint: sky; h: bh2 } }
         Column { width: sw; weight: 1; background: alpha(lilac, gA); frost: fz }
         Box { width: sw; height: bh; background: alpha(violet, gA); frost: fz; onTap: { haptic(); androidApp("com.google.android.dialer") } }
       }

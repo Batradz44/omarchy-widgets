@@ -2,7 +2,7 @@ face "hacker" {
   // A hacker's console for home: live system telemetry, an animated terminal log, a grep prompt
   // and a taskbar whose APPS key opens the app drawer.
 
-  meta { owl: 23; description: "A hacker console: live system telemetry, a terminal log, a grep prompt for your apps and a taskbar that opens the app drawer"; version: "1.0.1"; license: "MIT"; category: "fun" }
+  meta { owl: 23; description: "A hacker console: live system telemetry, a terminal log, a grep prompt for your apps and a taskbar that opens the app drawer"; version: "1.0.2"; license: "MIT"; category: "fun" }
 
   requires { pacman: ["bash", "coreutils", "gawk", "grep", "iproute2", "procps-ng"] }
 
@@ -67,7 +67,6 @@ face "hacker" {
   let defaults = allApps.take(5).map(a => a.key)
   let favOrder = favKeys ?? defaults
   let favs = favKeys == null ? allApps.take(5) : favOrder.map(k => allApps.filter(a => a.key == k)[0]).filter(a => a != null)
-  let recentApps = (recent ?? []).take(7)
   let pickList = pickQuery == "" ? allApps.take(12) : rank(allApps, pickQuery).take(12)
 
   // The rain, worked out once: a column every 44 dp, its speed and tail from hash.
@@ -83,7 +82,10 @@ face "hacker" {
   let glyphs = "01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ<>{}[]/*+#$_=:;|"
   // Sideways the gauges and the logs stand right of the clock and the apps.
   let wide = W > H
-  let shortH = (tileHeight ?? 900) < 640
+  let shortH = (tileHeight ?? 900) < (picker ? 640 : 560)
+  // As many recent apps as the bar has room for beside its buttons, and processes above the totals.
+  let recentApps = (recent ?? []).take(clamp(floor(((wide ? (W - 42) / 2 : W - 28) - 230) / 28), 2, 7))
+  let psFit = clamp(floor((H - screenInset - (wide ? 150 : 445) - 150) / 22), 0, 13)
   let typing = screenInset > 120
 
   background: alpha(mix(background, #000000, 0.9), 0.98)
@@ -334,7 +336,7 @@ face "hacker" {
             borderColor: frame
             radius: 3 * corners
             Head { title: "Progress" }
-            for p in ps {
+            for p in ps.take(psFit) {
               Column {
                 gap: 0
                 Text { text: p.name; font: mono; fontSize: 9; color: alpha(ink, 0.8); maxLines: 1 }
@@ -386,7 +388,7 @@ face "hacker" {
                 line(0, base, width, base, stroke: alpha(neon, 0.85), width: 1.5)
               }
             }
-            Text { text: "${len(ps)} shown"; font: mono; fontSize: 8; color: alpha(ink, 0.35); maxLines: 1 }
+            Text { text: "${min(len(ps), psFit)} shown"; font: mono; fontSize: 8; color: alpha(ink, 0.35); maxLines: 1 }
           }
         }
     }
@@ -566,6 +568,7 @@ face "hacker" {
         }
         Text {
           text: "SYS"
+          maxLines: 1
           font: mono
           fontSize: 11
           fontWeight: 700

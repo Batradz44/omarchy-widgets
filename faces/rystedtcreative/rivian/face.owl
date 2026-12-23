@@ -16,7 +16,7 @@ face "rivian" {
   meta {
     owl: 19
     description: "Rivian R1T, R1S and R2 status: battery, range, charging, every lock and closure on a drawing of your model, tires, cabin. Unofficial API; not affiliated with Rivian."
-    version: "2.1.1"
+    version: "2.1.2"
     license: "MIT"
     category: "productivity"
   }
@@ -684,27 +684,32 @@ face "rivian" {
 
     // ---- sign in, when there's no session ----
     if uSess == null {
-      Column {
-        gap: 8
-        padding: 14
-        background: card
-        frost: tileFrost
-        radius: 12 * corners
-        Text { text: has ? "Signed out" : "Sign in with your Rivian account"; font: ui; fontSize: 17; fontWeight: 600 }
-        Text { text: "Unofficial: not affiliated with or endorsed by Rivian. Uses the app's private API, which can change or stop working without notice. Your password is sent only to rivian.com and never kept; the session is stored encrypted on this phone."; font: ui; fontSize: 11; color: muted }
-        if phase == "otp" {
-          Text { text: "Enter the code Rivian just sent you."; font: ui; fontSize: 13 }
-          Input { placeholder: "Code"; fontSize: 16; onChange: otpCode = value; onSubmit: { otpCode = value; if !busy { err = ""; busy = true; otpN = otpN + 1 } } }
-          Row {
-            Button { text: busy ? "Checking…" : "Verify"; onTap: { if !busy && trim(otpCode) != "" { err = ""; busy = true; otpN = otpN + 1 } } }
-            Button { text: "Start over"; onTap: { phase = "signin"; busy = false; err = ""; otpTok = null; otpCode = ""; pw = null } }
+      Box {
+        fill: width
+        align: top
+        Column {
+          width: (tileWidth ?? 400) >= 560 ? 480 : null
+          gap: 8
+          padding: 14
+          background: card
+          frost: tileFrost
+          radius: 12 * corners
+          Text { text: has ? "Signed out" : "Sign in with your Rivian account"; font: ui; fontSize: 17; fontWeight: 600 }
+          Text { text: "Unofficial: not affiliated with or endorsed by Rivian. Uses the app's private API, which can change or stop working without notice. Your password is sent only to rivian.com and never kept; the session is stored encrypted on this phone."; font: ui; fontSize: 11; color: muted }
+          if phase == "otp" {
+            Text { text: "Enter the code Rivian just sent you."; font: ui; fontSize: 13 }
+            Input { placeholder: "Code"; fontSize: 16; onChange: otpCode = value; onSubmit: { otpCode = value; if !busy { err = ""; busy = true; otpN = otpN + 1 } } }
+            Row {
+              Button { text: busy ? "Checking…" : "Verify"; onTap: { if !busy && trim(otpCode) != "" { err = ""; busy = true; otpN = otpN + 1 } } }
+              Button { text: "Start over"; onTap: { phase = "signin"; busy = false; err = ""; otpTok = null; otpCode = ""; pw = null } }
+            }
+          } else {
+            Input { placeholder: "Email"; text: email; fontSize: 15; onChange: email = value }
+            Input { placeholder: "Password"; password: true; fontSize: 15; onChange: pw = value; onSubmit: { pw = value; if !busy { err = ""; busy = true; signinN = signinN + 1 } } }
+            Button { text: busy ? "Signing in…" : "Sign in"; onTap: { if !busy && trim(email) != "" && pw != null { err = ""; busy = true; signinN = signinN + 1 } } }
           }
-        } else {
-          Input { placeholder: "Email"; text: email; fontSize: 15; onChange: email = value }
-          Input { placeholder: "Password"; password: true; fontSize: 15; onChange: pw = value; onSubmit: { pw = value; if !busy { err = ""; busy = true; signinN = signinN + 1 } } }
-          Button { text: busy ? "Signing in…" : "Sign in"; onTap: { if !busy && trim(email) != "" && pw != null { err = ""; busy = true; signinN = signinN + 1 } } }
+          if err != "" { Text { text: err; font: ui; fontSize: 12; color: red } }
         }
-        if err != "" { Text { text: err; font: ui; fontSize: 12; color: red } }
       }
     } else if err != "" {
       Text { text: err; font: ui; fontSize: 12; color: red; padding: [4, 0] }

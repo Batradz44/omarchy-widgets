@@ -2,7 +2,7 @@ face "Baby Development" {
   meta {
     owl: 31
     description: "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "home"
   }
@@ -584,440 +584,484 @@ face "Baby Development" {
   let u_namePh = ["Enter name", "Введите имя", "输入姓名", "नाम दर्ज करें", "Introduce el nombre", "Namen eingeben", "Entrez le prénom", "名前を入力", "أدخل الاسم"]
   let u_notSet = ["Not set", "Не указана", "未设置", "सेट नहीं है", "No establecida", "Nicht festgelegt", "Non définie", "未設定", "غير محدد"]
 
-  if page == 0 {
+  // Sideways the cards stand in two columns; on a big screen everything is drawn larger, z times.
+  let W = tileWidth ?? 411
+  let H = tileHeight ?? 900
+  let two = W > H
+  let z = clamp(min(W / (two ? 700 : 480), H / (two ? 440 : 700)), 1, 1.6)
+
+  component Profile() {
     Column {
-      scroll: true; fill: true; gap: 9; padding: 15
-
-      Column {
-        padding: 14; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 10
-
-        Row {
-          fill: true; gap: 14; align: center
-
-          Box {
-            size: 104; radius: 52; clip: true
-            background: alpha(accent, 0.16); border: 2; borderColor: accent
-            onTap: picked = pickImage()
-
-            if photo != null {
-              Image { src: photo; fit: cover; size: 104 }
-            } else {
-              Column {
-                width: 104; padding: 24; gap: 2
-                Text { text: "+"; width: 104; align: center; fontSize: 28; color: accent }
-                Text { text: u_photo[lang]; width: 104; align: center; style: label; color: foreground }
-              }
-            }
-          }
-
-          Column {
-            weight: 1; gap: 2
-            Row {
-              fill: true; align: center; gap: 6
-              Text { text: childName != "" ? childName : u_defName[lang]; fontSize: 32; fontWeight: 700; color: foreground; weight: 1 }
-              Text { text: "⚙"; fontSize: 18; color: accent; onTap: page = 4 }
-            }
-            Text { text: hasDate ? "${u_born[lang]} ${birthStr}" : u_noDate[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-            Row {
-              fill: true; align: center; gap: 6
-              onTap: ageMode = 1 - ageMode
-              Text {
-                text: ageMode == 0 ? "${months} ${u_m[lang]} · ${days} ${u_d[lang]}" : "${totalWeeks} ${u_w[lang]} · ${totalDays} ${u_dl[lang]}"
-                fontSize: 15; fontWeight: 600; color: foreground; weight: 1
-              }
-              Text { text: "⇄"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-            }
-            if isLeapWeek {
-              Row {
-                fill: true; align: center; gap: 4
-                onTap: page = 3
-                Text { text: "⚡ ${u_leap[lang]} (${totalWeeks} ${u_w[lang]})"; style: label; color: accent; weight: 1 }
-              }
-            } else {
-              if !hasDate {
-                Text { text: u_hint[lang]; style: label; color: accent; onTap: page = 4 }
-              } else {
-                Text { text: focus9[lang][stage]; style: label; color: muted }
-              }
-            }
-          }
-        }
-
-        Row {
-          height: 5; fill: true; radius: 3
-          background: alpha(foreground, 0.14); clip: true
-          if pDone > 0 { Box { height: 5; weight: pDone; background: accent } }
-          if pLeft > 0 { Box { height: 5; weight: pLeft } }
-        }
-      }
-
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 6
-
-        Row {
-          fill: true
-          Text { text: "${u_norms[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; weight: 1 }
-          Text { text: "${doneCount} / 4"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        }
-
-        Row {
-          fill: true; padding: 9; radius: 10
-          background: c0 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
-          border: 1; borderColor: c0 ? accent : alpha(border, 0.6)
-          gap: 8; align: center
-          onTap: {
-            checks = savedStage == stage ? set(checks, 0, !c0) : [true, false, false, false]
-            savedStage = stage
-          }
-          Text { text: c0 ? "✓" : "○"; color: c0 ? accent : foreground; fontSize: 15 }
-          Text { text: s0_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-        }
-
-        Row {
-          fill: true; padding: 9; radius: 10
-          background: c1 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
-          border: 1; borderColor: c1 ? accent : alpha(border, 0.6)
-          gap: 8; align: center
-          onTap: {
-            checks = savedStage == stage ? set(checks, 1, !c1) : [false, true, false, false]
-            savedStage = stage
-          }
-          Text { text: c1 ? "✓" : "○"; color: c1 ? accent : foreground; fontSize: 15 }
-          Text { text: s1_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-        }
-
-        Row {
-          fill: true; padding: 9; radius: 10
-          background: c2 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
-          border: 1; borderColor: c2 ? accent : alpha(border, 0.6)
-          gap: 8; align: center
-          onTap: {
-            checks = savedStage == stage ? set(checks, 2, !c2) : [false, false, true, false]
-            savedStage = stage
-          }
-          Text { text: c2 ? "✓" : "○"; color: c2 ? accent : foreground; fontSize: 15 }
-          Text { text: s2_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-        }
-
-        Row {
-          fill: true; padding: 9; radius: 10
-          background: c3 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
-          border: 1; borderColor: c3 ? accent : alpha(border, 0.6)
-          gap: 8; align: center
-          onTap: {
-            checks = savedStage == stage ? set(checks, 3, !c3) : [false, false, false, true]
-            savedStage = stage
-          }
-          Text { text: c3 ? "✓" : "○"; color: c3 ? accent : foreground; fontSize: 15 }
-          Text { text: s3_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-        }
-      }
-
-      Column {
-        fill: true; gap: 6
-
-        Row {
-          fill: true; gap: 8
-
-          Row {
-            weight: 1; padding: 11; radius: 18; background: surface
-            border: 1; borderColor: alpha(border, 0.7); align: center; gap: 6
-            onTap: page = 1
-            Text { text: u_past[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-            Text { text: "${stage}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-          }
-
-          Row {
-            weight: 1; padding: 11; radius: 18; background: surface
-            border: 1; borderColor: alpha(border, 0.7); align: center; gap: 6
-            onTap: page = 2
-            Text { text: u_future[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
-            Text { text: "${max(14 - stage, 0)}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-          }
-        }
-
-        Row {
-          fill: true; padding: 11; radius: 18; background: surface
-          border: 1; borderColor: accent; align: center; gap: 8
-          onTap: page = 3
-          Text { text: u_ped[lang]; style: small; color: accent; weight: 1 }
-          Text { text: "→"; style: small; color: accent }
-        }
-      }
-
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 5
-
-        Text { text: u_prac[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        Text { text: "• ${t1_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-        Text { text: "• ${t2_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-        Text { text: "• ${t3_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-      }
-
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 4
-
-        Text { text: "${u_reg[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        Text { text: reg_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-      }
-    }
-  }
-
-  if page == 1 {
-    Column {
-      scroll: true; fill: true; gap: 9; padding: 15
+      fill: width
+      padding: 14; radius: 18; background: surface
+      border: 1; borderColor: alpha(border, 0.7); gap: 10
 
       Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; gap: 10
-        onTap: page = 0
-        Text { text: u_back[lang]; style: small; color: accent }
-        Text { text: u_pastT[lang]; style: label; color: foreground; weight: 1 }
-      }
+        fill: width; gap: 14; align: center
 
-      if stage == 0 {
+        Box {
+          size: 104; radius: 52; clip: true
+          background: alpha(accent, 0.16); border: 2; borderColor: accent
+          onTap: picked = pickImage()
+
+          if photo != null {
+            Image { src: photo; fit: cover; size: 104 }
+          } else {
+            Column {
+              width: 104; padding: 24; gap: 2
+              Text { text: "+"; width: 104; align: center; fontSize: 28; color: accent }
+              Text { text: u_photo[lang]; width: 104; align: center; style: label; color: foreground }
+            }
+          }
+        }
+
         Column {
-          padding: 14; radius: 18; background: surface; border: 1; borderColor: alpha(border, 0.7)
-          Text { text: u_firstS[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-        }
-      }
-
-      for t, i in titles9[lang] {
-        if i < stage {
-          Column {
-            padding: 15; radius: 18; background: surface
-            border: 1; borderColor: alpha(border, 0.7); gap: 5
-            Text { text: "${u_doneP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-            Text { text: "✓ ${s0_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "✓ ${s1_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "✓ ${s2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "✓ ${s3_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+          weight: 1; gap: 2
+          Row {
+            fill: width; align: center; gap: 6
+            Text { text: childName != "" ? childName : u_defName[lang]; fontSize: 32; fontWeight: 700; color: foreground; weight: 1 }
+            Text { text: "⚙"; fontSize: 18; color: accent; onTap: page = 4 }
+          }
+          Text { text: hasDate ? "${u_born[lang]} ${birthStr}" : u_noDate[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+          Row {
+            fill: width; align: center; gap: 6
+            onTap: ageMode = 1 - ageMode
+            Text {
+              text: ageMode == 0 ? "${months} ${u_m[lang]} · ${days} ${u_d[lang]}" : "${totalWeeks} ${u_w[lang]} · ${totalDays} ${u_dl[lang]}"
+              fontSize: 15; fontWeight: 600; color: foreground; weight: 1
+            }
+            Text { text: "⇄"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+          }
+          if isLeapWeek {
+            Row {
+              fill: width; align: center; gap: 4
+              onTap: page = 3
+              Text { text: "⚡ ${u_leap[lang]} (${totalWeeks} ${u_w[lang]})"; style: label; color: accent; weight: 1 }
+            }
+          } else {
+            if !hasDate {
+              Text { text: u_hint[lang]; style: label; color: accent; onTap: page = 4 }
+            } else {
+              Text { text: focus9[lang][stage]; style: label; color: muted }
+            }
           }
         }
       }
+
       Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; justify: center
-        onTap: page = 0
-        Text { text: u_top[lang]; style: small; color: accent }
+        height: 5; fill: width; radius: 3
+        background: alpha(foreground, 0.14); clip: true
+        if pDone > 0 { Box { height: 5; weight: pDone; background: accent } }
+        if pLeft > 0 { Box { height: 5; weight: pLeft } }
       }
-      Box { height: 24 }
     }
   }
 
-  if page == 2 {
+  component Milestones() {
     Column {
-      scroll: true; fill: true; gap: 9; padding: 15
+      fill: width
+      padding: 15; radius: 18; background: surface
+      border: 1; borderColor: alpha(border, 0.7); gap: 6
 
       Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; gap: 10
-        onTap: page = 0
-        Text { text: u_back[lang]; style: small; color: accent }
-        Text { text: u_futT[lang]; style: label; color: foreground; weight: 1 }
+        fill: width
+        Text { text: "${u_norms[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; weight: 1 }
+        Text { text: "${doneCount} / 4"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
       }
 
-      for t, i in titles9[lang] {
-        if i > stage {
-          Column {
-            padding: 15; radius: 18; background: surface
-            border: 1; borderColor: alpha(border, 0.7); gap: 5
-            Text { text: "${u_nextP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-            Text { text: "• ${s0_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "• ${s1_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "• ${s2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "• ${s3_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "${u_pracL[lang]}: ${t1_9[lang][i]} · ${t2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "${u_docL[lang]}: ${med_9[lang][i]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-          }
+      Row {
+        fill: width; padding: 9; radius: 10
+        background: c0 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        border: 1; borderColor: c0 ? accent : alpha(border, 0.6)
+        gap: 8; align: center
+        onTap: {
+          checks = savedStage == stage ? set(checks, 0, !c0) : [true, false, false, false]
+          savedStage = stage
+        }
+        Text { text: c0 ? "✓" : "○"; color: c0 ? accent : foreground; fontSize: 15 }
+        Text { text: s0_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+      }
+
+      Row {
+        fill: width; padding: 9; radius: 10
+        background: c1 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        border: 1; borderColor: c1 ? accent : alpha(border, 0.6)
+        gap: 8; align: center
+        onTap: {
+          checks = savedStage == stage ? set(checks, 1, !c1) : [false, true, false, false]
+          savedStage = stage
+        }
+        Text { text: c1 ? "✓" : "○"; color: c1 ? accent : foreground; fontSize: 15 }
+        Text { text: s1_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+      }
+
+      Row {
+        fill: width; padding: 9; radius: 10
+        background: c2 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        border: 1; borderColor: c2 ? accent : alpha(border, 0.6)
+        gap: 8; align: center
+        onTap: {
+          checks = savedStage == stage ? set(checks, 2, !c2) : [false, false, true, false]
+          savedStage = stage
+        }
+        Text { text: c2 ? "✓" : "○"; color: c2 ? accent : foreground; fontSize: 15 }
+        Text { text: s2_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+      }
+
+      Row {
+        fill: width; padding: 9; radius: 10
+        background: c3 ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        border: 1; borderColor: c3 ? accent : alpha(border, 0.6)
+        gap: 8; align: center
+        onTap: {
+          checks = savedStage == stage ? set(checks, 3, !c3) : [false, false, false, true]
+          savedStage = stage
+        }
+        Text { text: c3 ? "✓" : "○"; color: c3 ? accent : foreground; fontSize: 15 }
+        Text { text: s3_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+      }
+    }
+  }
+
+  component Links() {
+    Column {
+      fill: width; gap: 6
+
+      Row {
+        fill: width; gap: 8
+
+        Row {
+          weight: 1; padding: 11; radius: 18; background: surface
+          border: 1; borderColor: alpha(border, 0.7); align: center; gap: 6
+          onTap: page = 1
+          Text { text: u_past[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+          Text { text: "${stage}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+        }
+
+        Row {
+          weight: 1; padding: 11; radius: 18; background: surface
+          border: 1; borderColor: alpha(border, 0.7); align: center; gap: 6
+          onTap: page = 2
+          Text { text: u_future[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start"; weight: 1 }
+          Text { text: "${max(14 - stage, 0)}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
         }
       }
+
       Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; justify: center
-        onTap: page = 0
-        Text { text: u_top[lang]; style: small; color: accent }
+        fill: width; padding: 11; radius: 18; background: surface
+        border: 1; borderColor: accent; align: center; gap: 8
+        onTap: page = 3
+        Text { text: u_ped[lang]; style: small; color: accent; weight: 1 }
+        Text { text: "→"; style: small; color: accent }
       }
-      Box { height: 24 }
     }
   }
 
-  if page == 3 {
+  component Practice() {
     Column {
-      scroll: true; fill: true; gap: 9; padding: 15
+      fill: width
+      padding: 15; radius: 18; background: surface
+      border: 1; borderColor: alpha(border, 0.7); gap: 5
 
-      Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; gap: 10
-        onTap: page = 0
-        Text { text: u_back[lang]; style: small; color: accent }
-        Text { text: u_pedBtn[lang]; style: label; color: foreground; weight: 1 }
+      Text { text: u_prac[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+      Text { text: "• ${t1_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+      Text { text: "• ${t2_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+      Text { text: "• ${t3_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+    }
+  }
+
+  component Routine() {
+    Column {
+      fill: width
+      padding: 15; radius: 18; background: surface
+      border: 1; borderColor: alpha(border, 0.7); gap: 4
+
+      Text { text: "${u_reg[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+      Text { text: reg_9[lang][stage]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+    }
+  }
+
+  Box {
+    fill: true
+    align: center
+    Box {
+      width: W / z
+      height: z > 1 ? (H - 40) / z : H
+      scale: z
+      if page == 0 {
+        Column {
+          scroll: true; fill: true; gap: 9; padding: 15
+
+          if two {
+            Row {
+              fill: width; gap: 12; align: top
+              Column { weight: 1; gap: 9; Profile { } Links { } Practice { } }
+              Column { weight: 1; gap: 9; Milestones { } Routine { } }
+            }
+          } else {
+            Profile { }
+            Milestones { }
+            Links { }
+            Practice { }
+            Routine { }
+          }
+          Spacer { height: screenInset }
+        }
       }
 
-      Column {
-        padding: 14; radius: 18; background: surface
-        border: 1; borderColor: accent; gap: 6
-        Text { text: "${u_nowP[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        Text { text: "${u_medH[lang]}: ${med_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-        Text { text: "${u_leapH[lang]}: ${leaps_9[lang][stage]}"; style: small; color: accent }
-        Text { text: "${u_foodH[lang]}: ${food_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-        Text { text: "${u_flagH[lang]}: ${flags_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+      if page == 1 {
+        Column {
+          scroll: true; fill: true; gap: 9; padding: 15
+
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; gap: 10
+            onTap: page = 0
+            Text { text: u_back[lang]; style: small; color: accent }
+            Text { text: u_pastT[lang]; style: label; color: foreground; weight: 1 }
+          }
+
+          if stage == 0 {
+            Column {
+              padding: 14; radius: 18; background: surface; border: 1; borderColor: alpha(border, 0.7)
+              Text { text: u_firstS[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+            }
+          }
+
+          for t, i in titles9[lang] {
+            if i < stage {
+              Column {
+                padding: 15; radius: 18; background: surface
+                border: 1; borderColor: alpha(border, 0.7); gap: 5
+                Text { text: "${u_doneP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+                Text { text: "✓ ${s0_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "✓ ${s1_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "✓ ${s2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "✓ ${s3_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+              }
+            }
+          }
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; justify: center
+            onTap: page = 0
+            Text { text: u_top[lang]; style: small; color: accent }
+          }
+          Box { height: 24 }
+        }
       }
 
-      for t, i in titles9[lang] {
-        if i > stage {
+      if page == 2 {
+        Column {
+          scroll: true; fill: true; gap: 9; padding: 15
+
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; gap: 10
+            onTap: page = 0
+            Text { text: u_back[lang]; style: small; color: accent }
+            Text { text: u_futT[lang]; style: label; color: foreground; weight: 1 }
+          }
+
+          for t, i in titles9[lang] {
+            if i > stage {
+              Column {
+                padding: 15; radius: 18; background: surface
+                border: 1; borderColor: alpha(border, 0.7); gap: 5
+                Text { text: "${u_nextP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+                Text { text: "• ${s0_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "• ${s1_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "• ${s2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "• ${s3_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "${u_pracL[lang]}: ${t1_9[lang][i]} · ${t2_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "${u_docL[lang]}: ${med_9[lang][i]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+              }
+            }
+          }
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; justify: center
+            onTap: page = 0
+            Text { text: u_top[lang]; style: small; color: accent }
+          }
+          Box { height: 24 }
+        }
+      }
+
+      if page == 3 {
+        Column {
+          scroll: true; fill: true; gap: 9; padding: 15
+
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; gap: 10
+            onTap: page = 0
+            Text { text: u_back[lang]; style: small; color: accent }
+            Text { text: u_pedBtn[lang]; style: label; color: foreground; weight: 1 }
+          }
+
           Column {
             padding: 14; radius: 18; background: surface
-            border: 1; borderColor: alpha(border, 0.7); gap: 6
-            Text { text: "${u_latP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-            Text { text: "${u_medH[lang]}: ${med_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "${u_leapH[lang]}: ${leaps_9[lang][i]}"; style: small; color: accent }
-            Text { text: "${u_foodH[lang]}: ${food_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
-            Text { text: "${u_flagH[lang]}: ${flags_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+            border: 1; borderColor: accent; gap: 6
+            Text { text: "${u_nowP[lang]} · ${titles9[lang][stage]}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+            Text { text: "${u_medH[lang]}: ${med_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+            Text { text: "${u_leapH[lang]}: ${leaps_9[lang][stage]}"; style: small; color: accent }
+            Text { text: "${u_foodH[lang]}: ${food_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+            Text { text: "${u_flagH[lang]}: ${flags_9[lang][stage]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
           }
-        }
-      }
-      Row {
-        fill: true; padding: 12; radius: 18; background: surface
-        border: 1; borderColor: accent; align: center; justify: center
-        onTap: page = 0
-        Text { text: u_top[lang]; style: small; color: accent }
-      }
-      Box { height: 24 }
-    }
-  }
-  if page == 4 {
-    let daysInM = calMonth == 2 ? (calYear % 4 == 0 ? 29 : 28) : (calMonth == 4 || calMonth == 6 || calMonth == 9 || calMonth == 11 ? 30 : 31)
-    let calDays = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
 
-    Column {
-      scroll: true; fill: true; gap: 10; padding: 15
-
-      Row {
-        fill: true; padding: 12; radius: 14; background: surface
-        border: 1; borderColor: accent; align: center; gap: 10
-        onTap: page = 0
-        Text { text: u_done[lang]; style: small; color: accent }
-        Text { text: u_set[lang]; style: label; color: foreground; weight: 1 }
-      }
-
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 8
-        Text { text: u_lang[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        Grid {
-          columns: 3
-          gap: 6
-          for ln, idx in langNames {
-            Box {
-              padding: 8; radius: 10; align: center
-              background: lang == idx ? accent : alpha(foreground, 0.08)
-              onTap: lang = idx
-              Text { text: ln; style: label; color: lang == idx ? background : foreground; align: center }
+          for t, i in titles9[lang] {
+            if i > stage {
+              Column {
+                padding: 14; radius: 18; background: surface
+                border: 1; borderColor: alpha(border, 0.7); gap: 6
+                Text { text: "${u_latP[lang]} · ${t}"; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+                Text { text: "${u_medH[lang]}: ${med_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "${u_leapH[lang]}: ${leaps_9[lang][i]}"; style: small; color: accent }
+                Text { text: "${u_foodH[lang]}: ${food_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+                Text { text: "${u_flagH[lang]}: ${flags_9[lang][i]}"; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+              }
             }
           }
+          Row {
+            fill: true; padding: 12; radius: 18; background: surface
+            border: 1; borderColor: accent; align: center; justify: center
+            onTap: page = 0
+            Text { text: u_top[lang]; style: small; color: accent }
+          }
+          Box { height: 24 }
         }
       }
+      if page == 4 {
+        let daysInM = calMonth == 2 ? (calYear % 4 == 0 ? 29 : 28) : (calMonth == 4 || calMonth == 6 || calMonth == 9 || calMonth == 11 ? 30 : 31)
+        let calDays = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
 
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 8
-        Text { text: u_nameL[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
-        Box {
-          fill: true; padding: 10; radius: 10
-          background: alpha(foreground, 0.08); border: 1; borderColor: alpha(border, 0.6)
-          Input {
-            placeholder: u_namePh[lang]
-            text: childName
-            color: foreground
-            underline: false
-            onChange: childName = value
-            onSubmit: childName = value
-          }
-        }
-      }
-
-      Column {
-        padding: 15; radius: 18; background: surface
-        border: 1; borderColor: alpha(border, 0.7); gap: 10
-
-        Row {
-          fill: true; align: center
-          Text { text: u_dobL[lang]; style: label; color: accent; weight: 1 }
-          Text { text: hasDate ? birthStr : u_pick[lang]; style: small; color: accent }
-        }
-
-        Row {
-          fill: true; gap: 8
+        Column {
+          scroll: true; fill: true; gap: 10; padding: 15
 
           Row {
-            weight: 1; padding: 8; radius: 10; background: alpha(foreground, 0.08); align: center
-            Text { text: "‹"; fontSize: 18; color: accent; padding: 4; onTap: { if calYear > 2020 { calYear = calYear - 1 } } }
-            Text { text: "${calYear}"; style: small; color: foreground; weight: 1; align: center }
-            Text { text: "›"; fontSize: 18; color: accent; padding: 4; onTap: { if calYear < 2030 { calYear = calYear + 1 } } }
+            fill: true; padding: 12; radius: 14; background: surface
+            border: 1; borderColor: accent; align: center; gap: 10
+            onTap: page = 0
+            Text { text: u_done[lang]; style: small; color: accent }
+            Text { text: u_set[lang]; style: label; color: foreground; weight: 1 }
           }
 
-          Row {
-            weight: 1; padding: 8; radius: 10; background: alpha(foreground, 0.08); align: center
-            Text { text: "‹"; fontSize: 18; color: accent; padding: 4; onTap: { calMonth = calMonth == 1 ? 12 : calMonth - 1 } }
-            Text { text: calMonths[lang][calMonth]; style: small; color: foreground; weight: 1; align: center }
-            Text { text: "›"; fontSize: 18; color: accent; padding: 4; onTap: { calMonth = calMonth == 12 ? 1 : calMonth + 1 } }
-          }
-        }
-
-        Grid {
-          columns: 7
-          gap: 5
-
-          for d in calDays {
-            if d <= daysInM {
-              Box {
-                height: 36
-                radius: 10
-                align: center
-                background: calDay == d ? accent : alpha(foreground, 0.06)
-                onTap: calDay = d
-
-                Text {
-                  text: "${d}"
-                  style: small
-                  fontWeight: calDay == d ? 700 : 400
-                  color: calDay == d ? background : foreground
-                  align: center
+          Column {
+            padding: 15; radius: 18; background: surface
+            border: 1; borderColor: alpha(border, 0.7); gap: 8
+            Text { text: u_lang[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+            Grid {
+              columns: 3
+              gap: 6
+              for ln, idx in langNames {
+                Box {
+                  padding: 8; radius: 10; align: center
+                  background: lang == idx ? accent : alpha(foreground, 0.08)
+                  onTap: lang = idx
+                  Text { text: ln; style: label; color: lang == idx ? background : foreground; align: center }
                 }
               }
             }
           }
-        }
 
-        if hasDate {
-          Row {
-            fill: true; padding: 8; radius: 10; background: alpha(foreground, 0.06); align: center; justify: center
-            onTap: calDay = 0
-            Text { text: u_rst[lang]; style: label; color: muted }
-          }
-        }
-      
-      Column {
-        padding: 15; radius: 18; background: alpha(accent, 0.16)
-        border: 1.5; borderColor: accent; gap: 6
-        onTap: url("https://boosty.to/artem_chukalin/donate")
-
-        Row {
-          fill: true; align: center; gap: 12
-          Text { text: "☕"; fontSize: 28 }
           Column {
-            weight: 1; gap: 2
-            Text { text: u_coffeeT[lang]; style: label; color: accent; fontWeight: 700; align: lang == 8 ? "end" : "start" }
-            Text { text: u_coffeeS[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+            padding: 15; radius: 18; background: surface
+            border: 1; borderColor: alpha(border, 0.7); gap: 8
+            Text { text: u_nameL[lang]; style: label; color: accent; align: lang == 8 ? "end" : "start" }
+            Box {
+              fill: true; padding: 10; radius: 10
+              background: alpha(foreground, 0.08); border: 1; borderColor: alpha(border, 0.6)
+              Input {
+                placeholder: u_namePh[lang]
+                text: childName
+                color: foreground
+                underline: false
+                onChange: childName = value
+                onSubmit: childName = value
+              }
+            }
+          }
+
+          Column {
+            padding: 15; radius: 18; background: surface
+            border: 1; borderColor: alpha(border, 0.7); gap: 10
+
+            Row {
+              fill: true; align: center
+              Text { text: u_dobL[lang]; style: label; color: accent; weight: 1 }
+              Text { text: hasDate ? birthStr : u_pick[lang]; style: small; color: accent }
+            }
+
+            Row {
+              fill: true; gap: 8
+
+              Row {
+                weight: 1; padding: 8; radius: 10; background: alpha(foreground, 0.08); align: center
+                Text { text: "‹"; fontSize: 18; color: accent; padding: 4; onTap: { if calYear > 2020 { calYear = calYear - 1 } } }
+                Text { text: "${calYear}"; style: small; color: foreground; weight: 1; align: center }
+                Text { text: "›"; fontSize: 18; color: accent; padding: 4; onTap: { if calYear < 2030 { calYear = calYear + 1 } } }
+              }
+
+              Row {
+                weight: 1; padding: 8; radius: 10; background: alpha(foreground, 0.08); align: center
+                Text { text: "‹"; fontSize: 18; color: accent; padding: 4; onTap: { calMonth = calMonth == 1 ? 12 : calMonth - 1 } }
+                Text { text: calMonths[lang][calMonth]; style: small; color: foreground; weight: 1; align: center }
+                Text { text: "›"; fontSize: 18; color: accent; padding: 4; onTap: { calMonth = calMonth == 12 ? 1 : calMonth + 1 } }
+              }
+            }
+
+            Grid {
+              columns: 7
+              gap: 5
+
+              for d in calDays {
+                if d <= daysInM {
+                  Box {
+                    height: 36
+                    radius: 10
+                    align: center
+                    background: calDay == d ? accent : alpha(foreground, 0.06)
+                    onTap: calDay = d
+
+                    Text {
+                      text: "${d}"
+                      style: small
+                      fontWeight: calDay == d ? 700 : 400
+                      color: calDay == d ? background : foreground
+                      align: center
+                    }
+                  }
+                }
+              }
+            }
+
+            if hasDate {
+              Row {
+                fill: true; padding: 8; radius: 10; background: alpha(foreground, 0.06); align: center; justify: center
+                onTap: calDay = 0
+                Text { text: u_rst[lang]; style: label; color: muted }
+              }
+            }
+      
+          Column {
+            padding: 15; radius: 18; background: alpha(accent, 0.16)
+            border: 1.5; borderColor: accent; gap: 6
+            onTap: url("https://boosty.to/artem_chukalin/donate")
+
+            Row {
+              fill: true; align: center; gap: 12
+              Text { text: "☕"; fontSize: 28 }
+              Column {
+                weight: 1; gap: 2
+                Text { text: u_coffeeT[lang]; style: label; color: accent; fontWeight: 700; align: lang == 8 ? "end" : "start" }
+                Text { text: u_coffeeS[lang]; style: small; color: foreground; align: lang == 8 ? "end" : "start" }
+              }
+            }
           }
         }
       }
+      }
     }
-  }
   }
 }

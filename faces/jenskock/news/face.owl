@@ -5,7 +5,7 @@ face "news" {
   meta {
     owl: 13
     description: "A news face: your RSS and Atom feeds merged into one scrollable feed, filterable by source. Tap a story to open it; tap Feeds to edit ~/.config/omarchy-proot/feeds"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "news"
   }
@@ -208,6 +208,8 @@ print(json.dumps(uniq[:80]))
   let hero = shown != null && len(shown) > 0 ? shown[0] : null
   let rest = shown != null ? shown.drop(1) : []
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // Below the lead, stories stand two in a row on a wide screen.
+  let per = (tileWidth ?? 400) >= 600 ? 2 : 1
   let glass = alpha(background, tileOpacity)
   let chip = alpha(surface, 0.55)
 
@@ -256,7 +258,7 @@ print(json.dumps(uniq[:80]))
         onTap: url(p.url)
         if p.image != "" {
           Box {
-            height: wide ? 180 : 160
+            height: wide ? ((tileHeight ?? 800) < 480 ? 110 : 180) : 160
             fill: width
             radius: 12 * corners
             clip: true
@@ -297,9 +299,9 @@ print(json.dumps(uniq[:80]))
           gap: 4
           weight: 1
           Meta { p: p }
-          Text { text: p.title; bold: true; maxLines: 3 }
+          Text { text: p.title; bold: true; maxLines: per == 2 ? 2 : 3; minLines: per }
           if p.summary != "" {
-            Text { text: p.summary; style: small; color: muted; maxLines: 2 }
+            Text { text: p.summary; style: small; color: muted; maxLines: 2; minLines: per }
           }
         }
         if p.image != "" {
@@ -431,8 +433,18 @@ print(json.dumps(uniq[:80]))
         if hero != null {
           Hero { p: hero }
         }
-        for p in rest key p.url {
-          Story { p: p }
+        for pair in chunk(rest, per) key pair[0].url {
+          Row {
+            gap: 10
+            align: top
+            for p in pair key p.url {
+              Column {
+                weight: 1
+                Story { p: p }
+              }
+            }
+            if len(pair) < per { Spacer { weight: 1 } }
+          }
         }
         Spacer { height: 8 + screenInset }
       }

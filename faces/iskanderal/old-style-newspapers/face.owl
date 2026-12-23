@@ -2,7 +2,7 @@ face "old-style newspapers" {
   // The day's curious news, tech news and the week's best reads, set as an old newspaper: «Қазақ» (Orenburg,
   // 1913), «Алаш» (Tashkent, 1917), a Victorian London daily, Shanghai's 申報 (1872) or Tokyo's 東京日日新聞
   // (1872). The buttons on top pick the paper and the language of the news: English, Russian or Kazakh.
-  meta { owl: 22; description: "Curious and tech news set as an old newspaper: Kazakh, Victorian London, Shanghai or Tokyo, in English, Russian or Kazakh"; version: "5.0"; license: "MIT"; category: "news" }
+  meta { owl: 22; description: "Curious and tech news set as an old newspaper: Kazakh, Victorian London, Shanghai or Tokyo, in English, Russian or Kazakh"; version: "5.0.1"; license: "MIT"; category: "news" }
   page: 0
   edge: true
 
@@ -335,7 +335,10 @@ face "old-style newspapers" {
   let keys = ["curious", "it", "best"]
   let sec = S.tabs[tab] ?? S.tabs[0]
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
-  let ncols = wide ? 3 : 2
+  let W = tileWidth ?? 400
+  let ncols = W >= 1000 ? 4 : wide || W >= 600 ? 3 : 2
+  // A phone on its side: only the name and the date stay of the masthead, so the news shows.
+  let low = (tileHeight ?? 900) < 500
   let stories = get(get(news, L, {}), keys[tab] ?? "curious", [])
   let lead = first(stories)
   let rest = drop(stories, 1)
@@ -826,6 +829,30 @@ face "old-style newspapers" {
     }
   }
 
+  // The leading story's headline, picture and words.
+  component LeadTitle() {
+    Text { text: lead.title; font: headline; fontWeight: 900; fontSize: wide ? 28 : 22; color: ink; align: center; maxLines: 6 }
+  }
+
+  component LeadPic() {
+    if lead.img != null {
+      Box {
+        fill: width
+        align: topEnd
+        Print { src: lead.img; h: low ? 180 : W >= 600 ? clamp(W * 0.27, 240, 340) : 190 }
+        Stamp { }
+      }
+    }
+  }
+
+  component LeadText() {
+    Column {
+      gap: 6
+      Text { spans: [{text: sub(lead.text, 0, 1), font: headline, fontWeight: 900, fontSize: 26, color: rubric}, drop(lead.text, 1)]; font: body; fontSize: 14; color: ink; maxLines: 7 }
+      Text { text: "— " + lead.time + " · " + (T.saysPre == "" ? "" : T.saysPre + " ") + lead.src + T.saysPost; font: bodyI; fontSize: 11; color: faded; align: end; maxLines: 1 }
+    }
+  }
+
   // A section's name in the row under the masthead; the open one is printed in reverse.
   component Tab(i) {
     Column {
@@ -838,7 +865,7 @@ face "old-style newspapers" {
       background: tab == i ? ink : transparent
       onTap: tab = i
       Text { text: S.tabs[i].top; font: S.tabFont; fontSize: 13; color: tab == i ? paper : faded; align: center; maxLines: 1 }
-      Text { text: upper(T.tabs[i]); font: bodyB; fontSize: 10.5; letterSpacing: 1; color: tab == i ? paper : ink; align: center; maxLines: 1 }
+      Text { text: upper(T.tabs[i]); font: bodyB; fontSize: W < 360 ? 9.5 : 10.5; letterSpacing: W < 360 ? 0 : 1; color: tab == i ? paper : ink; align: center; maxLines: 1 }
     }
   }
 
@@ -912,7 +939,7 @@ face "old-style newspapers" {
           Text { text: X != null ? X.cityR : S.cityR; font: bodyB; fontSize: 10; letterSpacing: 2; color: ink }
         }
         Rule { }
-        if len(S.vname) > 0 {
+        if len(S.vname) > 0 && !low {
           // East Asian papers: the name upright at the right, the rest beside it.
           Row {
             fill: width
@@ -941,11 +968,11 @@ face "old-style newspapers" {
             fill: width
             align: center
             gap: 6
-            Emblem { w: wide ? 96 : 76 }
-            Text { text: S.name; font: S.nameFont; fontSize: wide ? S.wideSize : S.nameSize; color: ink; align: center; maxLines: 2; weight: 1 }
+            Emblem { w: low ? 48 : wide ? 96 : 76 }
+            Text { text: S.name; font: S.nameFont; fontSize: low ? S.nameSize * 0.6 : wide ? S.wideSize : S.nameSize; color: ink; align: center; maxLines: 2; weight: 1 }
             Ear { top: S.earTop; bottom: S.earBottom }
           }
-          if S.sub != "" {
+          if S.sub != "" && !low {
             Row {
               fill: width
               align: center
@@ -955,21 +982,25 @@ face "old-style newspapers" {
               Box { height: 1; weight: 1; background: ink }
             }
           }
-          Text { text: S.censor; font: bodyB; fontSize: 10.5; letterSpacing: 4; color: ink; align: center; maxLines: 1 }
-          Text { text: S.motto; font: S.mottoFont; fontSize: 16; color: faded; align: center; maxLines: 1 }
-          if S.motto2 != "" {
-            Text { text: S.motto2; font: bodyI; fontSize: 10.5; color: faded; align: center; maxLines: 1 }
+          if !low {
+            Text { text: S.censor; font: bodyB; fontSize: 10.5; letterSpacing: 4; color: ink; align: center; maxLines: 1 }
+            Text { text: S.motto; font: S.mottoFont; fontSize: 16; color: faded; align: center; maxLines: 1 }
+            if S.motto2 != "" {
+              Text { text: S.motto2; font: bodyI; fontSize: 10.5; color: faded; align: center; maxLines: 1 }
+            }
           }
         }
-        Rule { }
-        Row {
-          fill: width
-          align: center
-          Term { what: S.terms[0][0]; price: S.terms[0][1] }
-          Box { width: 1; height: 22; background: ink }
-          Term { what: S.terms[1][0]; price: S.terms[1][1] }
-          Box { width: 1; height: 22; background: ink }
-          Term { what: S.terms[2][0]; price: S.terms[2][1] }
+        if !low {
+          Rule { }
+          Row {
+            fill: width
+            align: center
+            Term { what: S.terms[0][0]; price: S.terms[0][1] }
+            Box { width: 1; height: 22; background: ink }
+            Term { what: S.terms[1][0]; price: S.terms[1][1] }
+            Box { width: 1; height: 22; background: ink }
+            Term { what: S.terms[2][0]; price: S.terms[2][1] }
+          }
         }
         Rule { }
       }
@@ -978,7 +1009,7 @@ face "old-style newspapers" {
         align: center
         Text { text: "${S.issuePre}${issue}${S.issuePost}"; font: S.dateFont == cjk ? cjk : bodyB; fontSize: 11; color: ink }
         Spacer { weight: 1 }
-        Text { text: fmtTime(now, S.datePat, null, S.lang); font: S.dateFont; fontSize: 11; color: ink }
+        Text { text: fmtTime(now, S.datePat, null, S.lang); font: S.dateFont; fontSize: W < 360 ? 9 : 11; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
         Text { text: S.place; font: S.dateFont == cjk ? cjk : bodyB; fontSize: 11; color: ink }
       }
@@ -1015,17 +1046,25 @@ face "old-style newspapers" {
             Text { text: "❦  ${sec.cry}  ❦"; font: S.tabFont == cjk ? cjk : bodyB; fontSize: 11; letterSpacing: 3; color: rubric }
             Box { height: 1; weight: 1; background: rubric }
           }
-          Text { text: lead.title; font: headline; fontWeight: 900; fontSize: wide ? 28 : 22; color: ink; align: center; maxLines: 6 }
-          if lead.img != null {
-            Box {
+          if W >= 760 && lead.img != null {
+            // The picture beside the words where the page is broad.
+            Row {
               fill: width
-              align: topEnd
-              Print { src: lead.img; h: wide ? 240 : 190 }
-              Stamp { }
+              align: center
+              gap: 16
+              Column { weight: 1; LeadPic { } }
+              Column {
+                weight: 1
+                gap: 6
+                LeadTitle { }
+                LeadText { }
+              }
             }
+          } else {
+            LeadTitle { }
+            LeadPic { }
+            LeadText { }
           }
-          Text { spans: [{text: sub(lead.text, 0, 1), font: headline, fontWeight: 900, fontSize: 26, color: rubric}, drop(lead.text, 1)]; font: body; fontSize: 14; color: ink; maxLines: 7 }
-          Text { text: "— " + lead.time + " · " + (T.saysPre == "" ? "" : T.saysPre + " ") + lead.src + T.saysPost; font: bodyI; fontSize: 11; color: faded; align: end; maxLines: 1 }
         }
         Band { }
 

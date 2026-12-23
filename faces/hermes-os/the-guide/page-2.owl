@@ -57,9 +57,17 @@ face "the guide when" {
   let tabs = [{t: "WHERE", c: amber, k: 0.3}, {t: "WHEN", c: violet, k: 0.3}, {t: "WHO", c: aqua, k: 0.5}, {t: "WHAT", c: leaf, k: 0.3}]
   let barColors = [violet, aqua, leaf, amber, crimson, plum, cobalt, indigo]
 
-  let W = tileWidth ?? 420
-  let H = tileHeight ?? 933
-  let wide = W > H
+  // On a foldable or a tablet the whole page is drawn larger, z times: it's laid out in W by H and scaled up.
+  let wide = (tileWidth ?? 420) > (tileHeight ?? 933)
+  let z = clamp(min((tileWidth ?? 420) / (wide ? 853 : 480), (tileHeight ?? 933) / (wide ? 440 : 760)), 1, 1.8)
+  let W = (tileWidth ?? 420) / z
+  let H = (tileHeight ?? 933) / z
+  let inT = screenTop / z
+  let inL = screenLeft / z
+  let inR = screenRight / z
+  let inB = screenInset / z
+  let slim = W < 380
+  let low = H < 740
   let beat = floor(tick / 2)
   // Temperatures in Fahrenheit where the phone's region uses them (the United States and a few others), else Celsius.
   let region = upper(match(sys.locale ?? "", "[_-]([A-Za-z]{2})")[0] ?? "")
@@ -129,7 +137,7 @@ face "the guide when" {
       fill: width
       gap: 0
       background: band
-      Spacer { height: screenTop + 8 }
+      Spacer { height: inT + 8 }
       Row {
         fill: width
         height: 28
@@ -163,11 +171,12 @@ face "the guide when" {
         }
         Spacer { weight: 1 }
         Text {
-          text: (bat.level == null ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
+          visible: W - len(q) * 8.6 > 246
+          text: (bat.level == null || W - len(q) * 8.6 < (bat.charging ? 300 : 280) ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
           font: cabin; fontSize: 13.5; fontWeight: 600; letterSpacing: 1
           color: bat.level != null && bat.level < 20 && !bat.charging ? crimson : mix(band, ink, 0.55)
           maxLines: 1
-          padding: [0, 0, 16 + screenRight, 0]
+          padding: [0, 0, 16 + inR, 0]
         }
       }
       Spacer { height: 10 }
@@ -181,7 +190,7 @@ face "the guide when" {
       height: tabsH
       gap: 5
       align: center
-      padding: [8 + screenLeft, 6, 8 + screenRight, 8]
+      padding: [8 + inL, 6, 8 + inR, 8]
       for tb, i in tabs {
         Box {
           weight: i == here ? 1.45 : 1
@@ -190,11 +199,11 @@ face "the guide when" {
           background: tb.c
           align: end
           Row {
-            gap: 4
+            gap: slim ? 3 : 4
             align: center
-            Text { text: tb.t; font: cabin; fontSize: 13; fontWeight: i == here ? 700 : 500; letterSpacing: 0.5; color: i == here ? cream : label; maxLines: 1 }
+            Text { text: tb.t; font: cabin; fontSize: slim ? 11 : 13; fontWeight: i == here ? 700 : 500; letterSpacing: slim ? 0 : 0.5; color: i == here ? cream : label; maxLines: 1 }
             // This page's knob beats, slowly.
-            Box { size: 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
+            Box { size: slim ? 20 : 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
           }
         }
       }
@@ -269,26 +278,26 @@ face "the guide when" {
 
   let today = fmtTime(now, "yyyyD")
   let tomorrow = fmtTime(now + 86400, "yyyyD")
-  let evs = (cal.events ?? []).filter(e => e.end > now).take(wide ? 2 : 4).map(e => {
+  let evs = (cal.events ?? []).filter(e => e.end > now).take(wide ? (H < 380 ? 1 : H < 480 ? 2 : 4) : low ? 2 : 4).map(e => {
     id: e.id,
     e: e,
     when: e.start <= now ? "NOW" : e.allDay ? (fmtTime(e.start, "yyyyD") == today ? "TODAY" : fmtTime(e.start, "yyyyD") == tomorrow ? "TMRW" : upper(fmtTime(e.start, "EEE"))) : fmtTime(e.start, "yyyyD") == today ? fmtTime(e.start, "HH:mm") : upper(fmtTime(e.start, "EEE HH:mm")),
     title: upper(e.title == "" ? "busy" : e.title)
   })
-  let barW = min(W * 0.82, 380)
+  let barW = min(W * (wide ? 0.46 : 0.82), 380)
 
   component Clock() {
     Column {
       fill: width
       gap: 0
-      padding: [22 + screenLeft, 6, 22 + screenRight, 0]
+      padding: [22 + inL, 6, 22 + inR, 0]
       Row {
         fill: width
         align: bottom
         gap: 10
         Text {
           spans: [fmtTime(now, "HH"), {text: ":", color: tick % 2 == 0 ? cream : alpha(cream, 0.3)}, fmtTime(now, "mm")]
-          font: cabin; fontSize: wide ? 60 : 92; fontWeight: 500; letterSpacing: -2; color: cream; maxLines: 1
+          font: cabin; fontSize: wide && H < 480 || low ? 60 : 92; fontWeight: 500; letterSpacing: -2; color: cream; maxLines: 1
         }
         Spacer { weight: 1 }
         Column {
@@ -300,7 +309,7 @@ face "the guide when" {
           Text { text: upper(day == null ? "" : (useF ? "↑${day.maxtempF}°  ↓${day.mintempF}°" : "↑${day.maxtempC}°  ↓${day.mintempC}°") + (place == null ? "" : "  ·  ${place}")); font: cabin; fontSize: 11.5; fontWeight: 500; letterSpacing: 1; color: alpha(cream, 0.7); maxLines: 1; align: end }
         }
       }
-      Text { text: upper(fmtTime(now, "EEEE d MMMM")); font: cabin; fontSize: 17; fontWeight: 600; letterSpacing: 3; color: label; maxLines: 1 }
+      Text { text: upper(fmtTime(now, "EEEE d MMMM")); font: cabin; fontSize: slim || wide && W < 700 ? 15 : 17; fontWeight: 600; letterSpacing: slim || wide && W < 700 ? 2 : 3; color: label; maxLines: 1 }
     }
   }
 
@@ -422,7 +431,7 @@ face "the guide when" {
   component Chart() {
     Canvas {
       fill: width
-      height: wide ? 130 : 150
+      height: wide || low ? 130 : 150
       let n = len(steps)
       let gx0 = 46
       let gx1 = width - 22
@@ -508,7 +517,7 @@ face "the guide when" {
   let p = bh + 3
   let pe = bh + 4
   let shortW = min(W * 0.36, 160)
-  let connEnd = W - 20 - screenRight
+  let connEnd = W - 20 - inR
   let subW = min(connEnd - shortW - 34, 230)
   let listH = (nRows - 1) * p + rh
 
@@ -517,7 +526,7 @@ face "the guide when" {
     Box {
       fill: true
       align: bottomStart
-      padding: [0, 0, 0, tabsH + screenInset + 6]
+      padding: [0, 0, 0, tabsH + inB + 6]
       // While a bar is open, the page behind it fades back under a veil of its own colour, so the menu stands clear
       // of what it covers, and a tap anywhere else closes it.
       Box { fill: true; background: alpha(rasp, 0.7); opacity: openI >= 0 ? 1 : 0; animate opacity: tween(300ms, "ease") }
@@ -649,7 +658,7 @@ face "the guide when" {
     Column {
       fill: width
       gap: 4
-      Caption { t: "COMING UP"; note: cal.granted && len(evs) > 0 ? "${len(cal.events)} IN 14 DAYS" : ""; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+      Caption { t: "COMING UP"; note: cal.granted && len(evs) > 0 ? "${len(cal.events)} IN 14 DAYS" : ""; padding: [22 + inL, 0, 22 + inR, 0] }
       // The rows themselves are drawn by Index, over the page; this keeps their room.
       Spacer { height: listH }
     }
@@ -657,37 +666,43 @@ face "the guide when" {
 
   Box {
     fill: true
+    align: center
     // Not clipped: the bars that run off the screen's edge reach onto the page beside, so the pages join up as they
     // slide. What's parked off the side while a menu is closed is see-through instead, so it never shows there.
     Paper { base: rasp }
-    Column {
-      fill: true
-      gap: 0
-      Band { q: "WHEN IS IT ?" }
-      if wide {
-        Row {
-          weight: 1
-          fill: width
-          gap: 0
-          Column { weight: 1; fill: height; gap: 0; Clock { }; Spacer { weight: 1 }; Agenda { } }
-          Column { weight: 1; fill: height; gap: 8; padding: [0, 10, 0, 0]; Sky { weight: 1; fill: width }; Chart { padding: [0, 0, 16 + screenRight, 0] } }
+    Box {
+      width: W
+      height: H
+      scale: z
+      Column {
+        fill: true
+        gap: 0
+        Band { q: "WHEN IS IT ?" }
+        if wide {
+          Row {
+            weight: 1
+            fill: width
+            gap: 0
+            Column { weight: 1; fill: height; gap: 0; Clock { }; Spacer { weight: 1 }; Agenda { } }
+            Column { weight: 1; fill: height; gap: 8; padding: [0, 10, 0, 0]; Sky { weight: 1; fill: width }; Chart { padding: [0, 0, 16 + inR, 0] } }
+          }
+        } else {
+          Column {
+            weight: 1
+            fill: width
+            gap: 14
+            padding: [0, 8, 0, 0]
+            Clock { }
+            if H >= 680 { Sky { weight: 1; fill: width } } else { Spacer { weight: 1 } }
+            Chart { padding: [8 + inL, 0, 8 + inR, 0] }
+            Agenda { }
+          }
         }
-      } else {
-        Column {
-          weight: 1
-          fill: width
-          gap: 14
-          padding: [0, 8, 0, 0]
-          Clock { }
-          Sky { weight: 1; fill: width }
-          Chart { padding: [8 + screenLeft, 0, 8 + screenRight, 0] }
-          Agenda { }
-        }
+        Spacer { height: 6 }
+        Tabs { here: 1 }
+        Spacer { height: inB }
       }
-      Spacer { height: 6 }
-      Tabs { here: 1 }
-      Spacer { height: screenInset }
+      Index { }
     }
-    Index { }
   }
 }

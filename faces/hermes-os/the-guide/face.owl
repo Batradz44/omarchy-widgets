@@ -12,7 +12,7 @@ face "the guide" {
   meta {
     owl: 19
     description: "The Guide's screen from the 2005 Hitchhiker's film, alive, in four pages: the film's index menu; time, sky and events; Claude Code and Codex; music and notifications"
-    version: "1.1.1"
+    version: "1.1.2"
     license: "MIT"
     category: "fun"
   }
@@ -63,9 +63,17 @@ face "the guide" {
   let tabs = [{t: "WHERE", c: amber, k: 0.3}, {t: "WHEN", c: violet, k: 0.3}, {t: "WHO", c: aqua, k: 0.5}, {t: "WHAT", c: leaf, k: 0.3}]
   let barColors = [violet, aqua, leaf, amber, crimson, plum, cobalt, indigo]
 
-  let W = tileWidth ?? 420
-  let H = tileHeight ?? 933
-  let wide = W > H
+  // On a foldable or a tablet the whole page is drawn larger, z times: it's laid out in W by H and scaled up.
+  let wide = (tileWidth ?? 420) > (tileHeight ?? 933)
+  let z = clamp(min((tileWidth ?? 420) / (wide ? 853 : 480), (tileHeight ?? 933) / (wide ? 440 : 760)), 1, 1.8)
+  let W = (tileWidth ?? 420) / z
+  let H = (tileHeight ?? 933) / z
+  let inT = screenTop / z
+  let inL = screenLeft / z
+  let inR = screenRight / z
+  let inB = screenInset / z
+  let slim = W < 380
+  let low = H < 740
   let beat = floor(tick / 2)
   // Temperatures in Fahrenheit where the phone's region uses them (the United States and a few others), else Celsius.
   let region = upper(match(sys.locale ?? "", "[_-]([A-Za-z]{2})")[0] ?? "")
@@ -135,7 +143,7 @@ face "the guide" {
       fill: width
       gap: 0
       background: band
-      Spacer { height: screenTop + 8 }
+      Spacer { height: inT + 8 }
       Row {
         fill: width
         height: 28
@@ -169,11 +177,12 @@ face "the guide" {
         }
         Spacer { weight: 1 }
         Text {
-          text: (bat.level == null ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
+          visible: W - len(q) * 8.6 > 246
+          text: (bat.level == null || W - len(q) * 8.6 < (bat.charging ? 300 : 280) ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
           font: cabin; fontSize: 13.5; fontWeight: 600; letterSpacing: 1
           color: bat.level != null && bat.level < 20 && !bat.charging ? crimson : mix(band, ink, 0.55)
           maxLines: 1
-          padding: [0, 0, 16 + screenRight, 0]
+          padding: [0, 0, 16 + inR, 0]
         }
       }
       Spacer { height: 10 }
@@ -187,7 +196,7 @@ face "the guide" {
       height: tabsH
       gap: 5
       align: center
-      padding: [8 + screenLeft, 6, 8 + screenRight, 8]
+      padding: [8 + inL, 6, 8 + inR, 8]
       for tb, i in tabs {
         Box {
           weight: i == here ? 1.45 : 1
@@ -196,11 +205,11 @@ face "the guide" {
           background: tb.c
           align: end
           Row {
-            gap: 4
+            gap: slim ? 3 : 4
             align: center
-            Text { text: tb.t; font: cabin; fontSize: 13; fontWeight: i == here ? 700 : 500; letterSpacing: 0.5; color: i == here ? cream : label; maxLines: 1 }
+            Text { text: tb.t; font: cabin; fontSize: slim ? 11 : 13; fontWeight: i == here ? 700 : 500; letterSpacing: slim ? 0 : 0.5; color: i == here ? cream : label; maxLines: 1 }
             // This page's knob beats, slowly.
-            Box { size: 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
+            Box { size: slim ? 20 : 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
           }
         }
       }
@@ -306,7 +315,7 @@ face "the guide" {
   // of entries.
   let p = bh + 4
   let catW = min(W * 0.44, 200)
-  let connEnd = W - 20 - screenRight
+  let connEnd = W - 20 - inR
   // The entries stand clear of the category bars' knobs, as in the film.
   let subW = min(connEnd - catW - 22, 230)
   // Sideways the entries fold down beside the categories, stepping over the open one's bar, instead of rising above.
@@ -341,7 +350,7 @@ face "the guide" {
   // Earth, turning, its seas crossed by cream meridians, and the moon going round it: behind it, then in front.
   component Globe() {
     Canvas {
-      size: wide ? 132 : 168
+      size: slim ? 120 : wide && H < 480 ? 132 : 168
       let cx = width / 2
       let cy = height / 2
       let R = width / 2 - 18
@@ -378,8 +387,8 @@ face "the guide" {
   component Vital(v, k, tint = dark) {
     Column {
       gap: 0
-      Text { text: v; font: cabin; fontSize: 24; fontWeight: 600; color: tint; maxLines: 1 }
-      Text { text: k; font: cabin; fontSize: 10.5; fontWeight: 700; letterSpacing: 1.5; color: dim; maxLines: 1 }
+      Text { text: v; font: cabin; fontSize: slim ? 21 : 24; fontWeight: 600; color: tint; maxLines: 1 }
+      Text { text: k; font: cabin; fontSize: W < 340 ? 8.5 : slim ? 9.5 : 10.5; fontWeight: 700; letterSpacing: W < 340 ? 0.4 : slim ? 0.8 : 1.5; color: dim; maxLines: 1 }
     }
   }
 
@@ -388,7 +397,7 @@ face "the guide" {
     Column {
       fill: width
       gap: 4
-      padding: [22 + screenLeft, 0, 22 + screenRight, 0]
+      padding: [22 + inL, 0, 22 + inR, 0]
       Row {
         fill: width
         gap: 8
@@ -515,7 +524,7 @@ face "the guide" {
             gap: 8
             align: center
             padding: [30, 0, 0, 0]
-            Text { text: c.t; font: cabin; fontSize: 15; fontWeight: i == sel ? 700 : 500; letterSpacing: 1; color: i == sel ? cream : label; maxLines: 1; align: end; weight: 1 }
+            Text { text: c.t; font: cabin; fontSize: slim ? 13.5 : 15; fontWeight: i == sel ? 700 : 500; letterSpacing: slim ? 0.3 : 1; color: i == sel ? cream : label; maxLines: 1; align: end; weight: 1 }
             Box { size: bh; radius: bh / 2; background: mix(c.c, ink, 0.3); scale: i == sel && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
           }
         }
@@ -562,43 +571,65 @@ face "the guide" {
 
   Box {
     fill: true
+    align: center
     // Not clipped: the bars that run off the screen's edge reach onto the page beside, so the pages join up as they
     // slide. What's parked off the side while a menu is closed is see-through instead, so it never shows there.
     Paper { base: mustard }
-    Column {
-      fill: true
-      gap: 0
-      if wide {
-        Spacer { height: screenTop + 10 }
-        Box {
-          weight: 1
-          fill: width
-          Menu { }
-          // The phone's entry stands at the right until a category opens over it.
-          Row {
-            fill: width
-            visible: sel < 0
-            Spacer { width: catW + 30 }
-            Entry { weight: 1 }
-          }
-        }
-        Crumb { }
-        Spacer { height: 8 }
-      } else {
-        Spacer { height: screenTop + 18 }
-        Entry { }
-        Spacer { weight: 1 }
-        Menu { }
-        Spacer { height: 14 }
-        Crumb { }
-        Spacer { height: 12 }
-      }
+    Box {
+      width: W
+      height: H
+      scale: z
       Column {
-        fill: width
+        fill: true
         gap: 0
-        background: strip
-        Tabs { here: 0 }
-        Spacer { height: screenInset }
+        if wide {
+          Spacer { height: inT + 10 }
+          Box {
+            weight: 1
+            fill: width
+            align: H < 480 ? "topStart" : "start"
+            Menu { }
+            // The phone's entry stands at the right until a category opens over it.
+            Row {
+              fill: width
+              visible: sel < 0
+              Spacer { width: catW + 30 }
+              Entry { weight: 1 }
+            }
+          }
+          Crumb { }
+          Spacer { height: 8 }
+        } else {
+          Spacer { height: inT + 18 }
+          if low {
+            // Too short for both: the phone's entry stands in the room the menu's entries rise into, until they do.
+            Box {
+              weight: 1
+              fill: width
+              align: bottomStart
+              Menu { }
+              Column {
+                fill: true
+                visible: sel < 0
+                Entry { }
+              }
+            }
+          } else {
+            Entry { }
+            Spacer { weight: 1 }
+            Menu { }
+          }
+          Spacer { height: 14 }
+          Crumb { }
+          Spacer { height: 12 }
+        }
+        Column {
+          fill: width
+          gap: 0
+          background: strip
+          Tabs { here: 0 }
+          Spacer { height: inB }
+        }
       }
     }
   }

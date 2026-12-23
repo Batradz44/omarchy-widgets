@@ -9,7 +9,7 @@ face "pomodoro" {
   meta {
     owl: 23
     description: "Full-screen Pomodoro face with dial, Zen mode, task tracking, 7-day stats, 4-4-4-4 breathing guide, and media controls. The end-of-round chime is downloaded from Google (actions.google.com)."
-    version: "2.0.1"
+    version: "2.0.2"
     license: "MIT"
     category: "productivity"
   }
@@ -229,10 +229,14 @@ face "pomodoro" {
   let h = tileHeight ?? 840
   let wide = w > h
   let short = h < 660
+  // Tablet: kadran büyür
+  let big = min(w, h) >= 700
   let dialSize = wide
-    ? clamp(min(h - screenTop - screenInset - 150, w * 0.42), 200, 300)
-    : clamp(min(w - 92, h * 0.34), 210, 276)
-  let zenDialSize = clamp(min(w - 56, h * 0.45), 240, 340)
+    ? clamp(min(h - screenTop - screenInset - 150, w * 0.42), 200, big ? 480 : 300)
+    : clamp(min(w - 92, h * 0.4), 210, big ? 520 : h * 0.34 < 276 ? max(210, h * 0.34) : 276)
+  // Alçak yatay ekran: Zen kadranı solda, düğmeler sağda
+  let low = wide && h < 560
+  let zenDialSize = low ? clamp(h - screenTop - screenInset - 90, 200, 340) : clamp(min(w - 56, h * 0.45), 240, big ? 560 : 340)
 
   // Tema ve yüzey renkleri
   let dim = alpha(foreground, 0.62)
@@ -410,7 +414,7 @@ face "pomodoro" {
 
   component NavTab(lbl, target, active, clr) {
     Box {
-      padding: [6, 9]
+      padding: [w < 360 ? 1 : 6, 9]
       radius: 8 * corners
       background: active ? alpha(clr, 0.22) : transparent
       border: active ? 1 : 0
@@ -534,6 +538,8 @@ face "pomodoro" {
   }
 
   component PrecisionDial(dSize, zen) {
+    // Büyük kadranda yazılar ve çizgiler de büyür
+    let k = max(1, dSize / (zen ? 340 : 300))
     Box {
       size: dSize
       align: center
@@ -563,8 +569,8 @@ face "pomodoro" {
           let major = i % 5 == 0
           rotate(i * 6, cx, cy) {
             line(
-              cx, cy - r + 15,
-              cx, cy - r + (major ? 24 : 19),
+              cx, cy - r + 15 * k,
+              cx, cy - r + (major ? 24 : 19) * k,
               stroke: activeTick
                 ? alpha(phaseColor, major ? 0.78 : 0.38)
                 : alpha(foreground, major ? 0.22 : 0.09),
@@ -577,7 +583,7 @@ face "pomodoro" {
 
       Ring {
         fill: true
-        thickness: zen ? 11 : 10
+        thickness: (zen ? 11 : 10) * k
         value: progress
         color: phaseColor
         track: alpha(foreground, 0.12)
@@ -589,7 +595,7 @@ face "pomodoro" {
         fill: true
         let cx = width / 2
         let cy = height / 2
-        let ringR = min(width, height) / 2 - (zen ? 5.5 : 5)
+        let ringR = min(width, height) / 2 - (zen ? 5.5 : 5) * k
         let pulse = running ? (sin(time * 2.2) * 0.5 + 0.5) : 0
         if progress > 0.01 && progress < 0.999 {
           rotate(progress * 360, cx, cy) {
@@ -604,7 +610,7 @@ face "pomodoro" {
         align: center
         Text {
           text: phaseShort
-          fontSize: zen ? 13 : 12
+          fontSize: (zen ? 13 : 12) * k
           bold: true
           letterSpacing: 2.2
           color: phaseColor
@@ -612,7 +618,7 @@ face "pomodoro" {
         }
         Text {
           text: timeText
-          fontSize: zen ? 64 : (dSize < 235 ? 46 : 54)
+          fontSize: (zen && dSize >= 235 ? 64 : (dSize < 235 ? 46 : 54)) * k
           fontWeight: 300
           font: mono
           letterSpacing: -1.5
@@ -621,6 +627,7 @@ face "pomodoro" {
         }
         Text {
           text: statusHint
+          fontSize: k > 1 ? 13 * k : null
           style: small
           color: dim
           align: center
@@ -651,6 +658,116 @@ face "pomodoro" {
           }
         }
       }
+    }
+  }
+
+  // Aktif görev
+  component TaskCard() {
+    Column {
+      fill: width
+      gap: 8
+      padding: [14, 12]
+      frost: tileFrost
+      background: cardBg
+      radius: 12 * corners
+      border: 1
+      borderColor: activeTask != null ? alpha(phaseColor, 0.5) : cardBorder
+      onTap: {
+        if hapticOn { haptic("light") }
+        tab = "tasks"
+      }
+      Row {
+        fill: width
+        gap: 10
+        align: center
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: activeTask != null ? str.activeTaskCap : str.selectTaskCap; style: label; color: activeTask != null ? phaseColor : dim }
+          Text {
+            text: activeTask != null ? activeTask.title : str.selectTaskHint
+            bold: activeTask != null
+            color: activeTask != null ? foreground : dim
+            maxLines: 1
+          }
+        }
+        if activeTask != null {
+          Text {
+            text: "${activeTask.done}/${activeTask.target}"
+            style: small
+            bold: true
+            color: activeTask.done >= activeTask.target ? green : phaseColor
+            padding: [8, 4]
+            radius: 6 * corners
+            background: alpha(activeTask.done >= activeTask.target ? green : phaseColor, 0.16)
+          }
+        } else {
+          Text { text: "›"; style: title; color: dim }
+        }
+      }
+      if activeTask != null {
+        Progress {
+          value: activeTask.target > 0 ? clamp(round(activeTask.done / activeTask.target * 100), 0, 100) : 0
+          max: 100
+          color: activeTask.done >= activeTask.target ? green : phaseColor
+          track: subtle
+          fill: width
+          height: 5
+        }
+      }
+    }
+  }
+
+  // Günlük hedef ve seri
+  component GoalCard() {
+    Column {
+      fill: width
+      gap: 8
+      padding: [14, 12]
+      frost: tileFrost
+      background: cardBg
+      radius: 12 * corners
+      border: 1
+      borderColor: cardBorder
+      onTap: {
+        if hapticOn { haptic("light") }
+        tab = "stats"
+      }
+      Row {
+        fill: width
+        align: center
+        Text { text: str.dailyGoalCap; style: label; color: dim; weight: 1 }
+        Text { text: str.goalPctBadge(shownTodayCount, dailyGoal, goalPct); style: small; bold: true; color: phaseColor }
+      }
+      Progress {
+        value: goalPct
+        max: 100
+        color: goalPct >= 100 ? green : phaseColor
+        track: subtle
+        fill: width
+        height: 6
+      }
+      Row {
+        fill: width
+        justify: spaceBetween
+        Text { text: str.todayAndStreak(shownTodayMins, streakDays); style: small; color: dim }
+        Text { text: str.detailsLink; style: small; color: phaseColor }
+      }
+    }
+  }
+
+  // Zen: aktif görev ya da günün özeti
+  component ZenInfo() {
+    // Aktif görev başlığı
+    if activeTask != null {
+      Column {
+        gap: 4
+        align: center
+        Text { text: activeTask.title; style: title; bold: true; color: foreground; align: center; maxLines: 2 }
+        Text { text: str.activeTaskRounds(activeTask.done, activeTask.target); style: small; color: phaseColor; align: center }
+      }
+    } else {
+      Text { text: str.zenToday(shownTodayCount, dailyGoal, shownTodayMins); style: small; color: dim; align: center }
     }
   }
 
@@ -955,29 +1072,38 @@ face "pomodoro" {
         }
       }
 
-      Spacer { weight: 1 }
-
-      // Merkezde devasa kadran
-      PrecisionDial { dSize: zenDialSize; zen: true }
-
-      // Aktif görev başlığı
-      if activeTask != null {
-        Column {
-          gap: 4
+      if low {
+        Row {
+          weight: 1
+          fill: width
+          gap: 24
           align: center
-          Text { text: activeTask.title; style: title; bold: true; color: foreground; align: center; maxLines: 2 }
-          Text { text: str.activeTaskRounds(activeTask.done, activeTask.target); style: small; color: phaseColor; align: center }
+          Column { weight: 1; align: center; PrecisionDial { dSize: zenDialSize; zen: true } }
+          Column {
+            weight: 1
+            gap: 12
+            align: center
+            ZenInfo { }
+            BreathCard { }
+            MediaMiniBar { }
+            TimerControls { }
+          }
         }
       } else {
-        Text { text: str.zenToday(shownTodayCount, dailyGoal, shownTodayMins); style: small; color: dim; align: center }
+        Spacer { weight: 1 }
+
+        // Merkezde devasa kadran
+        PrecisionDial { dSize: zenDialSize; zen: true }
+
+        ZenInfo { }
+
+        BreathCard { }
+
+        Spacer { weight: 1 }
+
+        MediaMiniBar { }
+        TimerControls { }
       }
-
-      BreathCard { }
-
-      Spacer { weight: 1 }
-
-      MediaMiniBar { }
-      TimerControls { }
       Spacer { height: screenInset + 16 }
     }
   } else {
@@ -1195,7 +1321,9 @@ face "pomodoro" {
                 }
               }
 
+              TaskCard { }
               MediaMiniBar { }
+              GoalCard { }
               Spacer { height: screenInset + 12 }
             }
           }
@@ -1283,98 +1411,13 @@ face "pomodoro" {
             }
 
             // Aktif görev kartı
-            Column {
-              fill: width
-              gap: 8
-              padding: [14, 12]
-              frost: tileFrost
-              background: cardBg
-              radius: 12 * corners
-              border: 1
-              borderColor: activeTask != null ? alpha(phaseColor, 0.5) : cardBorder
-              onTap: {
-                if hapticOn { haptic("light") }
-                tab = "tasks"
-              }
-              Row {
-                fill: width
-                gap: 10
-                align: center
-                Column {
-                  weight: 1
-                  gap: 2
-                  Text { text: activeTask != null ? str.activeTaskCap : str.selectTaskCap; style: label; color: activeTask != null ? phaseColor : dim }
-                  Text {
-                    text: activeTask != null ? activeTask.title : str.selectTaskHint
-                    bold: activeTask != null
-                    color: activeTask != null ? foreground : dim
-                    maxLines: 1
-                  }
-                }
-                if activeTask != null {
-                  Text {
-                    text: "${activeTask.done}/${activeTask.target}"
-                    style: small
-                    bold: true
-                    color: activeTask.done >= activeTask.target ? green : phaseColor
-                    padding: [8, 4]
-                    radius: 6 * corners
-                    background: alpha(activeTask.done >= activeTask.target ? green : phaseColor, 0.16)
-                  }
-                } else {
-                  Text { text: "›"; style: title; color: dim }
-                }
-              }
-              if activeTask != null {
-                Progress {
-                  value: activeTask.target > 0 ? clamp(round(activeTask.done / activeTask.target * 100), 0, 100) : 0
-                  max: 100
-                  color: activeTask.done >= activeTask.target ? green : phaseColor
-                  track: subtle
-                  fill: width
-                  height: 5
-                }
-              }
-            }
+            TaskCard { }
 
             // Çalan medya çubuğu (varsa)
             MediaMiniBar { }
 
             // Günlük hedef & istatistik özeti kartı
-            Column {
-              fill: width
-              gap: 8
-              padding: [14, 12]
-              frost: tileFrost
-              background: cardBg
-              radius: 12 * corners
-              border: 1
-              borderColor: cardBorder
-              onTap: {
-                if hapticOn { haptic("light") }
-                tab = "stats"
-              }
-              Row {
-                fill: width
-                align: center
-                Text { text: str.dailyGoalCap; style: label; color: dim; weight: 1 }
-                Text { text: str.goalPctBadge(shownTodayCount, dailyGoal, goalPct); style: small; bold: true; color: phaseColor }
-              }
-              Progress {
-                value: goalPct
-                max: 100
-                color: goalPct >= 100 ? green : phaseColor
-                track: subtle
-                fill: width
-                height: 6
-              }
-              Row {
-                fill: width
-                justify: spaceBetween
-                Text { text: str.todayAndStreak(shownTodayMins, streakDays); style: small; color: dim }
-                Text { text: str.detailsLink; style: small; color: phaseColor }
-              }
-            }
+            GoalCard { }
 
             Spacer { height: screenInset + 14 }
           }

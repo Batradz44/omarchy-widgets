@@ -6,7 +6,7 @@ face "Categories" {
   meta {
     owl: 14
     description: "The apps you pick as big folders: categories you create and order, each with its own collapsible grid, an alphabet to filter by letter, and each app's menu on a long press. In Spanish"
-    version: "1.3.1"
+    version: "1.3.2"
     license: "MIT"
     category: "system"
   }
@@ -52,9 +52,12 @@ face "Categories" {
   let contentW = (tileWidth ?? 400) - screenLeft - screenRight - 40
   let indexW = 26
   let viewW = contentW - indexW
-  let cols = clamp(floor(contentW / 88), 3, 8)
-  let shelfCols = clamp(floor(viewW / 72), 3, 8)
-  let cell = viewW / shelfCols
+  let cols = clamp(floor(contentW / 88), 3, 12)
+  // En una pantalla muy ancha, las categorías van de dos en dos.
+  let perRow = contentW >= 1000 ? 2 : 1
+  let shelfW = perRow == 2 ? (viewW - 28) / 2 : viewW
+  let shelfCols = clamp(floor(shelfW / 72), 3, 8)
+  let cell = shelfW / shelfCols
   // El abecedario del índice, y las letras con las que empieza cada app. # es lo que no empieza por letra.
   let idx = ["#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "Ñ", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
   // Lo que mide cada letra del índice, para que quepan todas en el alto de la pantalla.
@@ -231,7 +234,7 @@ face "Categories" {
           Column {
             gap: 2
             weight: 1
-            Text { text: "Categorías"; fontSize: wide ? 48 : 40; fontWeight: 200; letterSpacing: -2; maxLines: 1 }
+            Text { text: "Categorías"; fontSize: wide ? 48 : contentW < 300 ? 28 : 40; fontWeight: 200; letterSpacing: -2; maxLines: 1 }
             Row {
               gap: 8
               align: center
@@ -301,8 +304,15 @@ face "Categories" {
             gap: 26
             lazy: true
             scroll: true
-            for cat in shownCats key cat.id {
-              Shelf { cat: cat }
+            for pair in chunk(shownCats, perRow) key pair[0].id {
+              Row {
+                gap: 28
+                align: top
+                for cat in pair key cat.id {
+                  Column { weight: 1; Shelf { cat: cat } }
+                }
+                if len(pair) < perRow { Spacer { weight: 1 } }
+              }
             }
             Spacer { height: 8 }
           }

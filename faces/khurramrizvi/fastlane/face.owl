@@ -4,7 +4,7 @@ face "fastlane" {
   meta {
     owl: 29
     description: "Fastlane timeline face: sculpted editorial clock, continuous future-to-past vertical spine, and a thumb-reachable recent apps dock"
-    version: "2.1"
+    version: "2.1.1"
     license: "MIT"
     category: "productivity"
   }
@@ -27,6 +27,9 @@ face "fastlane" {
   let fraunces = "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf"
 
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // Sideways the clock's column is a share of the screen; where it's narrow, as on a small phone, the tabs sit closer.
+  let sideW = clamp((tileWidth ?? 900) * 0.35, 280, 420)
+  let tight = (wide ? sideW : (tileWidth ?? 400) - 36) < 330
   let minute = num(fmtTime(now, "H")) * 60 + num(fmtTime(now, "m"))
   let playing = m != null && m.available != false && m.title != null
   let panelBg = alpha(surface, max(tileOpacity ?? 0.68, 0.50))
@@ -242,7 +245,7 @@ face "fastlane" {
 
       // Minimal underline filter tabs.
       Row {
-        gap: 18
+        gap: tight ? 8 : 18
         align: center
         fill: width
         for f in [
@@ -259,8 +262,9 @@ face "fastlane" {
             Text {
               text: f.label
               font: inter
-              fontSize: 13
+              fontSize: tight ? 12 : 13
               fontWeight: active ? 600 : 400
+              maxLines: 1
               color: active ? foreground : muted
             }
             Box {
@@ -799,12 +803,17 @@ face "fastlane" {
         padding: [24, 16]
         Column {
           gap: 14
-          width: 320
+          width: sideW
           fill: height
-          HeroHeader { }
-          NowPlaying { }
-          QuickNote { }
-          Spacer { weight: 1 }
+          Column {
+            gap: 14
+            weight: 1
+            fill: width
+            scroll: true
+            HeroHeader { }
+            NowPlaying { }
+            QuickNote { }
+          }
           BottomDock { }
           Spacer { height: screenInset }
         }

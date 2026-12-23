@@ -6,7 +6,7 @@ face "leitor" {
   meta {
     owl: 23
     description: "An e-reader for technical books in PDF and EPUB: instant page turns, inline diagrams with zoom, adjustable font and theme (auto, dark, sepia, light) and progress saved per book"
-    version: "2.2.1"
+    version: "2.2.2"
     license: "MIT"
     category: "productivity"
   }
@@ -1196,7 +1196,8 @@ print(json.dumps({
   let pdfPanFracX = clampedPanX / availW_dp
   let pdfPanFracY = clampedPanY / availH_dp
 
-  let sidePad = wide ? 56 : 24
+  // Linhas de até 760 dp em telas largas
+  let sidePad = max(wide ? 56 : 24, (screenW - 760) / 2)
   let contentW = max(screenW - sidePad * 2, 160)
   let serifFont = "/usr/share/fonts/TTF/CrimsonPro[wght].ttf"
   let serifItalicFont = "/usr/share/fonts/TTF/CrimsonPro-Italic[wght].ttf"
@@ -2637,7 +2638,7 @@ print(json.dumps({
     Column {
       fill: true
       gap: 12
-      padding: [screenLeft + 16, screenTop + 12, screenRight + 16, screenInset + 12]
+      padding: [screenLeft + max(16, (screenW - 760) / 2), screenTop + 12, screenRight + max(16, (screenW - 760) / 2), screenInset + 12]
 
       Row {
         fill: width
@@ -2765,7 +2766,7 @@ print(json.dumps({
     Column {
       fill: true
       gap: 12
-      padding: [screenLeft + 16, screenTop + 12, screenRight + 16, screenInset + 12]
+      padding: [screenLeft + max(16, (screenW - 760) / 2), screenTop + 12, screenRight + max(16, (screenW - 760) / 2), screenInset + 12]
 
       Row {
         fill: width
@@ -2943,10 +2944,10 @@ print(json.dumps({
           padding: [12, 20]
 
           Column {
-            fill: width
+            width: min(screenW - 56, 560)
             align: center
             gap: 12
-            padding: 24
+            padding: screenH < 400 ? 16 : 24
             background: alpha(surface, 0.88)
             border: borderWidth
             borderColor: alpha(border, 0.55)
@@ -2978,6 +2979,7 @@ print(json.dumps({
               }
             }
             Text {
+              visible: screenH >= 400
               text: "Dica: você também pode compartilhar qualquer PDF ou EPUB para o Linux ou salvar em ~/books."
               style: label
               color: muted

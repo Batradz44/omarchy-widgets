@@ -1,5 +1,5 @@
 face "phosphor deck" {
-  meta { owl: 29; description: "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."; version: "1.0.2"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."; version: "1.0.3"; license: "MIT"; category: "productivity" }
 
   requires { pacman: ["python", "curl", "procps-ng", "iproute2"] }
 
@@ -1430,6 +1430,12 @@ main()
   let faint = crt ? #0c3b22 : mix(background, foreground, 0.12)   // the status bar's cells
   let bg = crt ? #020c06 : background        // the glass
   let alert = crt ? #ff6a4d : red            // errors and deleting
+  let W = tileWidth ?? 411
+  let H = tileHeight ?? 900
+  // On its side: columns side by side. Low: the scope and the status bar share a line. big: a tablet's larger readings.
+  let wide = W > H
+  let low = wide && H < 480
+  let big = min(W, H) >= 700 ? 1.35 : 1
   let mono = str.monoFont                   // Share Tech Mono; PT Mono for Cyrillic, which Share Tech lacks
   let term = "https://raw.githubusercontent.com/google/fonts/main/ofl/ptmono/PTM55FT.ttf"
   let tabs = [{id: "stat", label: str.tabStat}, {id: "mail", label: str.tabMail}, {id: "sh", label: str.tabTerm}]
@@ -1659,6 +1665,7 @@ main()
   let renameRes = renameResult != null ? parseJson(renameResult) : null
   let delRes = delResult != null ? parseJson(delResult) : null
   let shown = take(filter(ses ?? [], s => contains(archived, s.agent + ":" + s.id) == showArchive), 20)
+  let iconN = W >= 400 ? 6 : clamp(floor((W - 300) / 24), 0, 6)   // the header's app icons that fit
   let sesW = 3.5                             // the dialogs' share of the TERM page, the terminal's being 6.5: about 65%
 
   Box {
@@ -1697,7 +1704,7 @@ main()
         align: center
         gap: 8
         Text { spans: [{text: "PHOSPHOR", bold: true}, " DECK"]; font: mono; fontSize: 13; letterSpacing: 2; color: hi }
-        Text { text: "█"; font: mono; fontSize: 11; color: phos; opacity: sin(time * 4) > 0 ? 1 : 0 }
+        if W >= 360 { Text { text: "█"; font: mono; fontSize: 11; color: phos; opacity: sin(time * 4) > 0 ? 1 : 0 } }
         // The status bar is hidden, so what it showed is here: an icon for each app with a notification
         // (a tap lists them), the battery and the time.
         Row {
@@ -1706,15 +1713,15 @@ main()
           justify: end
           align: center
           onLongPress: { swiped = swiped }; onTap: tab = "mail"
-          for i in take(noteApps, 6) key i.package {
+          for i in take(noteApps, iconN) key i.package {
             if dr.monochrome == true {
               Image { src: i.icon; size: 17; tint: phos }
             } else {
               Image { src: i.icon; size: 17 }
             }
           }
-          if len(noteApps) > 6 {
-            Text { text: "+${len(noteApps) - 6}"; font: mono; fontSize: 12; color: dim }
+          if len(noteApps) > iconN {
+            Text { text: "+${len(noteApps) - iconN}"; font: mono; fontSize: 12; color: dim }
           }
         }
         Text { text: bat.level != null ? "${bat.level}%" : ""; font: mono; fontSize: 13; color: (bat.level ?? 100) < 20 ? alert : dim }
@@ -1761,200 +1768,18 @@ main()
         weight: 1
         gap: 10
       // ── Calendar ──
-      if !calBig && openMail == null && !composing {
-      Column {
-        weight: 1
-        gap: 8
-        padding: [2, 6, 2, 0]
+      if wide && !calBig && openMail == null && !composing {
         Row {
-          gap: 6
-          Text { text: "▸ " + str.events; bold: true; font: mono; letterSpacing: 1; color: hi; weight: 1; onLongPress: { swiped = swiped }; onTap: calFull = !calFull }
-          if form == "" && openEvent == null && c.granted {
-            Text { font: term; text: len(evs); style: small; color: dim }
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono;
-              text: "+"
-              onLongPress: { swiped = swiped }; onTap: { calResult = null; fOrig = null; fTitle = ""; fLoc = ""; fStart = ""; fEnd = ""; fAllDay = false; fDay = todayStart; form = gcOk ? "add" : "connect" }
-            }
-          }
+          weight: 1
+          gap: 18
+          align: top
+          CalList { }
+          MailList { }
+          if W >= 860 { NoteList { } }
         }
-  
-        if !c.granted {
-          Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.allowCalendar; onLongPress: { swiped = swiped }; onTap: calendar("request") }
-  
-        } else if form == "connect" {
-          // Writing uses the same Google app password as the mail.
-          if gcOk {
-            Text { font: term; text: str.calendarReady; style: small; color: phos }
-          } else {
-            Text { font: term; text: gc.note ?? str.calendarConnect; style: small; color: dim }
-            Row {
-              gap: 6
-              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.makePassword; onLongPress: { swiped = swiped }; onTap: url("https://myaccount.google.com/apppasswords") }
-              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.connect; onLongPress: { swiped = swiped }; onTap: terminal("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gmailPy)} login-password", "Gmail") }
-            }
-          }
-          Spacer { weight: 1 }
-          Row {
-            Spacer { weight: 1 }
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: gcOk ? str.next : str.cancel; onLongPress: { swiped = swiped }; onTap: form = gcOk ? (fOrig != null ? "edit" : "add") : "" }
-          }
-  
-        } else if form != "" {
-          // Add or edit an event.
-          Column {
-            gap: 6
-            weight: 1
-            scroll: true
-            Text { font: term; text: form == "edit" ? str.editEvent : str.newEvent; style: label; color: dim }
-            Input { font: term; color: phos; text: fTitle; placeholder: str.title; onChange: fTitle = value }
-            Row {
-              gap: 6
-              // ±12 h / +36 h, then back to midnight: a day either way, whatever summer time does.
-              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "‹"; onLongPress: { swiped = swiped }; onTap: fDay = parseTime(fmtTime(fDay - 43200, "yyyy-MM-dd")) }
-              Text { font: term; color: phos; text: fmtTime(fDay, "EEE, d MMMM"); weight: 1; align: center }
-              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "›"; onLongPress: { swiped = swiped }; onTap: fDay = parseTime(fmtTime(fDay + 129600, "yyyy-MM-dd")) }
-            }
-            Row {
-              gap: 6
-              Text { font: term; text: str.today; style: small; color: fDayStr == today ? hi : dim; padding: [8, 4]; radius: 0; border: 1; borderColor: fDayStr == today ? hi : alpha(dim, 0.5); onLongPress: { swiped = swiped }; onTap: fDay = todayStart }
-              Text { font: term; text: str.tomorrow; style: small; color: fDayStr == tomorrow ? hi : dim; padding: [8, 4]; radius: 0; border: 1; borderColor: fDayStr == tomorrow ? hi : alpha(dim, 0.5); onLongPress: { swiped = swiped }; onTap: fDay = parseTime(tomorrow) }
-              Spacer { weight: 1 }
-              Text { font: term; text: fAllDay ? str.allDayOn : str.allDayOff; style: small; color: fAllDay ? hi : dim; padding: [8, 4]; onLongPress: { swiped = swiped }; onTap: fAllDay = !fAllDay }
-            }
-            if !fAllDay {
-              Row {
-                gap: 8
-                Input { font: term; color: phos; text: fStart; placeholder: str.startHint; weight: 1; onChange: fStart = value }
-                Input { font: term; color: phos; text: fEnd; placeholder: str.endHint; weight: 1; onChange: fEnd = value }
-              }
-              if fTimeBad {
-                Text { font: term; text: str.timeBad; style: small; color: hi }
-              }
-            }
-            Input { font: term; color: phos; text: fLoc; placeholder: str.place; onChange: fLoc = value }
-            if calRes != null && calRes.error != null {
-              Text { font: term; text: calRes.error; style: small; color: alert; maxLines: 4 }
-            }
-          }
-          Row {
-            gap: 6
-            Spacer { weight: 1 }
-            // Not while saving: a late answer would close the next form opened.
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.cancel; onLongPress: { swiped = swiped }; onTap: { if !calBusy { form = ""; fOrig = null; calResult = null } } }
-            Text { padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono;
-              text: calBusy ? "…" : (form == "edit" ? str.save : str.create)
-              color: fValid ? hi : dim
-              onLongPress: { swiped = swiped }; onTap: {
-                if fValid && !calBusy {
-                  calBusy = true
-                  calResult = null
-                  if form == "edit" {
-                    calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} update ${sh(toJson({title: fOrig.title, start: fOrig.start, end: fOrig.end, allDay: fOrig.allDay, day: fmtTime(fOrig.start, "yyyy-MM-dd")}))} ${sh(fJson)}")
-                  } else {
-                    calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} add ${sh(fJson)}")
-                  }
-                }
-              }
-            }
-          }
-  
-        } else if openEvent != null {
-          // One event.
-          Row {
-            gap: 6
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.back; onLongPress: { swiped = swiped }; onTap: openEvent = null }
-            Spacer { weight: 1 }
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.inCalendar; onLongPress: { swiped = swiped }; onTap: calendar("open", openEvent) }
-          }
-          Row {
-            gap: 8
-            Box { width: 4; height: 24; radius: 0; background: hi }
-            Text { font: term; color: phos; text: openEvent.title != "" ? openEvent.title : str.untitled; style: title; maxLines: 3; weight: 1 }
-          }
-          Text { font: term; color: phos;
-            text: fmtTime(openEvent.start, "EEEE, d MMMM") + " · " + (openEvent.allDay ? str.allDay : fmtTime(openEvent.start, "HH:mm") + " – " + fmtTime(openEvent.end, fmtTime(openEvent.end, "yyyy-MM-dd") == fmtTime(openEvent.start, "yyyy-MM-dd") ? "HH:mm" : "d MMM HH:mm"))
-          }
-          if openEvent.location != "" {
-            Text { font: term; text: "📍 " + openEvent.location; style: small; color: dim; maxLines: 3 }
-          }
-          Text { font: term; text: str.calendarOf + openEvent.calendar; style: small; color: dim }
-  
-        } else {
-          // The list, by day.
-          if len(evs) == 0 {
-            Text { font: term; text: str.noEvents; style: small; color: dim }
-          }
-          Column {
-            gap: 4
-            weight: 1
-            scroll: true
-            for e, i in evs key e.id {
-              let first = i == 0 || evs[max(i - 1, 0)].day != e.day
-              let running = !e.allDay && e.start <= now && e.end > now
-              if first {
-                Text { font: term;
-                  text: e.day == today ? str.today : (e.day == tomorrow ? str.tomorrow : fmtTime(e.start, "EEEE, d MMMM"))
-                  style: label
-                  color: e.day == today ? hi : dim
-                  padding: [0, i == 0 ? 0 : 4, 0, 0]
-                }
-              }
-              Box {
-                fill: width
-                if swipeKey == "e:" + e.id && swipeX > 24 {
-                  Text { font: term; text: ""; style: small; color: hi; padding: [2, 8] }
-                }
-                if swipeKey == "e:" + e.id && swipeX < -24 {
-                  Row { fill: width; Spacer { weight: 1 }; Text { font: term; text: swipeX < -170 ? str.swDelete : str.swEdit; style: small; color: swipeX < -170 ? alert : hi; padding: [2, 8] } }
-                }
-                Row {
-                  gap: 8
-                  fill: width
-                  offset: [swipeKey == "e:" + e.id ? swipeX : 0, 0]
-                  animate offset: spring(1, 500)
-                  opacity: swipeKey == "e:" + e.id ? max(0.35, 1 - abs(swipeX) / 420) : 1
-                  onTap: openEvent = e
-                  onLongPress: { evMenu = e.id; confirmDel = ""; calResult = null }
-                  drag: horizontal
-                  onDrag: { if swipeKey != "e:" + e.id { swipeKey = "e:" + e.id; swipeX = 0 }; swipeX = min(0, swipeX + dx) }
-                  onDragEnd: { if swipeX < -170 { calResult = null; evMenu = e.id; confirmDel = gcOk ? e.id : "" } else { if swipeX < -70 { calResult = null; fOrig = e; fTitle = e.title; fLoc = e.location; fAllDay = e.allDay; fDay = parseTime(fmtTime(e.start, "yyyy-MM-dd")); fStart = e.allDay ? "" : fmtTime(e.start, "HH:mm"); fEnd = e.allDay ? "" : fmtTime(e.end, "HH:mm"); form = gcOk ? "edit" : "connect" } }; swipeKey = ""; swipeX = 0 }
-                  Text { font: term; text: e.allDay ? str.allDay : (running ? str.now : fmtTime(e.start, "HH:mm")); style: small; color: running ? hi : dim; width: 64 }
-                  Box { width: 3; height: 18; radius: 0; background: phos }
-                  Text { font: term; color: phos; text: e.title != "" ? e.title : str.untitled; maxLines: 1; weight: 1 }
-                }
-                Popup { background: bg; border: 1; borderColor: phos; radius: 0;
-                  visible: evMenu == e.id
-                  onDismiss: { evMenu = ""; confirmDel = "" }
-                  width: 240
-                  gap: 0
-                  Box {
-                    fill: width
-                    onLongPress: { swiped = swiped }; onTap: { evMenu = ""; calResult = null; fOrig = e; fTitle = e.title; fLoc = e.location; fAllDay = e.allDay; fDay = parseTime(fmtTime(e.start, "yyyy-MM-dd")); fStart = e.allDay ? "" : fmtTime(e.start, "HH:mm"); fEnd = e.allDay ? "" : fmtTime(e.end, "HH:mm"); form = gcOk ? "edit" : "connect" }
-                    MenuItem { label: str.edit }
-                  }
-                  if confirmDel == e.id {
-                    Box {
-                      fill: width
-                      onLongPress: { swiped = swiped }; onTap: { if !calBusy { calBusy = true; calResult = null; calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} delete ${sh(toJson({title: e.title, start: e.start, end: e.end, allDay: e.allDay, day: fmtTime(e.start, "yyyy-MM-dd")}))}") } }
-                      MenuItem { label: calBusy ? str.deleting : str.deleteSureShort; tint: alert }
-                    }
-                    if calRes != null && calRes.error != null {
-                      Text { font: term; text: calRes.error; style: small; color: alert; padding: [14, 0, 14, 10] }
-                    }
-                  } else {
-                    Box {
-                      fill: width
-                      onLongPress: { swiped = swiped }; onTap: { if gcOk { confirmDel = e.id } else { evMenu = ""; fOrig = null; fTitle = ""; fLoc = ""; fStart = ""; fEnd = ""; fAllDay = false; fDay = todayStart; form = "connect" } }
-                      MenuItem { label: str.delete; tint: alert }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      }
+        if W < 860 { NoteList { } }
+      } else {
+        CalList { }
   
       // ── Calendar ──
       if calBig {
@@ -2152,6 +1977,350 @@ main()
       }
       }
   
+        MailList { }
+        NoteList { }
+      }
+      }
+      }
+  
+      // ── Agent dialogs ──
+  
+      // ── STAT: its sections one under another, scrolling where the screen is too short for all of them ──
+      if tab == "stat" {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 6
+          padding: [2, 6, 2, 0]
+          if wide {
+            Row {
+              fill: width
+              gap: 20
+              align: top
+              Column { weight: 1; StatA { } }
+              Column { weight: 1; StatB { } }
+            }
+          } else {
+            StatA { }
+            Spacer { height: 10 }
+            StatB { }
+          }
+        }
+      }
+      // ── TERM ──
+      if wide && tab == "sh" {
+        Row {
+          weight: 1
+          gap: 16
+          align: top
+          Dialogs { }
+          Term { }
+        }
+      } else {
+        Dialogs { }
+        Term { }
+      }
+      // ── The scope and the status bar: beside each other where the screen is low ──
+      if low {
+        Row {
+          gap: 10
+          align: center
+          fill: width
+          if tab != "sh" { Column { weight: 1; Scope { } } }
+          Column { weight: 1; StatusBar { } }
+        }
+      } else {
+        Scope { }
+        StatusBar { }
+      }
+      Spacer { height: screenInset }
+    }
+
+    Shader {
+      fill: true
+      fallback: alpha(bg, 0)
+      uniforms: { glow: phos, r: 30, dpw: tileWidth ?? screenWidth ?? 400, shade: crt ? 1 : 0.35 }
+      code: """
+        uniform half4 glow;
+        uniform float r;
+        uniform float dpw;
+        uniform float shade;
+        half4 main(float2 p0) {
+          float k = dpw / size.x;           // dp per pixel
+          float2 uv = p0 / size;
+          float2 p = p0;
+          float lines = 0.5 + 0.5 * sin(p.y * 2.0944);
+          float dark = 0.16 * (1.0 - lines);
+          float band = exp(-pow((uv.y - fract(time * 0.07)) * 7.0, 2.0)) * 0.05;
+          float2 sz = size * k;
+          float2 q = abs(p0 * k - sz * 0.5) - (sz * 0.5 - r - 1.0);
+          float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+          float bezel = smoothstep(-0.6, 0.6, edge);
+          float rim = exp(-abs(edge + 1.5) / 1.5) * 0.45;
+          float2 c = uv - 0.5;
+          dark = (dark + smoothstep(0.18, 0.5, dot(c, c)) * 0.35) * shade;
+          // Past the rim nothing is drawn: the page's own color runs on to the screen's corners.
+          float inside = 1.0 - bezel;
+          half3 light = glow.rgb * (band + rim) * inside;
+          return half4(light, clamp(dark + band + rim, 0.0, 1.0) * inside);
+        }
+      """
+    }
+  }
+
+  // A section heading: the words, then a rule to the edge.
+  component Head(label, f) {
+    Row {
+      fill: width
+      gap: 10
+      align: center
+      Text { text: label; font: f; color: hi; letterSpacing: 2 }
+      Box { weight: 1; height: 1; background: alpha(phos, 0.45) }
+    }
+  }
+
+  // A gauge: a ring open at the bottom with its reading inside and its name under it.
+  component Gauge(label, value, shown, f, hot = false) {
+    let gs = min(74 * big, floor(((wide ? W / 2 - 10 : W) - 56) / 4) - 4)
+    Column {
+      fill: width
+      align: center
+      gap: 4
+      Box {
+        size: gs
+        align: center
+        Ring { size: gs; value: value; max: 100; thickness: 6; start: 225; sweep: 270; color: hot ? alert : phos; track: alpha(phos, 0.14) }
+        Text { text: shown; font: f; fontSize: (gs < 66 ? 14 : 16) * big; align: center; color: hot ? alert : hi }
+      }
+      Text { text: label; font: f; fontSize: gs < 66 ? 10 : 12 * big; letterSpacing: gs < 66 ? 0 : 1; color: dim; fill: width; align: center }
+    }
+  }
+
+  // A reading in a faint cell: its name small, its value large.
+  component Cell(label, value, f, hot = false) {
+    Column {
+      fill: width
+      gap: 2
+      padding: [10, 7]
+      background: alpha(phos, 0.07)
+      border: 1
+      borderColor: alpha(phos, 0.22)
+      radius: 0
+      Text { text: label; font: f; fontSize: 12 * big; color: dim; maxLines: 1 }
+      Text { text: value; font: f; fontSize: 17 * big; color: hot ? alert : hi; maxLines: 1 }
+    }
+  }
+
+  // A line in a long-press menu; the tap goes on a Box around it.
+  component MenuItem(label, tint = phos) {
+    Text { font: term; text: label; color: tint; fill: width; padding: [14, 12] }
+  }
+
+  // "5 мин", "3 ч", "2 д" from fmtAgo's "5m", "3h", "2d".
+  component Ago(t, now) {
+    Text { font: term; text: replace(replace(replace(replace(replace(replace(fmtAgo(t, now), "now", str.now), "m", str.minutes), "h", str.hours), "d", str.days), "w", str.weeks), "y", str.years); style: small; color: dim }
+  }
+
+  // The coming events.
+  component CalList() {
+      if !calBig && openMail == null && !composing {
+      Column {
+        weight: 1
+        gap: 8
+        padding: [2, 6, 2, 0]
+        Row {
+          gap: 6
+          Text { text: "▸ " + str.events; bold: true; font: mono; letterSpacing: 1; color: hi; weight: 1; onLongPress: { swiped = swiped }; onTap: calFull = !calFull }
+          if form == "" && openEvent == null && c.granted {
+            Text { font: term; text: len(evs); style: small; color: dim }
+            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono;
+              text: "+"
+              onLongPress: { swiped = swiped }; onTap: { calResult = null; fOrig = null; fTitle = ""; fLoc = ""; fStart = ""; fEnd = ""; fAllDay = false; fDay = todayStart; form = gcOk ? "add" : "connect" }
+            }
+          }
+        }
+  
+        if !c.granted {
+          Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.allowCalendar; onLongPress: { swiped = swiped }; onTap: calendar("request") }
+  
+        } else if form == "connect" {
+          // Writing uses the same Google app password as the mail.
+          if gcOk {
+            Text { font: term; text: str.calendarReady; style: small; color: phos }
+          } else {
+            Text { font: term; text: gc.note ?? str.calendarConnect; style: small; color: dim }
+            Row {
+              gap: 6
+              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.makePassword; onLongPress: { swiped = swiped }; onTap: url("https://myaccount.google.com/apppasswords") }
+              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.connect; onLongPress: { swiped = swiped }; onTap: terminal("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gmailPy)} login-password", "Gmail") }
+            }
+          }
+          Spacer { weight: 1 }
+          Row {
+            Spacer { weight: 1 }
+            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: gcOk ? str.next : str.cancel; onLongPress: { swiped = swiped }; onTap: form = gcOk ? (fOrig != null ? "edit" : "add") : "" }
+          }
+  
+        } else if form != "" {
+          // Add or edit an event.
+          Column {
+            gap: 6
+            weight: 1
+            scroll: true
+            Text { font: term; text: form == "edit" ? str.editEvent : str.newEvent; style: label; color: dim }
+            Input { font: term; color: phos; text: fTitle; placeholder: str.title; onChange: fTitle = value }
+            Row {
+              gap: 6
+              // ±12 h / +36 h, then back to midnight: a day either way, whatever summer time does.
+              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "‹"; onLongPress: { swiped = swiped }; onTap: fDay = parseTime(fmtTime(fDay - 43200, "yyyy-MM-dd")) }
+              Text { font: term; color: phos; text: fmtTime(fDay, "EEE, d MMMM"); weight: 1; align: center }
+              Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "›"; onLongPress: { swiped = swiped }; onTap: fDay = parseTime(fmtTime(fDay + 129600, "yyyy-MM-dd")) }
+            }
+            Row {
+              gap: 6
+              Text { font: term; text: str.today; style: small; color: fDayStr == today ? hi : dim; padding: [8, 4]; radius: 0; border: 1; borderColor: fDayStr == today ? hi : alpha(dim, 0.5); onLongPress: { swiped = swiped }; onTap: fDay = todayStart }
+              Text { font: term; text: str.tomorrow; style: small; color: fDayStr == tomorrow ? hi : dim; padding: [8, 4]; radius: 0; border: 1; borderColor: fDayStr == tomorrow ? hi : alpha(dim, 0.5); onLongPress: { swiped = swiped }; onTap: fDay = parseTime(tomorrow) }
+              Spacer { weight: 1 }
+              Text { font: term; text: fAllDay ? str.allDayOn : str.allDayOff; style: small; color: fAllDay ? hi : dim; padding: [8, 4]; onLongPress: { swiped = swiped }; onTap: fAllDay = !fAllDay }
+            }
+            if !fAllDay {
+              Row {
+                gap: 8
+                Input { font: term; color: phos; text: fStart; placeholder: str.startHint; weight: 1; onChange: fStart = value }
+                Input { font: term; color: phos; text: fEnd; placeholder: str.endHint; weight: 1; onChange: fEnd = value }
+              }
+              if fTimeBad {
+                Text { font: term; text: str.timeBad; style: small; color: hi }
+              }
+            }
+            Input { font: term; color: phos; text: fLoc; placeholder: str.place; onChange: fLoc = value }
+            if calRes != null && calRes.error != null {
+              Text { font: term; text: calRes.error; style: small; color: alert; maxLines: 4 }
+            }
+          }
+          Row {
+            gap: 6
+            Spacer { weight: 1 }
+            // Not while saving: a late answer would close the next form opened.
+            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.cancel; onLongPress: { swiped = swiped }; onTap: { if !calBusy { form = ""; fOrig = null; calResult = null } } }
+            Text { padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono;
+              text: calBusy ? "…" : (form == "edit" ? str.save : str.create)
+              color: fValid ? hi : dim
+              onLongPress: { swiped = swiped }; onTap: {
+                if fValid && !calBusy {
+                  calBusy = true
+                  calResult = null
+                  if form == "edit" {
+                    calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} update ${sh(toJson({title: fOrig.title, start: fOrig.start, end: fOrig.end, allDay: fOrig.allDay, day: fmtTime(fOrig.start, "yyyy-MM-dd")}))} ${sh(fJson)}")
+                  } else {
+                    calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} add ${sh(fJson)}")
+                  }
+                }
+              }
+            }
+          }
+  
+        } else if openEvent != null {
+          // One event.
+          Row {
+            gap: 6
+            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.back; onLongPress: { swiped = swiped }; onTap: openEvent = null }
+            Spacer { weight: 1 }
+            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: str.inCalendar; onLongPress: { swiped = swiped }; onTap: calendar("open", openEvent) }
+          }
+          Row {
+            gap: 8
+            Box { width: 4; height: 24; radius: 0; background: hi }
+            Text { font: term; color: phos; text: openEvent.title != "" ? openEvent.title : str.untitled; style: title; maxLines: 3; weight: 1 }
+          }
+          Text { font: term; color: phos;
+            text: fmtTime(openEvent.start, "EEEE, d MMMM") + " · " + (openEvent.allDay ? str.allDay : fmtTime(openEvent.start, "HH:mm") + " – " + fmtTime(openEvent.end, fmtTime(openEvent.end, "yyyy-MM-dd") == fmtTime(openEvent.start, "yyyy-MM-dd") ? "HH:mm" : "d MMM HH:mm"))
+          }
+          if openEvent.location != "" {
+            Text { font: term; text: "📍 " + openEvent.location; style: small; color: dim; maxLines: 3 }
+          }
+          Text { font: term; text: str.calendarOf + openEvent.calendar; style: small; color: dim }
+  
+        } else {
+          // The list, by day.
+          if len(evs) == 0 {
+            Text { font: term; text: str.noEvents; style: small; color: dim }
+          }
+          Column {
+            gap: 4
+            weight: 1
+            scroll: true
+            for e, i in evs key e.id {
+              let first = i == 0 || evs[max(i - 1, 0)].day != e.day
+              let running = !e.allDay && e.start <= now && e.end > now
+              if first {
+                Text { font: term;
+                  text: e.day == today ? str.today : (e.day == tomorrow ? str.tomorrow : fmtTime(e.start, "EEEE, d MMMM"))
+                  style: label
+                  color: e.day == today ? hi : dim
+                  padding: [0, i == 0 ? 0 : 4, 0, 0]
+                }
+              }
+              Box {
+                fill: width
+                if swipeKey == "e:" + e.id && swipeX > 24 {
+                  Text { font: term; text: ""; style: small; color: hi; padding: [2, 8] }
+                }
+                if swipeKey == "e:" + e.id && swipeX < -24 {
+                  Row { fill: width; Spacer { weight: 1 }; Text { font: term; text: swipeX < -170 ? str.swDelete : str.swEdit; style: small; color: swipeX < -170 ? alert : hi; padding: [2, 8] } }
+                }
+                Row {
+                  gap: 8
+                  fill: width
+                  offset: [swipeKey == "e:" + e.id ? swipeX : 0, 0]
+                  animate offset: spring(1, 500)
+                  opacity: swipeKey == "e:" + e.id ? max(0.35, 1 - abs(swipeX) / 420) : 1
+                  onTap: openEvent = e
+                  onLongPress: { evMenu = e.id; confirmDel = ""; calResult = null }
+                  drag: horizontal
+                  onDrag: { if swipeKey != "e:" + e.id { swipeKey = "e:" + e.id; swipeX = 0 }; swipeX = min(0, swipeX + dx) }
+                  onDragEnd: { if swipeX < -170 { calResult = null; evMenu = e.id; confirmDel = gcOk ? e.id : "" } else { if swipeX < -70 { calResult = null; fOrig = e; fTitle = e.title; fLoc = e.location; fAllDay = e.allDay; fDay = parseTime(fmtTime(e.start, "yyyy-MM-dd")); fStart = e.allDay ? "" : fmtTime(e.start, "HH:mm"); fEnd = e.allDay ? "" : fmtTime(e.end, "HH:mm"); form = gcOk ? "edit" : "connect" } }; swipeKey = ""; swipeX = 0 }
+                  Text { font: term; text: e.allDay ? str.allDay : (running ? str.now : fmtTime(e.start, "HH:mm")); style: small; color: running ? hi : dim; width: 64 }
+                  Box { width: 3; height: 18; radius: 0; background: phos }
+                  Text { font: term; color: phos; text: e.title != "" ? e.title : str.untitled; maxLines: 1; weight: 1 }
+                }
+                Popup { background: bg; border: 1; borderColor: phos; radius: 0;
+                  visible: evMenu == e.id
+                  onDismiss: { evMenu = ""; confirmDel = "" }
+                  width: 240
+                  gap: 0
+                  Box {
+                    fill: width
+                    onLongPress: { swiped = swiped }; onTap: { evMenu = ""; calResult = null; fOrig = e; fTitle = e.title; fLoc = e.location; fAllDay = e.allDay; fDay = parseTime(fmtTime(e.start, "yyyy-MM-dd")); fStart = e.allDay ? "" : fmtTime(e.start, "HH:mm"); fEnd = e.allDay ? "" : fmtTime(e.end, "HH:mm"); form = gcOk ? "edit" : "connect" }
+                    MenuItem { label: str.edit }
+                  }
+                  if confirmDel == e.id {
+                    Box {
+                      fill: width
+                      onLongPress: { swiped = swiped }; onTap: { if !calBusy { calBusy = true; calResult = null; calResult = run("WIDGET_LANG=${sh(str.lang)} python3 -I -c ${sh(gcalPy)} delete ${sh(toJson({title: e.title, start: e.start, end: e.end, allDay: e.allDay, day: fmtTime(e.start, "yyyy-MM-dd")}))}") } }
+                      MenuItem { label: calBusy ? str.deleting : str.deleteSureShort; tint: alert }
+                    }
+                    if calRes != null && calRes.error != null {
+                      Text { font: term; text: calRes.error; style: small; color: alert; padding: [14, 0, 14, 10] }
+                    }
+                  } else {
+                    Box {
+                      fill: width
+                      onLongPress: { swiped = swiped }; onTap: { if gcOk { confirmDel = e.id } else { evMenu = ""; fOrig = null; fTitle = ""; fLoc = ""; fStart = ""; fEnd = ""; fAllDay = false; fDay = todayStart; form = "connect" } }
+                      MenuItem { label: str.delete; tint: alert }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      }
+  }
+
+  // The mail.
+  component MailList() {
         if !calBig {
       Column {
         weight: 1
@@ -2356,6 +2525,10 @@ main()
         }
       }
         }
+  }
+
+  // The notifications.
+  component NoteList() {
         if openMail == null && !composing && !calBig {
           let cnt = len(n.items ?? [])
           Column {
@@ -2432,10 +2605,10 @@ main()
             }
           }
         }
-      }
-      }
-  
-      // ── Agent dialogs ──
+  }
+
+  // The agents' dialogs.
+  component Dialogs() {
       if tab == "sh" && !termBig && screenInset < 120 {
       Column {
         weight: sesW
@@ -2443,10 +2616,10 @@ main()
         padding: [2, 6, 2, 0]
         Row {
           gap: 6
-          Text { text: "▸ " + (showArchive ? str.archiveUp : str.sessions); bold: true; font: mono; letterSpacing: 1; color: hi; weight: 1 }
+          Text { text: "▸ " + (showArchive ? str.archiveUp : str.sessions); bold: true; maxLines: 1; font: mono; letterSpacing: 1; color: hi; weight: 1 }
           if !showArchive {
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "+ Claude"; onLongPress: { swiped = swiped }; onTap: { if !(aiRun.agent == "claude" && aiRun.id == "") { aiRun = {n: aiRun.n + 1, agent: "claude", id: "", cwd: ""} }; termShow = "ai"; termBig = true } }
-            Text { color: phos; padding: [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "+ OpenCode"; onLongPress: { swiped = swiped }; onTap: { if !(aiRun.agent == "opencode" && aiRun.id == "") { aiRun = {n: aiRun.n + 1, agent: "opencode", id: "", cwd: ""} }; termShow = "ai"; termBig = true } }
+            Text { color: phos; padding: low ? [8, 8] : [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "+ Claude"; onLongPress: { swiped = swiped }; onTap: { if !(aiRun.agent == "claude" && aiRun.id == "") { aiRun = {n: aiRun.n + 1, agent: "claude", id: "", cwd: ""} }; termShow = "ai"; termBig = true } }
+            Text { color: phos; padding: low ? [8, 8] : [14, 12]; border: 1; borderColor: phos; radius: 0; align: center; font: mono; text: "+ OpenCode"; onLongPress: { swiped = swiped }; onTap: { if !(aiRun.agent == "opencode" && aiRun.id == "") { aiRun = {n: aiRun.n + 1, agent: "opencode", id: "", cwd: ""} }; termShow = "ai"; termBig = true } }
           }
         }
         if len(shown) == 0 {
@@ -2558,90 +2731,10 @@ main()
         }
       }
       }
-  
-      // ── STAT: its sections one under another, scrolling where the screen is too short for all of them ──
-      if tab == "stat" {
-        Column {
-          weight: 1
-          scroll: true
-          gap: 6
-          padding: [2, 6, 2, 0]
-          Head { f: mono; label: str.gauges }
-          Grid {
-            columns: 4
-            gap: 4
-            Gauge { f: mono; label: str.gBat; value: bat.level ?? 0; shown: bat.level != null ? "${bat.level}%" : "—"; hot: (bat.level ?? 100) < 20 }
-            Gauge { f: mono; label: str.gRam; value: ramPct; shown: "${ramPct}%"; hot: ramPct > 90 }
-            Gauge { f: mono; label: str.gDisk; value: diskPct; shown: "${diskPct}%"; hot: diskPct > 90 }
-            Gauge { f: mono; label: str.gCpu; value: cpuPct; shown: "${round(cpuPct, 0)}%"; hot: cpuPct > 80 }
-          }
-          Spacer { height: 10 }
-          // The last minute and a half of the battery's power, a bar a reading, the tallest the peak.
-          Row {
-            fill: width; gap: 10; align: center
-            Text { text: str.loadH; font: mono; color: hi; letterSpacing: 2 }
-            Box { weight: 1; height: 1; background: alpha(phos, 0.45) }
-            Text { text: "${str.peak} ${round(histMax, 1)} W"; font: mono; style: small; color: dim }
-          }
-          Row {
-            fill: width; height: 54; gap: 2; align: bottom
-            if len(hist) < 44 { Spacer { weight: 44 - len(hist) } }
-            for h, i in hist key i {
-              Box { weight: 1; height: max(2, 54 * h / histMax); background: alpha(h > 6 ? alert : phos, i == len(hist) - 1 ? 1 : 0.55) }
-            }
-          }
-          Spacer { height: 10 }
-          Head { f: mono; label: str.power }
-          Grid {
-            columns: 2
-            gap: 6
-            Cell { f: mono; label: str.draw; value: pw.current != null ? "${pw.current > 0 ? "+" : ""}${round(pw.current, 0)} mA" : "—" }
-            Cell { f: mono; label: str.watts; value: pw.watts != null ? "${round(abs(pw.watts), 1)} W" : "—" }
-            Cell { f: mono; label: str.temp; value: bat.temp != null ? "${round(bat.temp, 1)} °C" : "—"; hot: (bat.temp ?? 0) > 42 }
-            Cell { f: mono; label: str.volt; value: bat.voltage != null ? "${round(bat.voltage, 2)} V" : "—" }
-            Cell { f: mono;
-              label: draining ? str.timeLeft : str.toFull
-              value: draining && pw.charge != null && (pw.current ?? 0) < 0 ? "~" + str.dur(pw.charge / abs(pw.current) * 3600) : (!draining && pw.chargeTime != null ? str.dur(pw.chargeTime) : "—")
-            }
-            Cell { f: mono; label: "mAh"; value: pw.charge != null ? "${round(pw.charge, 0)}" : "—" }
-          }
-          Spacer { height: 10 }
-          Head { f: mono; label: str.memH }
-          Grid {
-            columns: 2
-            gap: 6
-            Cell { f: mono; label: str.ram; value: sys.memory != null ? "${fmtBytes(sys.memory.used)} / ${fmtBytes(sys.memory.total)}" : "—"; hot: ramPct > 90 }
-            Cell { f: mono; label: str.diskFree; value: sys.storage != null ? "${fmtBytes(sys.storage.free)} / ${fmtBytes(sys.storage.total)}" : "—"; hot: diskPct > 90 }
-          }
-          Spacer { height: 10 }
-          Head { f: mono; label: str.procH }
-          Column {
-            gap: 2
-            for pr in take(st.top ?? [], 5) key pr.pid {
-              Row {
-                fill: width
-                Text { text: pr.name; font: mono; color: phos; weight: 1; maxLines: 1 }
-                Text { text: "${pr.cpu}%"; font: mono; color: pr.cpu > 50 ? alert : hi; width: 64; align: end }
-                Text { text: fmtBytes(pr.rss); font: mono; color: dim; width: 72; align: end }
-              }
-            }
-          }
-          Spacer { height: 10 }
-          Head { f: mono; label: str.netH }
-          Grid {
-            columns: 2
-            gap: 6
-            Cell { f: mono; label: "↓ " + str.down; value: fmtBytes(down) + "/s" }
-            Cell { f: mono; label: "↑ " + str.up; value: fmtBytes(up) + "/s" }
-            Cell { f: mono; label: str.uptime; value: sys.uptime != null ? str.dur(sys.uptime) : "—" }
-            Cell { f: mono; label: str.phone; value: dev.model != null ? "${dev.model} · A${dev.android}" : "—" }
-            Cell { f: mono; label: str.screen; value: sys.display != null ? "${sys.display.width}×${sys.display.height} · ${round(sys.display.hz, 0)} Hz" : "—" }
-            Cell { f: mono; label: str.apps; value: sys.apps != null ? "${sys.apps}" : "—" }
-          }
-          Spacer { height: 10 }
-        }
-      }
-      // ── TERM ──
+  }
+
+  // The terminal.
+  component Term() {
       if tab == "sh" {
         Column {
           weight: 6.5
@@ -2687,11 +2780,11 @@ main()
           // The quick commands, three across, out of the way of a big terminal and the keyboard.
           if !termBig && screenInset < 120 {
             Grid {
-              columns: 3
+              columns: low && W >= 860 ? 5 : 3
               gap: 6
               for q in quick key q.id {
                 Text {
-                  text: q.label; font: mono; fill: width; align: center; maxLines: 1; padding: [4, 9]; radius: 0; border: 1
+                  text: q.label; font: mono; fill: width; align: center; maxLines: 1; padding: [4, low ? 5 : 9]; radius: 0; border: 1
                   color: termShow == "sh" && termRun.id == q.id ? bg : hi
                   background: termShow == "sh" && termRun.id == q.id ? phos : alpha(phos, 0.06)
                   borderColor: termShow == "sh" && termRun.id == q.id ? phos : alpha(phos, 0.45)
@@ -2702,7 +2795,98 @@ main()
           }
         }
       }
-      // ── A radio scope: a grid and a drifting wave, as on a field radio's screen ──
+  }
+
+  // STAT: the gauges and the power.
+  component StatA() {
+    Column {
+      fill: width
+      gap: 6
+          Head { f: mono; label: str.gauges }
+          Grid {
+            columns: 4
+            gap: 4
+            Gauge { f: mono; label: str.gBat; value: bat.level ?? 0; shown: bat.level != null ? "${bat.level}%" : "—"; hot: (bat.level ?? 100) < 20 }
+            Gauge { f: mono; label: str.gRam; value: ramPct; shown: "${ramPct}%"; hot: ramPct > 90 }
+            Gauge { f: mono; label: str.gDisk; value: diskPct; shown: "${diskPct}%"; hot: diskPct > 90 }
+            Gauge { f: mono; label: str.gCpu; value: cpuPct; shown: "${round(cpuPct, 0)}%"; hot: cpuPct > 80 }
+          }
+          Spacer { height: 10 }
+          // The last minute and a half of the battery's power, a bar a reading, the tallest the peak.
+          Row {
+            fill: width; gap: 10; align: center
+            Text { text: str.loadH; font: mono; color: hi; letterSpacing: 2 }
+            Box { weight: 1; height: 1; background: alpha(phos, 0.45) }
+            Text { text: "${str.peak} ${round(histMax, 1)} W"; font: mono; style: small; color: dim }
+          }
+          Row {
+            fill: width; height: 54 * big; gap: 2; align: bottom
+            if len(hist) < 44 { Spacer { weight: 44 - len(hist) } }
+            for h, i in hist key i {
+              Box { weight: 1; height: max(2, 54 * big * h / histMax); background: alpha(h > 6 ? alert : phos, i == len(hist) - 1 ? 1 : 0.55) }
+            }
+          }
+          Spacer { height: 10 }
+          Head { f: mono; label: str.power }
+          Grid {
+            columns: 2
+            gap: 6
+            Cell { f: mono; label: str.draw; value: pw.current != null ? "${pw.current > 0 ? "+" : ""}${round(pw.current, 0)} mA" : "—" }
+            Cell { f: mono; label: str.watts; value: pw.watts != null ? "${round(abs(pw.watts), 1)} W" : "—" }
+            Cell { f: mono; label: str.temp; value: bat.temp != null ? "${round(bat.temp, 1)} °C" : "—"; hot: (bat.temp ?? 0) > 42 }
+            Cell { f: mono; label: str.volt; value: bat.voltage != null ? "${round(bat.voltage, 2)} V" : "—" }
+            Cell { f: mono;
+              label: draining ? str.timeLeft : str.toFull
+              value: draining && pw.charge != null && (pw.current ?? 0) < 0 ? "~" + str.dur(pw.charge / abs(pw.current) * 3600) : (!draining && pw.chargeTime != null ? str.dur(pw.chargeTime) : "—")
+            }
+            Cell { f: mono; label: "mAh"; value: pw.charge != null ? "${round(pw.charge, 0)}" : "—" }
+          }
+    }
+  }
+
+  // STAT: memory, processes, network.
+  component StatB() {
+    Column {
+      fill: width
+      gap: 6
+          Head { f: mono; label: str.memH }
+          Grid {
+            columns: 2
+            gap: 6
+            Cell { f: mono; label: str.ram; value: sys.memory != null ? "${fmtBytes(sys.memory.used)} / ${fmtBytes(sys.memory.total)}" : "—"; hot: ramPct > 90 }
+            Cell { f: mono; label: str.diskFree; value: sys.storage != null ? "${fmtBytes(sys.storage.free)} / ${fmtBytes(sys.storage.total)}" : "—"; hot: diskPct > 90 }
+          }
+          Spacer { height: 10 }
+          Head { f: mono; label: str.procH }
+          Column {
+            gap: 2
+            for pr in take(st.top ?? [], 5) key pr.pid {
+              Row {
+                fill: width
+                Text { text: pr.name; font: mono; color: phos; weight: 1; maxLines: 1 }
+                Text { text: "${pr.cpu}%"; font: mono; color: pr.cpu > 50 ? alert : hi; width: 64; align: end }
+                Text { text: fmtBytes(pr.rss); font: mono; color: dim; width: 72; align: end }
+              }
+            }
+          }
+          Spacer { height: 10 }
+          Head { f: mono; label: str.netH }
+          Grid {
+            columns: 2
+            gap: 6
+            Cell { f: mono; label: "↓ " + str.down; value: fmtBytes(down) + "/s" }
+            Cell { f: mono; label: "↑ " + str.up; value: fmtBytes(up) + "/s" }
+            Cell { f: mono; label: str.uptime; value: sys.uptime != null ? str.dur(sys.uptime) : "—" }
+            Cell { f: mono; label: str.phone; value: dev.model != null ? "${dev.model} · A${dev.android}" : "—" }
+            Cell { f: mono; label: str.screen; value: sys.display != null ? "${sys.display.width}×${sys.display.height} · ${round(sys.display.hz, 0)} Hz" : "—" }
+            Cell { f: mono; label: str.apps; value: sys.apps != null ? "${sys.apps}" : "—" }
+          }
+          Spacer { height: 10 }
+    }
+  }
+
+  // The radio scope, with what's playing.
+  component Scope() {
       if tab != "sh" {
       let playing = mu.available == true && (mu.title ?? "") != ""
       Box {
@@ -2747,7 +2931,10 @@ main()
       }
       }
       }
-      // ── Status bar: what's next in the calendar, the date, and the switch between the phos CRT and the theme's colors ──
+  }
+
+  // The status bar.
+  component StatusBar() {
       if !termFull {
       Row {
         gap: 4
@@ -2758,94 +2945,9 @@ main()
           text: nextEv != null ? "▸ " + (nextEv.allDay ? fmtTime(nextEv.start, "d MMM") : fmtTime(nextEv.start, nextEv.day == today ? "HH:mm" : "EEE HH:mm")) + "  " + (nextEv.title != "" ? nextEv.title : str.untitled) : str.nextNone
           onLongPress: { swiped = swiped }; onTap: { calFull = tab == "mail" && !calFull; tab = "mail"; openMail = null; composing = false }
         }
-        Text { weight: 4; padding: [10, 7]; background: faint; align: center; font: mono; color: hi; maxLines: 1; text: fmtTime(now, "dd.MM.yyyy") }
+        Text { weight: 4; padding: [10, 7]; background: faint; align: center; font: mono; color: hi; maxLines: 1; text: fmtTime(now, W < 360 || low ? "dd.MM." : "dd.MM.yyyy") }
         Text { font: term; width: 46; padding: [0, 3]; background: faint; align: center; fontSize: 20; color: hi; text: crt ? "◐" : "◑"; onLongPress: { swiped = swiped }; onTap: scheme = crt ? "theme" : "crt" }
       }
       }
-      Spacer { height: screenInset }
-    }
-
-    Shader {
-      fill: true
-      fallback: alpha(bg, 0)
-      uniforms: { glow: phos, r: 30, dpw: screenWidth ?? 400, shade: crt ? 1 : 0.35 }
-      code: """
-        uniform half4 glow;
-        uniform float r;
-        uniform float dpw;
-        uniform float shade;
-        half4 main(float2 p0) {
-          float k = dpw / size.x;           // dp per pixel
-          float2 uv = p0 / size;
-          float2 p = p0;
-          float lines = 0.5 + 0.5 * sin(p.y * 2.0944);
-          float dark = 0.16 * (1.0 - lines);
-          float band = exp(-pow((uv.y - fract(time * 0.07)) * 7.0, 2.0)) * 0.05;
-          float2 sz = size * k;
-          float2 q = abs(p0 * k - sz * 0.5) - (sz * 0.5 - r - 1.0);
-          float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-          float bezel = smoothstep(-0.6, 0.6, edge);
-          float rim = exp(-abs(edge + 1.5) / 1.5) * 0.45;
-          float2 c = uv - 0.5;
-          dark = (dark + smoothstep(0.18, 0.5, dot(c, c)) * 0.35) * shade;
-          // Past the rim nothing is drawn: the page's own color runs on to the screen's corners.
-          float inside = 1.0 - bezel;
-          half3 light = glow.rgb * (band + rim) * inside;
-          return half4(light, clamp(dark + band + rim, 0.0, 1.0) * inside);
-        }
-      """
-    }
-  }
-
-  // A section heading: the words, then a rule to the edge.
-  component Head(label, f) {
-    Row {
-      fill: width
-      gap: 10
-      align: center
-      Text { text: label; font: f; color: hi; letterSpacing: 2 }
-      Box { weight: 1; height: 1; background: alpha(phos, 0.45) }
-    }
-  }
-
-  // A gauge: a ring open at the bottom with its reading inside and its name under it.
-  component Gauge(label, value, shown, f, hot = false) {
-    Column {
-      fill: width
-      align: center
-      gap: 4
-      Box {
-        size: 74
-        align: center
-        Ring { size: 74; value: value; max: 100; thickness: 6; start: 225; sweep: 270; color: hot ? alert : phos; track: alpha(phos, 0.14) }
-        Text { text: shown; font: f; fontSize: 16; align: center; color: hot ? alert : hi }
-      }
-      Text { text: label; font: f; fontSize: 12; letterSpacing: 1; color: dim; fill: width; align: center }
-    }
-  }
-
-  // A reading in a faint cell: its name small, its value large.
-  component Cell(label, value, f, hot = false) {
-    Column {
-      fill: width
-      gap: 2
-      padding: [10, 7]
-      background: alpha(phos, 0.07)
-      border: 1
-      borderColor: alpha(phos, 0.22)
-      radius: 0
-      Text { text: label; font: f; fontSize: 12; color: dim; maxLines: 1 }
-      Text { text: value; font: f; fontSize: 17; color: hot ? alert : hi; maxLines: 1 }
-    }
-  }
-
-  // A line in a long-press menu; the tap goes on a Box around it.
-  component MenuItem(label, tint = phos) {
-    Text { font: term; text: label; color: tint; fill: width; padding: [14, 12] }
-  }
-
-  // "5 мин", "3 ч", "2 д" from fmtAgo's "5m", "3h", "2d".
-  component Ago(t, now) {
-    Text { font: term; text: replace(replace(replace(replace(replace(replace(fmtAgo(t, now), "now", str.now), "m", str.minutes), "h", str.hours), "d", str.days), "w", str.weeks), "y", str.years); style: small; color: dim }
   }
 }

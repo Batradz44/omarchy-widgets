@@ -1,5 +1,5 @@
 face "Omagara" {
-  meta { owl: 29; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"; version: "2.2.1"; license: "MIT"; category: "home" }
+  meta { owl: 29; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"; version: "2.2.2"; license: "MIT"; category: "home" }
   // Omalauncher OWL time animations are capped at 60 FPS, regardless of display Hz.
   // Keep the highest supported rate; reduce work rather than reducing responsiveness.
   fps: 60
@@ -463,7 +463,9 @@ face "Omagara" {
   let availableWidth = (tileWidth ?? 400) - screenLeft - screenRight
   // Only the available content width limits an individual horizontal row.
   // The 24dp icon floor leaves 4dp padding and a 6dp gap between pins.
-  let noticeWidth = max(0, availableWidth - 80)
+  // On its side the home column stands beside the notifications, not above them.
+  let wide = availableWidth >= 560 && availableWidth > (tileHeight ?? 800) - screenTop - screenInset
+  let noticeWidth = max(0, wide ? floor((availableWidth - 104) / 2) : availableWidth - 80)
   let pinRowCapacity = max(1, floor((noticeWidth - 2) / 34))
   let folderPins = customFolders.map(f => {key: "folder:" + f.id, name: f.name, folderId: f.id})
   let pinnedApps = pinnedAppKeys.map(k => find(folderPins, p => p.key == k) ?? find(appCatalog, a => a.key == k)).filter(a => a != null)
@@ -569,11 +571,14 @@ face "Omagara" {
   // Include half a cell above/below them so both endpoint hit regions are full-sized.
   // One folder stop shares the existing worm height with the alphabet and cog.
   // Never grow the rail as folders are added; leave no-folder geometry unchanged.
-  let railBaseStep = availableHeight * 0.59 / max(1, len(alphabet) - 1)
-  let railStep = len(folderStops) == 0 ? railBaseStep : min(railBaseStep * (len(alphabet) + 1) / max(1, len(alphabet) + len(folderStops) + 1), availableHeight * 0.70 / max(1, len(alphabet) + len(folderStops) + 1))
+  // A low screen gives the rail nearly its whole height, or the letters would touch.
+  let railLow = availableHeight < 480
+  let railStart = railLow ? 0.07 : 0.31
+  let railBaseStep = availableHeight * (railLow ? 0.84 : 0.59) / max(1, len(alphabet) - 1)
+  let railStep = len(folderStops) == 0 ? railBaseStep : min(railBaseStep * (len(alphabet) + 1) / max(1, len(alphabet) + len(folderStops) + 1), availableHeight * (railLow ? 0.92 : 0.70) / max(1, len(alphabet) + len(folderStops) + 1))
   let railHeight = railStep * max(1, len(alphabet))
   let railPaintHeight = railHeight + railStep * (len(folderStops) + 1)
-  let railNaturalTop = len(folderStops) == 0 ? screenTop + availableHeight * 0.31 - (len(alphabet) > 1 ? railStep / 2 : 0) : clamp(screenTop + availableHeight * 0.31 - (len(alphabet) > 1 ? railBaseStep / 2 : 0), screenTop + 8, max(screenTop + 8, screenTop + availableHeight - railPaintHeight - 8))
+  let railNaturalTop = len(folderStops) == 0 ? screenTop + availableHeight * railStart - (len(alphabet) > 1 ? railStep / 2 : 0) : clamp(screenTop + availableHeight * railStart - (len(alphabet) > 1 ? railBaseStep / 2 : 0), screenTop + 8, max(screenTop + 8, screenTop + availableHeight - railPaintHeight - 8))
   let railTop = alphabetRailShift == 0 ? railNaturalTop : clamp(railNaturalTop + alphabetRailShift, screenTop + 8, max(screenTop + 8, screenTop + availableHeight - railPaintHeight - 8))
   // While held, let the first/last glyph reach the usable screen edge.
   // The fixed touch rail does not move; only its displayed letters do.
@@ -651,10 +656,10 @@ face "Omagara" {
   // header handle reduces its space. Keep a legible 18dp lower bound.
   // OWL 21 does not measure text, so use the same approximate glyph widths
   // for both the font fit and the header shade geometry.
-  let headerShapeMax = max(100, availableWidth - 60)
+  let headerShapeMax = max(100, wide ? noticeWidth : availableWidth - 60)
   let headerClockGlyphUnits = cfg.faceFont == "Launcher" ? 0.68 * len(headerClockText) : sum(map(range(len(headerClockText)), i => contains(":., ", sub(headerClockText, i, i + 1)) ? 0.27 : 0.64))
   let headerClockWidthBudget = max(70, min(headerShapeMax, noticeWidth - 12))
-  let headerClockFont = floor(clamp(min(48, (availableHeight - 320) / 6, 48 + min(0, headerSpacing) * 0.62, (headerClockWidthBudget - 16) / max(0.1, headerClockGlyphUnits)), 18, 48))
+  let headerClockFont = floor(clamp(min(48, wide ? (availableHeight - 180) / 5 : (availableHeight - 320) / 6, 48 + min(0, headerSpacing) * 0.62, (headerClockWidthBudget - 16) / max(0.1, headerClockGlyphUnits)), 18, 48))
   // Reserve a real text line plus vertical breathing room at the smallest clock size.
   let headerClockHeight = max(32, round(63 * headerClockFont / 48))
   // Compact scaling is optional; fixed mode ignores gap for text sizing.
@@ -664,7 +669,7 @@ face "Omagara" {
   let compactClockWidth = cfg.date ? min(118 + max(0, compactGapScale) * 0.9, noticeWidth * (cfg.compactScaleWithGap ? 0.52 : 0.36)) : max(40, noticeWidth - 12)
   let compactDateWidth = max(30, noticeWidth - 12 - (cfg.clock ? compactClockWidth + 8 : 0))
   let compactDateGlyphUnits = cfg.faceFont == "Launcher" ? 0.68 * len(compactHeaderDateText) : sum(map(range(len(compactHeaderDateText)), i => contains("iltfjI!.,:; '1", sub(compactHeaderDateText, i, i + 1)) ? 0.30 : contains("MW@QO", sub(compactHeaderDateText, i, i + 1)) ? 0.77 : 0.58))
-  let compactHeaderClockFont = floor(clamp(min(compactClockTarget, (availableHeight - 320) / 6, (compactClockWidth - 4) / max(0.1, headerClockGlyphUnits)), 14, 46))
+  let compactHeaderClockFont = floor(clamp(min(compactClockTarget, wide ? (availableHeight - 180) / 5 : (availableHeight - 320) / 6, (compactClockWidth - 4) / max(0.1, headerClockGlyphUnits)), 14, 46))
   let compactHeaderDateFont = floor(clamp(min(compactDateTarget, (compactDateWidth - 4) / max(0.1, compactDateGlyphUnits)), 10, 20))
   let compactHeaderRowHeight = cfg.compactScaleWithGap ? max(30, round(max(cfg.clock ? compactHeaderClockFont : 0, cfg.date ? compactHeaderDateFont : 0) * 1.5 + 8)) : 44
   let headerDateHeight = 27
@@ -2528,7 +2533,7 @@ face "Omagara" {
         height: headerPadTop + headerShapeHeight + headerEditorLane + (homeEditorVisible ? max(0, headerSpacing) : 0)
         align: topStart
         // Align this header to the actual media/notification column. Do not move the worm.
-        offset: [cfg.headerAlignment == "Content column" ? 0 : -noticePanelShift, 0]
+        offset: [wide || cfg.headerAlignment == "Content column" ? 0 : -noticePanelShift, 0]
         if cfg.shadeHeader && len(headerRows) > 0 {
           Canvas {
             fill: width
@@ -3087,7 +3092,8 @@ face "Omagara" {
     }
   }
 
-  component NotificationPanel() {
+  // part: "home" is the clock, the media and the pins, "notices" the notifications, "" both in one column.
+  component NotificationPanel(part = "") {
     Column {
       width: noticeWidth
       height: max(0, noticeBottom - screenTop - 12)
@@ -3096,6 +3102,7 @@ face "Omagara" {
       // user's independently saved Alerts-gap adjustment.
       gap: 4
       lazy: true
+      if part != "notices" {
       if len(headerRows) > 0 {
         HomeHeader {}
         if headerSpacing > 0 && !homeEditorVisible { Spacer { width: noticeWidth; height: headerSpacing } }
@@ -3473,6 +3480,8 @@ face "Omagara" {
       } else if noticeSpacing > 0 {
         Spacer { width: noticeWidth; height: noticeSpacing }
       }
+      }
+      if part != "home" {
       if cfg.notifications {
       if notices == null {
         Text { text: "Loading notifications…"; font: chosenFont; fontSize: 12; color: muted }
@@ -3544,9 +3553,10 @@ face "Omagara" {
           Text { text: "Adjust shading here."; font: chosenFont; fontSize: 14; color: secondaryText }
         }
       }
+      }
       // This loop is a DIRECT lazy-column child, not nested in the
       // notification-access conditional. Large lists stay virtualized.
-      for noticeRow in (cfg.notifications && notices != null && notices.available != false ? noticeRows : []) key noticeRow.id {
+      for noticeRow in (part != "home" && cfg.notifications && notices != null && notices.available != false ? noticeRows : []) key noticeRow.id {
         NotificationRow { item: noticeRow.item; stack: noticeRow.stack; summary: noticeRow.summary }
       }
       Spacer { width: noticeWidth; height: 20 }
@@ -4750,7 +4760,16 @@ face "Omagara" {
         padding: [screenLeft + 40, screenTop + 12, screenRight + 40, 0]
         visible: !browsing && activeSide == 0
         offset: [noticePanelShift, 0]
-        NotificationPanel {}
+        if wide {
+          Row {
+            gap: 24
+            align: top
+            NotificationPanel { part: "home" }
+            NotificationPanel { part: "notices" }
+          }
+        } else {
+          NotificationPanel {}
+        }
       }
     } else {
       Box {
@@ -4760,7 +4779,16 @@ face "Omagara" {
         visible: !browsing && activeSide == 0
         offset: [noticePanelShift, 0]
         animate offset: tween(260ms, "ease")
-        NotificationPanel {}
+        if wide {
+          Row {
+            gap: 24
+            align: top
+            NotificationPanel { part: "home" }
+            NotificationPanel { part: "notices" }
+          }
+        } else {
+          NotificationPanel {}
+        }
       }
     }
     // Grow the end-pull glow UP from the physical bottom edge of the face,

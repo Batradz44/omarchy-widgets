@@ -4,7 +4,7 @@ face "ai hub" {
   meta {
     owl: 24
     description: "A home page for your coding agents: tokens spent today, your chats named and in your own order, favorites and a long-press menu, the tmux terminals to reopen, and a theme that follows the launcher."
-    version: "1.2.2"
+    version: "1.2.3"
     license: "MIT"
     category: "dev"
   }
@@ -416,6 +416,9 @@ face "ai hub" {
   background: sys ? linear(0, 0, 0, 1, [alpha(background, 0.82), alpha(background, 0.45)]) : cBg
 
   let wide = (tileWidth ?? 400) > (tileHeight ?? 800)
+  // A narrow column drops the date, so the title keeps its room; a big screen gets a taller chart.
+  let slim = (wide ? ((tileWidth ?? 800) - 42) / 2 : (tileWidth ?? 400) - 28) < 330
+  let chartH = min(tileWidth ?? 400, tileHeight ?? 800) < 600 ? (wide && slim ? 16 : 36) : wide ? 180 : 90
 
   component Head() {
     Column {
@@ -424,7 +427,7 @@ face "ai hub" {
       align: bottom
       gap: 8
       Text { text: "ai hub"; style: huge; color: cFg; weight: 1 }
-      Text { text: fmtTime(now, "EEE d MMM · HH:mm"); style: small; color: cMuted }
+      Text { text: fmtTime(now, slim ? "HH:mm" : "EEE d MMM · HH:mm"); style: small; color: cMuted }
       Box {
         width: 40
         Text { text: "⚙"; fontSize: 20; color: alpha(cFg, 0.75); padding: [8, 4]; onTap: gear = true }
@@ -492,7 +495,7 @@ face "ai hub" {
         if (ai.running ?? 0) > 0 { Text { text: str.running(ai.running); fontSize: 11; color: cLive } }
       }
       Text { text: fmtNum(tokens, {compact: true}); style: huge; color: cAccent }
-      Sparkline { values: hours; color: cAccent; area: true; fill: width; height: 36 }
+      Sparkline { values: hours; color: cAccent; area: true; fill: width; height: chartH }
       Row {
         gap: 12
         Text { text: "claude ${fmtNum(ai.claude.tokens ?? 0, {compact: true})}"; fontSize: 11; color: cMuted }

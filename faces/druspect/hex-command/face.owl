@@ -7,7 +7,7 @@ face "hex command" {
   meta {
     owl: 11
     description: "A theme-aware command deck above a movable hex grid of your most-used apps."
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "productivity"
   }
@@ -65,11 +65,18 @@ face "hex command" {
   let wide = (tileWidth ?? 400) > (tileHeight ?? 800)
   let deckW = wide ? (tileWidth ?? 800) * 0.46 : (tileWidth ?? 400)
   let fieldW = wide ? (tileWidth ?? 800) - deckW : (tileWidth ?? 400)
-  let hex = wide ? clamp((tileHeight ?? 400) / 13.5, 24, 43) : min(43, max(35, (tileWidth ?? 400) / 9.2))
+  let usableHeight = (tileHeight ?? 800) - screenInset
+  // The deck's rows need 200 dp, a quarter of any but a small phone.
+  let infoHeight = max(usableHeight * 0.25, 200)
+  // On a small phone or a big screen the whole matrix fits the field, under its title.
+  let big = min(tileWidth ?? 400, tileHeight ?? 800) >= 600
+  let fitted = !wide && (big || usableHeight < 700)
+  let hexFit = min((usableHeight - infoHeight - 60) / 11.2, big ? fieldW / 13.4 : 35)
+  let hex = wide ? min(clamp((tileHeight ?? 400) / 13.5, 24, 64), max(24, fieldW / 13.4)) : fitted ? hexFit : min(43, max(35, (tileWidth ?? 400) / 9.2))
   let pitch = hex * 1.08
   let wallX = hex * 4.0
   let wallY = hex * 4.6
-  let fieldDrop = wide ? 8 : -40
+  let fieldDrop = wide || fitted ? 8 : -40
   let mapped = range(min(len(ranked), len(cells))).map(i => {
     q: cells[i].q,
     r: cells[i].r,
@@ -82,8 +89,6 @@ face "hex command" {
   // and the matrix moves as a unit, without lens warping or orbital drift.
   let placed = mapped.map(p => merge(p, {px: p.bx + panX, py: p.by + panY + fieldDrop}))
   let nearest = first(placed.sortBy(p => p.px * p.px + p.py * p.py))
-  let usableHeight = (tileHeight ?? 800) - screenInset
-  let infoHeight = usableHeight * 0.25
   let cur = wx == null ? null : first(wx.current_condition)
   let day = wx == null ? null : first(wx.weather)
   let curCode = cur == null ? "113" : str(cur.weatherCode)

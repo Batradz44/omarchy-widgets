@@ -5,7 +5,7 @@
 // contact turns the contacts button into SAVE, which offers to add it. Calls go through the phone's default dialer
 // (straight away once calling is allowed), SMS opens the default messaging app on that number.
 face "pixel dialer" {
-  meta { owl: 29; description: "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"; version: "1.4"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"; version: "1.4.1"; license: "MIT"; category: "productivity" }
   page: -1
 
   source c = android.calls
@@ -254,15 +254,18 @@ aa....a.a..a
       Bevel { tone: ok ? tone : mix(tone, background, 0.7); pushed: down == id }
       Canvas {
         let ip = 2
-        let fs = 12
+        // On a narrow key a long name is set smaller, so it isn't cut off.
+        let tight = width < 13 * ip + 14 + len(label) * 12
+        let fs = tight ? 8 : 12
         let sh = down == id ? 2 : 0
         let aw = 13 * ip
-        let x0 = round((width - aw - 10 - len(label) * fs) / 2) + sh
+        let sp = tight ? 6 : 10
+        let x0 = round((width - aw - sp - len(label) * fs) / 2) + sh
         let y0 = round(height / 2 - 5 * ip) + sh
         sprite(art, x0 + ip, y0 + ip, ip, palette: {a: INK, o: INK})
         sprite(art, x0, y0, ip, palette: {a: ok ? CREAM : muted, o: plus})
-        text(label, x0 + aw + 10 + 2, height / 2 + sh + 2, size: fs, color: INK, font: FONT)
-        text(label, x0 + aw + 10, height / 2 + sh, size: fs, color: ok ? CREAM : muted, font: FONT)
+        text(label, x0 + aw + sp + 2, height / 2 + sh + 2, size: fs, color: INK, font: FONT)
+        text(label, x0 + aw + sp, height / 2 + sh, size: fs, color: ok ? CREAM : muted, font: FONT)
       }
     }
   }
@@ -280,12 +283,12 @@ aa....a.a..a
       Canvas {
         let sh = down == "k" + k ? 2 : 0
         let sub2 = get(LETTERS, k, "")
-        let fs = floor(clamp(height * 0.3, 12, 22))
+        let fs = floor(clamp(height * 0.3, 12, (tileWidth ?? 400) >= 600 ? 34 : 22))
         let ky = sub2 == "" ? height / 2 : height * 0.42
         text(k, width / 2 + sh + 2, ky + sh + 2, size: fs, align: center, color: INK, font: FONT)
         text(k, width / 2 + sh, ky + sh, size: fs, align: center, color: foreground, font: FONT)
         if sub2 != "" {
-          text(sub2, width / 2 + sh, height * 0.74 + sh, size: floor(clamp(height * 0.11, 6, 9)), align: center, color: muted, font: FONT)
+          text(sub2, width / 2 + sh, height * 0.74 + sh, size: floor(clamp(height * 0.11, 6, (tileWidth ?? 400) >= 600 ? 13 : 9)), align: center, color: muted, font: FONT)
         }
       }
     }
@@ -580,7 +583,7 @@ aa....a.a..a
 
   // The starred contacts: a handset on each calls it; one with several numbers unfolds them on a tap, each with
   // its own handset; a long press opens the contact.
-  component FavList() {
+  component FavList(inline = false) {
     Column {
       fill: true
       gap: 10
@@ -595,15 +598,17 @@ aa....a.a..a
         borderColor: INK
         Canvas { width: 18; height: 18; sprite(STAR, 0, 0, 2, palette: {a: yellow}) }
         Text { text: "FAVORITES"; font: FONT; fontSize: 12; color: foreground; weight: 1; maxLines: 1 }
-        Box {
-          width: 44
-          height: 44
-          align: center
-          onPress: down = "close"
-          onRelease: down = ""
-          onTap: { haptic("light"); favsOpen = false; openId = "" }
-          Bevel { tone: mix(background, foreground, 0.16); pushed: down == "close" }
-          Text { text: "X"; font: FONT; fontSize: 12; color: CREAM; align: center; fill: width; maxLines: 1 }
+        if !inline {
+          Box {
+            width: 44
+            height: 44
+            align: center
+            onPress: down = "close"
+            onRelease: down = ""
+            onTap: { haptic("light"); favsOpen = false; openId = "" }
+            Bevel { tone: mix(background, foreground, 0.16); pushed: down == "close" }
+            Text { text: "X"; font: FONT; fontSize: 12; color: CREAM; align: center; fill: width; maxLines: 1 }
+          }
         }
       }
       if !granted {
@@ -690,7 +695,8 @@ aa....a.a..a
         gap: 10
         Card {}
         Apps {}
-        Spacer { weight: 1 }
+        // A tablet has room for the starred contacts under the keys.
+        if (tileHeight ?? 400) >= 600 { FavList { inline: true; weight: 1 } } else { Spacer { weight: 1 } }
       }
       Column {
         weight: 1

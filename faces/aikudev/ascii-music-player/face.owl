@@ -1,7 +1,7 @@
 face "ASCII Music Player" {
   // Full-screen music player in clean adaptive ASCII art: live album thumbnail redrawn in full color ASCII, dynamic theme extracted from artwork, clean low-overhead background, live EQ, seek, volume and transport controls.
 
-  meta { owl: 23; description: "Full-screen full-color ASCII music player: live album art in ASCII, adaptive color palette from cover art, reactive EQ bars, tilt parallax, seek, volume & transport controls."; version: "1.1.1"; license: "MIT"; category: "media" }
+  meta { owl: 23; description: "Full-screen full-color ASCII music player: live album art in ASCII, adaptive color palette from cover art, reactive EQ bars, tilt parallax, seek, volume & transport controls."; version: "1.1.2"; license: "MIT"; category: "media" }
   requires { pacman: [] }
 
   // 16-level density-ordered ASCII ramp: . : - = + * 1 7 Z 3 5 A 0 # 8 @ (JetBrains Mono ExtraBold, 16 cells of 40x64)
@@ -25,7 +25,9 @@ face "ASCII Music Player" {
   // Sideways the record fills the left side and the console stands on the right.
   let wide = W > H
   let EX = wide ? 0.27 : 0.5
-  let EY = wide ? 0.5 : 0.345
+  let EY = wide ? 0.43 : 0.345
+  // The console is drawn larger on big screens.
+  let ck = clamp(min(W, H) / 600, 1, 1.35)
   let touchTop = wide ? 0 : round(H * 0.11)
   let touchH = wide ? H : round(H * 0.50)
 
@@ -77,7 +79,7 @@ face "ASCII Music Player" {
         ripple = 1
         haptic("light")
       }
-      let span = min(W, H) * 0.40
+      let span = (wide ? H * 0.9 : min(W, H * 0.62)) * 0.40
       tx = clamp((f.x - W * EX) / span, -1, 1)
       ty = clamp((f.y + touchTop - H * EY) / span, -1, 1)
     } else {
@@ -502,7 +504,8 @@ face "ASCII Music Player" {
         }
 
         half4 main(float2 p) {
-          float mdim = min(size.x, size.y);
+          // room for the bars under the cover, and the console under those
+          float mdim = size.x > size.y ? size.y * 0.9 : min(size.x, size.y * 0.62);
           float2 E = artAt * size;
           float halfBox = mdim * 0.42;
 
@@ -713,7 +716,7 @@ face "ASCII Music Player" {
           fill: height
           gap: 0
           Spacer { weight: 1 }
-          Console { }
+          Box { fill: width; align: center; Box { width: W * 0.46 / ck; scale: ck; Console { } } }
           Spacer { weight: 1 }
           Spacer { height: screenInset }
         }
@@ -729,8 +732,8 @@ face "ASCII Music Player" {
         Box { fill: width; height: touchH; onTouch: fingers = touches }
 
         Spacer { weight: 1 }
-        Console { }
-        Spacer { height: screenInset + 22 }
+        Box { fill: width; align: center; Box { width: W / ck; scale: ck; Console { } } }
+        Spacer { height: screenInset + 22 + 100 * (ck - 1) }
       }
     }
   }

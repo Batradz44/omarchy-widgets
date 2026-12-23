@@ -3,7 +3,7 @@ face "air raid alert" {
   meta {
     owl: 24
     description: "Air raid alerts by city across Ukraine: status, type and direction of the threat, a rough arrival time and the Air Force's summary. Data: siren.pp.ua, @kpszsu. In Russian"
-    version: "1.0.3"
+    version: "1.0.4"
     license: "MIT"
     category: "news"
   }
@@ -438,7 +438,12 @@ face "air raid alert" {
 
   // Адаптивная геометрия и FPS (экономия батареи)
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
-  let short = (tileHeight ?? 900) < 620
+  // На больших экранах всё рисуется крупнее в z раз: раскладка W на H
+  let z = clamp(min((tileWidth ?? 411) / (wide ? 1000 : 480), (tileHeight ?? 900) / (wide ? 700 : 860)), 1, 1.5)
+  let W = (tileWidth ?? 411) / z
+  let H = z > 1 ? ((tileHeight ?? 900) - 40) / z : tileHeight ?? 900
+  let short = H < 620
+  let mapH = short ? 175 : (wide ? clamp(H - 320, 246, 460) : 246)
   let cardBg = alpha(background, max(0.72, tileOpacity))
   let panelBg = alpha(surface, 0.72)
 
@@ -789,7 +794,7 @@ face "air raid alert" {
       }
 
       Box {
-        height: short ? 175 : (wide ? 280 : 246)
+        height: mapH
         fill: width
         radius: 12 * corners
         clip: true
@@ -800,8 +805,8 @@ face "air raid alert" {
         // В режиме "Украина" тап по карте выбирает ближайший город и открывает его карту
         onTap: {
           if mapMode == "ua" {
-            let cw = max(1, (wide ? (tileWidth ?? 360) / 2 : (tileWidth ?? 360)) - 52)
-            let ch = short ? 175 : (wide ? 280 : 246)
+            let cw = max(1, (wide ? W / 2 : W) - 52)
+            let ch = mapH
             let padX = 14
             let padY = 12
             let clickLon = 21.6 + clamp((x - padX) / max(1, cw - padX * 2), 0, 1) * 19.2
@@ -827,9 +832,11 @@ face "air raid alert" {
             let cx = width / 2
             let cy = height / 2
 
-            // Реальная тёмная карта выбранного города (Esri Dark Gray Canvas + слой подписей, 3x3 тайла)
-            for oy in [-1, 0, 1] {
-              for ox in [-1, 0, 1] {
+            // Реальная тёмная карта выбранного города (Esri Dark Gray Canvas + слой подписей, 3x3 тайла, на широкой карте больше)
+            let nx = ceil(width / (2 * mapTileDp) - 0.01)
+            let ny = ceil(height / (2 * mapTileDp) - 0.01)
+            for oy in range(ny * 2 + 1).map(i => i - ny) {
+              for ox in range(nx * 2 + 1).map(i => i - nx) {
                 let tx = cityTx0 + ox
                 let ty = cityTy0 + oy
                 let tileX = cx + (ox - cityOffX) * mapTileDp
@@ -837,8 +844,8 @@ face "air raid alert" {
                 image("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${int(cityZoom)}/${int(ty)}/${int(tx)}", tileX, tileY, mapTileDp + 0.8, mapTileDp + 0.8)
               }
             }
-            for oy in [-1, 0, 1] {
-              for ox in [-1, 0, 1] {
+            for oy in range(ny * 2 + 1).map(i => i - ny) {
+              for ox in range(nx * 2 + 1).map(i => i - nx) {
                 let tx = cityTx0 + ox
                 let ty = cityTy0 + oy
                 let tileX = cx + (ox - cityOffX) * mapTileDp
@@ -1456,50 +1463,60 @@ face "air raid alert" {
   Box {
     fill: true
 
-    if wide {
-      Row {
-        gap: 14
-        fill: true
-        padding: [16, 10]
-        Column {
-          gap: 10
-          weight: 1
-          fill: height
-          HeroCard { }
-          RadarCard { }
-          Spacer { height: screenInset }
-        }
-        Column {
-          gap: 10
-          weight: 1
-          fill: height
-          TabBar { }
-          if tab == "threats" {
-            ThreatsPanel { }
-          } else if tab == "eta" {
-            EtaPanel { }
-          } else {
-            RegionsPanel { }
+    Box {
+      fill: true
+      align: center
+      Box {
+        width: W
+        height: H
+        scale: z
+        if wide {
+          Row {
+            gap: 14
+            fill: true
+            padding: [16, 10]
+            Column {
+              gap: 10
+              weight: 1
+              fill: height
+              scroll: short
+              HeroCard { }
+              RadarCard { }
+              Spacer { height: screenInset / z }
+            }
+            Column {
+              gap: 10
+              weight: 1
+              fill: height
+              TabBar { }
+              if tab == "threats" {
+                ThreatsPanel { }
+              } else if tab == "eta" {
+                EtaPanel { }
+              } else {
+                RegionsPanel { }
+              }
+              Spacer { height: screenInset / z }
+            }
           }
-          Spacer { height: screenInset }
-        }
-      }
-    } else {
-      Column {
-        gap: 10
-        fill: true
-        padding: [14, 10]
-        HeroCard { }
-        RadarCard { }
-        TabBar { }
-        if tab == "threats" {
-          ThreatsPanel { }
-        } else if tab == "eta" {
-          EtaPanel { }
         } else {
-          RegionsPanel { }
+          Column {
+            gap: 10
+            fill: true
+            padding: [14, 10]
+            HeroCard { }
+            RadarCard { }
+            TabBar { }
+            if tab == "threats" {
+              ThreatsPanel { }
+            } else if tab == "eta" {
+              EtaPanel { }
+            } else {
+              RegionsPanel { }
+            }
+            Spacer { height: screenInset / z }
+          }
         }
-        Spacer { height: screenInset }
       }
     }
 

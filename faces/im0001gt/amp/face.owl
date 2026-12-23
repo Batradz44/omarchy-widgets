@@ -5,7 +5,7 @@ face "amp" {
   meta {
     owl: 19
     description: "A Winamp-style full-screen player: analyzer, 10-band EQ, and a playlist you can add, edit, save and load. Follows the Omarchy theme; plays cliamp or the phone."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -80,8 +80,13 @@ face "amp" {
   state sel = -1
   state addText = ""
 
-  let fold = (tileWidth ?? 0) >= 600
-  let short = (tileHeight ?? 900) < 560
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // On a foldable or a tablet it's drawn larger, z times: laid out in W by H and scaled up
+  let z = clamp(min((tileWidth ?? 411) / (wide ? 960 : 480), (tileHeight ?? 900) / (wide ? 700 : 860)), 1, 1.6)
+  let W = (tileWidth ?? 411) / z
+  let H = z > 1 ? ((tileHeight ?? 900) - 40) / z : tileHeight ?? 900
+  let fold = W >= 600
+  let short = H < 560
   let glass = alpha(background, tileOpacity)
   let line = alpha(border, 0.55)
   let paneR = 10 * corners
@@ -298,7 +303,7 @@ face "amp" {
       Row {
         height: 30
         align: center
-        gap: 6
+        gap: W < 360 ? 2 : 6
         padding: [8, 0]
         background: mix(background, accent, 0.22)
         Text { text: "AMP"; style: label; bold: true; letterSpacing: 1.2; color: foreground; maxLines: 1 }
@@ -856,57 +861,67 @@ face "amp" {
 
   Box {
     fill: true
-    if fold && !short {
-      Column {
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: z
+      Box {
         fill: true
-        gap: 10
-        padding: [14, 10, 14, 8]
-        Main { }
-        if showEq { Eq { } }
-        if showPl {
-          Box {
-            weight: 1
-            fill: width
-            Playlist { }
+        if fold && !short && !wide {
+          Column {
+            fill: true
+            gap: 10
+            padding: [14, 10, 14, 8]
+            Main { }
+            if showEq { Eq { } }
+            if showPl {
+              Box {
+                weight: 1
+                fill: width
+                Playlist { }
+              }
+            }
+            Spacer { height: screenInset / z }
+          }
+        } else if short || wide {
+          Row {
+            fill: true
+            gap: 10
+            padding: [12, 8, 12, 6]
+            Column {
+              weight: 1.1
+              fill: height
+              gap: 8
+              scroll: true
+              Main { }
+              if showEq { Eq { } }
+            }
+            if showPl {
+              Box {
+                weight: 1
+                fill: height
+                Playlist { }
+              }
+            }
+          }
+        } else {
+          Column {
+            fill: true
+            gap: 10
+            padding: [12, 10, 12, 8]
+            Main { }
+            if showEq { Eq { } }
+            if showPl {
+              Box {
+                weight: 1
+                fill: width
+                Playlist { }
+              }
+            }
+            Spacer { height: screenInset / z }
           }
         }
-        Spacer { height: screenInset }
-      }
-    } else if short {
-      Row {
-        fill: true
-        gap: 10
-        padding: [12, 8, 12, 6]
-        Column {
-          weight: 1.1
-          fill: height
-          gap: 8
-          Main { }
-          if showEq { Eq { } }
-        }
-        if showPl {
-          Box {
-            weight: 1
-            fill: height
-            Playlist { }
-          }
-        }
-      }
-    } else {
-      Column {
-        fill: true
-        gap: 10
-        padding: [12, 10, 12, 8]
-        Main { }
-        if showEq { Eq { } }
-        if showPl {
-          Box {
-            weight: 1
-            fill: width
-            Playlist { }
-          }
-        }
-        Spacer { height: screenInset }
       }
     }
   }

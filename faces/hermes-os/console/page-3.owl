@@ -58,7 +58,15 @@ face "console engineering" {
   let W = tileWidth ?? 412
   let H = tileHeight ?? 915
   let wide = W > H
-  let sw = wide ? 120 : 80
+  let tight = W < 370
+  let sw = wide ? 120 : tight ? 68 : 80
+  // Sideways on a small screen the page has two columns, not three.
+  let two = wide && W - screenLeft - screenRight < 800
+  // Too low for everything at once: the page scrolls, without the numbers.
+  let low = H - screenTop - screenInset < (two ? 560 : wide ? 395 : 800)
+  let narrow = tight || (wide && W < 1000)
+  // The words' scale: a little less on a narrow phone, more on a tablet.
+  let z = tight ? 0.9 : W >= 760 && H >= 700 ? (wide ? 1.25 : 1.4) : 1
   let bar = 18
   let R = 32
   let ri = 14
@@ -68,6 +76,8 @@ face "console engineering" {
   let botH = wide ? 52 : 64
   // The height of every sidebar key.
   let bh = wide ? clamp(floor((H - screenTop - 6 - topH - botH - screenInset - 10 * gp) / 8), 18, 44) : 44
+  // The tall ones at the foot, less tall where the screen is low.
+  let bh2 = clamp((H - screenTop - 6 - topH - botH - screenInset - 10 * gp - 4 * bh) / 3, 44, 2 * bh)
   let eX = sw + 52
 
   let yr = num(fmtTime(now, "yyyy"), 2026)
@@ -128,7 +138,7 @@ face "console engineering" {
           Text { text: code; font: antonio; fontSize: 14.5; fontWeight: 500; color: void; align: end }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, -7] }
+      Text { text: upper(name); font: antonio; fontSize: tight ? 22 : 28; fontWeight: 500; letterSpacing: 1; color: cA; maxLines: 1; offset: [0, tight ? -4 : -7] }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -189,7 +199,7 @@ face "console engineering" {
           }
         }
       }
-      Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] }
+      if !tight { Text { text: upper(name); font: antonio; fontSize: 17.5; fontWeight: 500; letterSpacing: 2; color: cB; maxLines: 1; offset: [0, 2] } }
       Row { gap: 0; Spacer { width: 6 }; Cap { w: bar; h: bar; c: cA; side: 1 } }
     }
   }
@@ -215,8 +225,8 @@ face "console engineering" {
         background: alpha(tint, gA); frost: fz
         padding: [6, 4, 6, 4]
         Spacer { weight: 1 }
-        Text { text: upper(label); font: antonio; fontSize: 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
-        Text { text: code; font: antonio; fontSize: 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: tight ? 14.5 : 16.5; fontWeight: 600; color: void; align: end; maxLines: 1 }
+        Text { text: code; font: antonio; fontSize: tight ? 11 : 12.5; fontWeight: 500; color: alpha(void, 0.7); align: end; maxLines: 1 }
       }
     }
   }
@@ -228,8 +238,8 @@ face "console engineering" {
       align: center
       fill: width
       Cap { w: 22; h: 14; c: tint; side: -1 }
-      Text { text: upper(t); font: antonio; fontSize: 19; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
-      Box { weight: 1; height: 14; background: alpha(tint, gA); frost: fz }
+      Text { text: upper(t); font: antonio; fontSize: 19 * z; fontWeight: 500; letterSpacing: 1; color: tint; maxLines: 1 }
+      Box { weight: 1; height: 14 * z; background: alpha(tint, gA); frost: fz }
       Cap { w: 14; h: 14; c: tint; side: 1 }
     }
   }
@@ -239,8 +249,8 @@ face "console engineering" {
     Row {
       gap: 8
       fill: width
-      Text { text: upper(k); font: antonio; fontSize: 14.5; color: txLabel; maxLines: 1; weight: 1 }
-      Text { text: upper(v); font: antonio; fontSize: 15.5; fontWeight: 500; color: vc; maxLines: 1 }
+      Text { text: upper(k); font: antonio; fontSize: 14.5 * z; color: txLabel; maxLines: 1; weight: 1 }
+      Text { text: upper(v); font: antonio; fontSize: 15.5 * z; fontWeight: 500; color: vc; maxLines: 1 }
     }
   }
 
@@ -253,12 +263,12 @@ face "console engineering" {
         fill: width
         align: bottom
         gap: 4
-        Text { text: upper(label); font: antonio; fontSize: 14.5; color: txLabel; weight: 1; maxLines: 1 }
-        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
+        Text { text: upper(label); font: antonio; fontSize: (tight ? 13 : 14.5) * z; color: txLabel; weight: 1; maxLines: 1 }
+        Text { text: pct == null ? "——" : "${round(pct)}%"; font: antonio; fontSize: 22 * z; fontWeight: 500; color: pct != null && pct >= 90 ? rose : tint; maxLines: 1 }
       }
       Canvas {
         fill: width
-        height: 10
+        height: 10 * z
         let n = 12
         let sg = (width - (n - 1) * 2) / n
         let lit = pct == null ? 0 : round(clamp(pct, 0, 100) / 100 * n)
@@ -266,7 +276,7 @@ face "console engineering" {
           rect(i * (sg + 2), 0, sg, height, fill: alpha(i < lit ? (pct >= 90 ? rose : tint) : off, gA))
         }
       }
-      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5; color: txNote; maxLines: 1 }
+      Text { text: upper(note ?? ""); font: antonio; fontSize: 12.5 * z; color: txNote; maxLines: 1 }
     }
   }
 
@@ -279,11 +289,11 @@ face "console engineering" {
       Column {
         weight: 1
         gap: 0
-        Text { text: "STARDATE"; font: antonio; fontSize: 14.5; letterSpacing: 2; color: txLabel }
-        Text { text: stardate; font: antonio; fontSize: 24; fontWeight: 500; color: gold }
-        Text { text: upper(fmtTime(now, "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
+        Text { text: "STARDATE"; font: antonio; fontSize: 14.5 * z; letterSpacing: 2; color: txLabel }
+        Text { text: stardate; font: antonio; fontSize: 24 * z; fontWeight: 500; color: gold; maxLines: 1 }
+        Text { text: upper(fmtTime(now, narrow ? "EEE d MMM" : "EEE d MMM yyyy")) + (bat.level == null ? "" : " · ${bat.level}%"); font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: bat.level != null && bat.level < 20 && bat.charging != true ? rose : lilac; maxLines: 1 }
       }
-      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: 60; fontWeight: 400; color: amber; maxLines: 1 }
+      Text { text: fmtTime(now, "HH:mm"); font: antonio; fontSize: (tight || two ? 50 : 60) * z; fontWeight: 400; color: amber; maxLines: 1 }
     }
   }
 
@@ -347,10 +357,10 @@ face "console engineering" {
           onTap: settings("battery")
           Column {
             gap: 0
-            width: bat.level == 100 ? 98 : 86
-            Text { text: "${bat.level ?? "…"}%"; font: antonio; fontSize: 40; fontWeight: 500; color: batTint; maxLines: 1 }
-            Text { text: (bat.charging ? "CHARGING" : "BATTERY") + (bat.health == null ? "" : " · " + upper(bat.health)); font: antonio; fontSize: 13.5; letterSpacing: 1; color: bat.charging ? sky : txLabel; maxLines: 1 }
-            Text { text: upper([bat.temp == null ? null : "${round(bat.temp)}°c", bat.voltage == null ? null : "${fixed(bat.voltage, 2)} v"].filter(x => x != null).join(" · ")); font: antonio; fontSize: 13.5; color: lilac; maxLines: 1 }
+            width: (bat.level == 100 ? 98 : 86) * z
+            Text { text: "${bat.level ?? "…"}%"; font: antonio; fontSize: 40 * z; fontWeight: 500; color: batTint; maxLines: 1 }
+            Text { text: (bat.charging ? "CHARGING" : "BATTERY") + (bat.health == null ? "" : " · " + upper(bat.health)); font: antonio; fontSize: 13.5 * z; letterSpacing: 1; color: bat.charging ? sky : txLabel; maxLines: 1 }
+            Text { text: upper([bat.temp == null ? null : "${round(bat.temp)}°c", bat.voltage == null ? null : "${fixed(bat.voltage, 2)} v"].filter(x => x != null).join(" · ")); font: antonio; fontSize: 13.5 * z; color: lilac; maxLines: 1 }
           }
         }
         Column {
@@ -386,7 +396,7 @@ face "console engineering" {
             for h, c in [{v: downH, t: sky}, {v: upH, t: peach}] {
               Canvas {
                 weight: 1
-                height: 14
+                height: 14 * z
                 let k = len(h.v)
                 let top = max(last(sort(h.v)) ?? 1, 1)
                 let bw = width / 14
@@ -408,12 +418,12 @@ face "console engineering" {
             Row {
               fill: width
               gap: 8
-              Text { text: "SIGNAL"; font: antonio; fontSize: 14.5; color: txLabel; weight: 1 }
+              Text { text: "SIGNAL"; font: antonio; fontSize: 14.5 * z; color: txLabel; weight: 1 }
               Canvas {
-                width: 40
-                height: 16
+                width: 40 * z
+                height: 16 * z
                 for i in range(4) {
-                  rect(i * 10, 16 - (i + 1) * 4, 7, (i + 1) * 4, fill: alpha(sim.signal != null && i < sim.signal ? gold : off, gA))
+                  rect(i * 10 * z, (16 - (i + 1) * 4) * z, 7 * z, (i + 1) * 4 * z, fill: alpha(sim.signal != null && i < sim.signal ? gold : off, gA))
                 }
               }
             }
@@ -427,12 +437,12 @@ face "console engineering" {
   component Toggle(label, on, tint) {
     Box {
       fill: width
-      height: 34
-      radius: 17
+      height: 34 * z
+      radius: 17 * z
       background: alpha(on ? tint : off, gA); frost: fz
       align: end
-      padding: [14, 0]
-      Text { text: upper(label) + (on ? " · ON" : " · OFF"); font: antonio; fontSize: 16.5; fontWeight: 600; letterSpacing: 1; color: on ? void : tint; maxLines: 1; align: end }
+      padding: [narrow ? 10 : 14, 0]
+      Text { text: upper(label) + (on ? " · ON" : " · OFF"); font: antonio; fontSize: 16.5 * z; fontWeight: 600; letterSpacing: 1; color: on ? void : tint; maxLines: 1; align: end }
     }
   }
 
@@ -465,31 +475,31 @@ face "console engineering" {
       Row {
         fill: width
         gap: 8
-        Text { text: vol.muted ? "MUTED" : "VOLUME ${volLv}%"; font: antonio; fontSize: 15.5; fontWeight: 500; color: amber; weight: 1 }
-        Text { text: upper(vol.output.name ?? vol.output.type ?? ""); font: antonio; fontSize: 13.5; color: txNote; maxLines: 1 }
+        Text { text: vol.muted ? "MUTED" : "VOLUME ${volLv}%"; font: antonio; fontSize: 15.5 * z; fontWeight: 500; color: amber; weight: 1 }
+        Text { text: upper(vol.output.name ?? vol.output.type ?? ""); font: antonio; fontSize: 13.5 * z; color: txNote; maxLines: 1 }
         Box {
-          width: 64
-          height: 22
-          radius: 11
+          width: 64 * z
+          height: 22 * z
+          radius: 11 * z
           background: alpha(vol.muted == true ? rose : off, gA); frost: fz
           align: center
           onTap: { haptic(); volume("toggle") }
-          Text { text: vol.muted == true ? "UNMUTE" : "MUTE"; font: antonio; fontSize: 14.5; fontWeight: 600; letterSpacing: 1; color: vol.muted == true ? void : rose; align: center }
+          Text { text: vol.muted == true ? "UNMUTE" : "MUTE"; font: antonio; fontSize: 14.5 * z; fontWeight: 600; letterSpacing: 1; color: vol.muted == true ? void : rose; align: center }
         }
       }
       Row {
         fill: width
-        height: 28
+        height: 28 * z
         gap: 3
         align: bottom
         for i in range(10) {
           Box {
             weight: 1
-            height: 28
+            height: 28 * z
             align: bottom
             onTap: volume((i + 1) * 10)
             ripple: false
-            Box { fill: width; height: 5 + i * 2.5; radius: 3; background: alpha(!vol.muted && volLv > i * 10 ? lilac : off, gA); frost: fz }
+            Box { fill: width; height: (5 + i * 2.5) * z; radius: 3; background: alpha(!vol.muted && volLv > i * 10 ? lilac : off, gA); frost: fz }
           }
         }
       }
@@ -502,8 +512,8 @@ face "console engineering" {
       gap: 4
       fill: width
       Head { t: "vessel"; tint: tan }
-      Text { text: dev == null ? "…" : upper("${dev.maker} ${dev.model}"); font: antonio; fontSize: 21; fontWeight: 500; color: amber; maxLines: 1 }
-      Text { text: upper([dev.android == null ? null : "android ${dev.android}", sys.kernel == null ? null : "linux ${first(split(sys.kernel, "-"))}", sys.launcher == null ? null : "omalauncher ${sys.launcher}"].filter(x => x != null).join(" · ")); font: antonio; fontSize: 13.5; color: txLabel; maxLines: 1 }
+      Text { text: dev == null ? "…" : upper("${dev.maker} ${dev.model}"); font: antonio; fontSize: 21 * z; fontWeight: 500; color: amber; maxLines: 1 }
+      Text { text: upper([dev.android == null ? null : "android ${dev.android}", sys.kernel == null ? null : "linux ${first(split(sys.kernel, "-"))}", sys.launcher == null ? null : "omalauncher ${sys.launcher}"].filter(x => x != null).join(" · ")); font: antonio; fontSize: 13.5 * z; color: txLabel; maxLines: 1 }
     }
   }
 
@@ -515,31 +525,44 @@ face "console engineering" {
         Column {
           weight: 1
           fill: height
-          scroll: true
+          scroll: low
           gap: 8
           Clock { }
           Power { }
+          if two {
+            Vessel { }
+          }
+          if !low { Cascade { salt: 7; weight: 1; fill: width } }
         }
         Column {
           weight: 1
           fill: height
+          scroll: low
           gap: 8
           Net { }
           Vessel { }
-          Cascade { salt: 5; weight: 1; fill: width }
+          if two {
+            Systems { }
+            Volume { }
+          }
+          if !low { Cascade { salt: 5; weight: 1; fill: width } }
         }
-        Column {
-          weight: 1
-          fill: height
-          gap: 8
-          Systems { }
-          Volume { }
-          Cascade { salt: 6; weight: 1; fill: width }
+        if !two {
+          Column {
+            weight: 1
+            fill: height
+            scroll: low
+            gap: 8
+            Systems { }
+            Volume { }
+            if !low { Cascade { salt: 6; weight: 1; fill: width } }
+          }
         }
       }
     } else {
       Column {
         fill: true
+        scroll: low
         gap: 10
         Clock { }
         Power { }
@@ -547,7 +570,7 @@ face "console engineering" {
         Systems { }
         Volume { }
         Vessel { }
-        Cascade { salt: 5; weight: 1; fill: width }
+        if !low { Cascade { salt: 5; weight: 1; fill: width } }
       }
     }
   }
@@ -574,9 +597,9 @@ face "console engineering" {
         Box { onTap: { haptic(); launcher("settings") }; Side { label: "launcher"; code: "03-01"; tint: violet; h: bh } }
         Box { onTap: { haptic(); settings("location") }; Side { label: "location"; code: modes.location == true ? "03-02 · ON" : "03-02 · OFF"; tint: modes.location == true ? tan : violet; h: bh } }
         Box { onTap: { haptic(); settings("airplane") }; Side { label: "airplane"; code: modes.airplane == true ? "03-03 · ON" : "03-03 · OFF"; tint: modes.airplane == true ? rose : violet; h: bh } }
-        Box { onTap: { haptic(); settings("internet") }; Side { label: "network"; code: "03-04"; tint: sky; h: 2 * bh } }
-        Box { onTap: { haptic(); settings("volume") }; Side { label: "volume"; code: "03-05 · ${volLv}%"; tint: periw; h: 2 * bh } }
-        Box { onTap: { haptic(); settings("battery") }; Side { label: "power"; code: "03-06 · ${level}%"; tint: batTint; h: 2 * bh } }
+        Box { onTap: { haptic(); settings("internet") }; Side { label: "network"; code: "03-04"; tint: sky; h: bh2 } }
+        Box { onTap: { haptic(); settings("volume") }; Side { label: "volume"; code: "03-05 · ${volLv}%"; tint: periw; h: bh2 } }
+        Box { onTap: { haptic(); settings("battery") }; Side { label: "power"; code: "03-06 · ${level}%"; tint: batTint; h: bh2 } }
         Column { width: sw; weight: 1; background: alpha(amber, gA); frost: fz }
         Box { width: sw; height: bh; background: alpha(violet, gA); frost: fz; onTap: { haptic(); androidApp("com.google.android.dialer") } }
       }

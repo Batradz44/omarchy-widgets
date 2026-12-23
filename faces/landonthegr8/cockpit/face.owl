@@ -4,7 +4,7 @@ face "cockpit" {
   meta {
     owl: 13
     description: "A Linux cockpit: CPU load and the live clock of every core, memory and swap, storage, network throughput and the top processes, with a tap into btop"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "system"
   }
@@ -21,7 +21,7 @@ face "cockpit" {
   source fmax = cmd("paste -d' ' /sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq") every 30m
   source mem = cmd("awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} /^SwapTotal:/{s=$2} /^SwapFree:/{f=$2} END{print t*1024, (t-a)*1024, s*1024, (s-f)*1024}' /proc/meminfo") every 5s
   source disk = cmd("df -B1 --output=used,avail,pcent / | tail -1") every 2m
-  source top = cmd("ps -eo pcpu=,rss=,comm= --sort=-pcpu | head -6") every 10s
+  source top = cmd("ps -eo pcpu=,rss=,comm= --sort=-pcpu | head -13") every 10s
   source si = cmd('printf "%s %s %s" "$(cut -d. -f1 /proc/uptime)" "$(pacman -Q | wc -l)" "$(pacman -Qu | wc -l)"') every 2m
 
   // The phone's own side: the chip, the battery's temperature, and the bytes in and out.
@@ -71,9 +71,13 @@ face "cockpit" {
   let downHist = history(down, 40)
   let upHist = history(up, 40)
 
+  // A tablet has height to spare: taller graphs, more processes.
+  let tall = min(tileWidth ?? 0, tileHeight ?? 0) >= 700
+
   let procs = lines(top ?? "")
     .map(l => { cpu: num(words(l)[0]), mem: num(words(l)[1]) * 1024, name: words(l)[2] })
     .filter(p => p.name != null)
+    .take(tall ? 12 : 6)
 
   let upSecs = num(words(si)[0])
   let pkgs = num(words(si)[1])
@@ -151,7 +155,7 @@ face "cockpit" {
           animate color: tween(400ms, "ease")
         }
       }
-      Sparkline { values: loadHist; min: 0; max: 100; color: loadTint; area: true; fill: width; height: 56 }
+      Sparkline { values: loadHist; min: 0; max: 100; color: loadTint; area: true; fill: width; height: tall ? 130 : 56 }
       if coreCount > 0 {
         Canvas {
           height: 78
@@ -204,7 +208,7 @@ face "cockpit" {
         Text { text: memPct == null ? "" : "${round(memPct)}%"; style: small; color: (memPct ?? 0) > 85 ? red : foreground; width: 44; align: end; maxLines: 1 }
       }
       Progress { value: memPct; color: (memPct ?? 0) > 85 ? red : accent; track: alpha(foreground, 0.12); height: 8; fill: width; animate value: spring() }
-      Sparkline { values: memHist; min: 0; max: 100; color: accent; area: true; fill: width; height: 40 }
+      Sparkline { values: memHist; min: 0; max: 100; color: accent; area: true; fill: width; height: tall ? 80 : 40 }
       Row {
         align: center
         gap: 8
@@ -235,8 +239,8 @@ face "cockpit" {
       }
       Row {
         gap: 10
-        Sparkline { values: downHist; min: 0; color: green; area: true; weight: 1; height: 44 }
-        Sparkline { values: upHist; min: 0; color: blue; area: true; weight: 1; height: 44 }
+        Sparkline { values: downHist; min: 0; color: green; area: true; weight: 1; height: tall ? 80 : 44 }
+        Sparkline { values: upHist; min: 0; color: blue; area: true; weight: 1; height: tall ? 80 : 44 }
       }
     }
   }
@@ -381,6 +385,7 @@ face "cockpit" {
           fill: height
           Header { }
           Cpu { }
+          if tall { Memory { } }
           Spacer { weight: 1 }
           Facts { }
           Footer { }
@@ -391,7 +396,7 @@ face "cockpit" {
           weight: 1
           fill: height
           scroll: true
-          Memory { }
+          if !tall { Memory { } }
           Network { }
           Storage { }
           Processes { }

@@ -117,9 +117,17 @@ face "the guide who" {
   let tabs = [{t: "WHERE", c: amber, k: 0.3}, {t: "WHEN", c: violet, k: 0.3}, {t: "WHO", c: aqua, k: 0.5}, {t: "WHAT", c: leaf, k: 0.3}]
   let barColors = [violet, aqua, leaf, amber, crimson, plum, cobalt, indigo]
 
-  let W = tileWidth ?? 420
-  let H = tileHeight ?? 933
-  let wide = W > H
+  // On a foldable or a tablet the whole page is drawn larger, z times: it's laid out in W by H and scaled up.
+  let wide = (tileWidth ?? 420) > (tileHeight ?? 933)
+  let z = clamp(min((tileWidth ?? 420) / (wide ? 853 : 480), (tileHeight ?? 933) / (wide ? 440 : 760)), 1, 1.8)
+  let W = (tileWidth ?? 420) / z
+  let H = (tileHeight ?? 933) / z
+  let inT = screenTop / z
+  let inL = screenLeft / z
+  let inR = screenRight / z
+  let inB = screenInset / z
+  let slim = W < 380
+  let low = H < 740
   let beat = floor(tick / 2)
   // Menu bars' height, and the room the knob takes.
   let bh = 30
@@ -186,7 +194,7 @@ face "the guide who" {
       fill: width
       gap: 0
       background: band
-      Spacer { height: screenTop + 8 }
+      Spacer { height: inT + 8 }
       Row {
         fill: width
         height: 28
@@ -220,11 +228,12 @@ face "the guide who" {
         }
         Spacer { weight: 1 }
         Text {
-          text: (bat.level == null ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
+          visible: W - len(q) * 8.6 > 246
+          text: (bat.level == null || W - len(q) * 8.6 < (bat.charging ? 300 : 280) ? "" : "${bat.level}%" + (bat.charging ? " +" : "") + "   ") + fmtTime(now, "HH:mm")
           font: cabin; fontSize: 13.5; fontWeight: 600; letterSpacing: 1
           color: bat.level != null && bat.level < 20 && !bat.charging ? crimson : mix(band, ink, 0.55)
           maxLines: 1
-          padding: [0, 0, 16 + screenRight, 0]
+          padding: [0, 0, 16 + inR, 0]
         }
       }
       Spacer { height: 10 }
@@ -238,7 +247,7 @@ face "the guide who" {
       height: tabsH
       gap: 5
       align: center
-      padding: [8 + screenLeft, 6, 8 + screenRight, 8]
+      padding: [8 + inL, 6, 8 + inR, 8]
       for tb, i in tabs {
         Box {
           weight: i == here ? 1.45 : 1
@@ -247,11 +256,11 @@ face "the guide who" {
           background: tb.c
           align: end
           Row {
-            gap: 4
+            gap: slim ? 3 : 4
             align: center
-            Text { text: tb.t; font: cabin; fontSize: 13; fontWeight: i == here ? 700 : 500; letterSpacing: 0.5; color: i == here ? cream : label; maxLines: 1 }
+            Text { text: tb.t; font: cabin; fontSize: slim ? 11 : 13; fontWeight: i == here ? 700 : 500; letterSpacing: slim ? 0 : 0.5; color: i == here ? cream : label; maxLines: 1 }
             // This page's knob beats, slowly.
-            Box { size: 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
+            Box { size: slim ? 20 : 28; radius: 14; background: mix(tb.c, ink, tb.k); scale: i == here && tick % 2 == 0 ? 0.78 : 1; animate scale: tween(900ms, "ease") }
           }
         }
       }
@@ -294,7 +303,7 @@ face "the guide who" {
 
   // ---- this page ----
   let agents = ag.installed ?? []
-  let barW = min(W * 0.82, 380)
+  let barW = min(W * (wide ? 0.42 : 0.82), 380)
 
   let sess = (cs ?? []).sortBy(s => s.status == "idle" ? 1 : 0)
   let busy = len(sess.filter(s => s.status != "idle"))
@@ -360,7 +369,7 @@ face "the guide who" {
     id: x.id,
     last: num(x.mtime, 0)
   })).sortBy(r => -r.last)
-  let strips = (running + resumable).take(wide ? 2 : 4)
+  let strips = (running + resumable).take(wide ? (H < 380 ? 1 : H < 480 ? 2 : 4) : low ? 1 : 4)
   let working = busy > 0 || xRunning > 0
 
   // A limit: its name and what's used over a track; in the track a bar runs in from the left edge as far as it's used,
@@ -376,7 +385,7 @@ face "the guide who" {
         fill: width
         gap: 8
         align: bottom
-        padding: [22 + screenLeft, 0, 22 + screenRight, 0]
+        padding: [22 + inL, 0, 22 + inR, 0]
         Text { text: name; font: cabin; fontSize: 13; fontWeight: 700; letterSpacing: 2; color: cream; maxLines: 1 }
         Text { text: note ?? ""; font: cabin; fontSize: 11.5; fontWeight: 500; letterSpacing: 1; color: alpha(cream, 0.7); maxLines: 1; weight: 1; align: end }
         Text { text: pct == null ? "—" : "${round(pct)}%"; font: cabin; fontSize: 17; fontWeight: 700; color: p >= 90 ? label : cream; maxLines: 1 }
@@ -456,7 +465,7 @@ face "the guide who" {
       fill: width
       gap: 10
       align: bottom
-      padding: [22 + screenLeft, 0, 14 + screenRight, 0]
+      padding: [22 + inL, 0, 14 + inR, 0]
       Box {
         weight: 1
         onTap: { haptic(); launcher("agents") }
@@ -465,7 +474,7 @@ face "the guide who" {
           gap: 0
           Caption { t: "AT WORK" }
           Text { text: !linux ? "—" : cs == null ? "…" : str(len(sess) + xRunning); font: cabin; fontSize: 64; fontWeight: 500; letterSpacing: -1; color: cream; maxLines: 1 }
-          Text { text: len(sess) + xRunning == 1 ? "AGENT RUNNING" : "AGENTS RUNNING"; font: cabin; fontSize: 13; fontWeight: 600; letterSpacing: 1.5; color: label; maxLines: 1 }
+          Text { text: len(sess) + xRunning == 1 ? "AGENT RUNNING" : "AGENTS RUNNING"; font: cabin; fontSize: 13; fontWeight: 600; letterSpacing: slim || wide && W < 700 ? 0.3 : 1.5; color: label; maxLines: 1 }
           Text {
             text: !linux ? "LINUX IS OFFLINE" : working ? "${busy + (xRunning > 0 ? 1 : 0)} THINKING · ${len(sess)} CLAUDE · ${xRunning} CODEX" : "ALL QUIET · ${len(agents)} INSTALLED"
             font: cabin; fontSize: 11.5; fontWeight: 500; letterSpacing: 1; color: alpha(cream, 0.75); maxLines: 1
@@ -483,7 +492,7 @@ face "the guide who" {
       Box {
         fill: width
         onTap: { haptic(); androidApp("com.anthropic.claude") }
-        Caption { t: "CLAUDE CODE" + (planName == null ? "" : " · " + planName); note: !linux ? "" : len(sess) == 0 ? "NO SESSIONS RUNNING" : "${len(sess)} RUNNING · ${busy} BUSY"; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+        Caption { t: "CLAUDE CODE" + (planName == null ? "" : " · " + planName); note: !linux ? "" : len(sess) == 0 ? "NO SESSIONS RUNNING" : "${len(sess)} RUNNING · ${busy} BUSY"; padding: [22 + inL, 0, 22 + inR, 0] }
       }
       if hasFive {
         Meter { name: "5 HOURS"; pct: fivePct; note: fiveAt == null ? "" : "RESETS IN " + (fiveIn >= 60 ? "${floor(fiveIn / 60)}H ${fiveIn % 60}M" : "${fiveIn}M"); tint: violet }
@@ -504,7 +513,7 @@ face "the guide who" {
         // The ChatGPT app, where Codex lives on the phone; held, the usage page.
         onTap: { haptic(); androidApp("com.openai.chatgpt") }
         onLongPress: url("https://chatgpt.com/codex/settings/usage")
-        Caption { t: "CODEX" + (gptErr == null && gu.plan_type != null ? " · ${upper(gu.plan_type)}" : ""); note: gptErr ?? ""; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+        Caption { t: "CODEX" + (gptErr == null && gu.plan_type != null ? " · ${upper(gu.plan_type)}" : ""); note: gptErr ?? ""; padding: [22 + inL, 0, 22 + inR, 0] }
       }
       Meter { name: gpt5Name; pct: gpt5.used_percent; note: gpt5Reset == null ? "" : gpt5Reset - now < 86400 ? "RESETS IN " + (gpt5In >= 60 ? "${floor(gpt5In / 60)}H ${gpt5In % 60}M" : "${gpt5In}M") : "RESETS " + upper(fmtTime(gpt5Reset, "EEE d MMM")); tint: leaf }
       // A free plan has one limit only.
@@ -556,7 +565,7 @@ face "the guide who" {
   let p = bh + 3
   let pe = bh + 4
   let shortW = min(W * 0.36, 160)
-  let connEnd = W - 20 - screenRight
+  let connEnd = W - 20 - inR
   let subW = min(connEnd - shortW - 34, 230)
   let listH = (nRows - 1) * p + rh
 
@@ -565,7 +574,7 @@ face "the guide who" {
     Box {
       fill: true
       align: bottomStart
-      padding: [0, 0, 0, tabsH + screenInset + 6]
+      padding: [0, 0, 0, tabsH + inB + 6]
       // While a bar is open, the page behind it fades back under a veil of its own colour, so the menu stands clear
       // of what it covers, and a tap anywhere else closes it.
       Box { fill: true; background: alpha(teal, 0.7); opacity: openI >= 0 ? 1 : 0; animate opacity: tween(300ms, "ease") }
@@ -704,47 +713,53 @@ face "the guide who" {
     Column {
       fill: width
       gap: 4
-      Caption { t: "SESSIONS"; note: xRunning > 0 ? "CODEX RUNNING" : ""; padding: [22 + screenLeft, 0, 22 + screenRight, 0] }
+      Caption { t: "SESSIONS"; note: xRunning > 0 ? "CODEX RUNNING" : ""; padding: [22 + inL, 0, 22 + inR, 0] }
       Spacer { height: listH }
     }
   }
 
   Box {
     fill: true
+    align: center
     // Not clipped: the bars that run off the screen's edge reach onto the page beside, so the pages join up as they
     // slide. What's parked off the side while a menu is closed is see-through instead, so it never shows there.
     Paper { base: teal }
-    Column {
-      fill: true
-      gap: 0
-      Band { q: "WHO'S WORKING ?" }
-      if wide {
-        Row {
-          weight: 1
-          fill: width
-          gap: 0
-          Column { weight: 1; fill: height; gap: 0; padding: [0, 10, 0, 0]; Crew { }; Spacer { weight: 1 }; Sessions { } }
-          Column { weight: 1; fill: height; gap: 14; padding: [0, 10, 0, 0]; ClaudeBlock { }; CodexBlock { }; Spacer { weight: 1 } }
+    Box {
+      width: W
+      height: H
+      scale: z
+      Column {
+        fill: true
+        gap: 0
+        Band { q: "WHO'S WORKING ?" }
+        if wide {
+          Row {
+            weight: 1
+            fill: width
+            gap: 0
+            Column { weight: 1; fill: height; gap: 0; padding: [0, 10, 0, 0]; Crew { }; Spacer { weight: 1 }; Sessions { } }
+            Column { weight: 1; fill: height; gap: 14; padding: [0, 10, 0, 0]; ClaudeBlock { }; CodexBlock { }; Spacer { weight: 1 } }
+          }
+        } else {
+          Column {
+            weight: 1
+            fill: width
+            gap: 0
+            padding: [0, 12, 0, 0]
+            Crew { }
+            Spacer { weight: 1 }
+            ClaudeBlock { }
+            Spacer { weight: 1 }
+            CodexBlock { }
+            Spacer { weight: 1 }
+            Sessions { }
+          }
         }
-      } else {
-        Column {
-          weight: 1
-          fill: width
-          gap: 0
-          padding: [0, 12, 0, 0]
-          Crew { }
-          Spacer { weight: 1 }
-          ClaudeBlock { }
-          Spacer { weight: 1 }
-          CodexBlock { }
-          Spacer { weight: 1 }
-          Sessions { }
-        }
+        Spacer { height: 6 }
+        Tabs { here: 2 }
+        Spacer { height: inB }
       }
-      Spacer { height: 6 }
-      Tabs { here: 2 }
-      Spacer { height: screenInset }
+      Index { }
     }
-    Index { }
   }
 }

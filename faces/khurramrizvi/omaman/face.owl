@@ -2,7 +2,7 @@ face "omaman" {
   meta {
     owl: 23
     description: "Retro cyber-arcade face with pixel clock, live system dashboard, app launcher, and playable Omaman maze mini-game with original pixel-art characters"
-    version: "1.2"
+    version: "1.2.1"
     license: "MIT"
     category: "fun"
   }
@@ -85,7 +85,7 @@ face "omaman" {
   let topApps = (apps ?? [])
     .filter(a => !a.system || a.score > 0)
     .sortBy(a => -a.score)
-    .take(wide ? 6 : 8)
+    .take(wide ? 3 * clamp(floor(((tileHeight ?? 400) - 205) / 66), 2, 8) : 8)
 
   // 15x13 original cyber-maze (no dead ends, dual warp portals on rows 3 & 9, core chamber on row 6)
   let MW = 15

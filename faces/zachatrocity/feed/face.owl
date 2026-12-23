@@ -1,6 +1,6 @@
 face "Feed" {
   page: 0
-  meta { owl: 13; description: "A tailored news and developer feed with live NFL and NCAA football scores, Google News, Hacker News and rising GitHub repositories"; version: "1.0"; license: "MIT"; category: "news" }
+  meta { owl: 13; description: "A tailored news and developer feed with live NFL and NCAA football scores, Google News, Hacker News and rising GitHub repositories"; version: "1.0.1"; license: "MIT"; category: "news" }
   requires { pacman: ["python"] }
 
   statusBar: true
@@ -75,6 +75,9 @@ face "Feed" {
     }
   }
 
+  // Stories stand two in a row on a wide screen, cards of one height.
+  let per = (tileWidth ?? 400) >= 600 ? 2 : 1
+
   component Story(title, source, meta, link, image = null, tint = accent) {
     Column {
       gap: 5
@@ -96,7 +99,7 @@ face "Feed" {
             Text { text: source; style: label; color: tint; weight: 1; maxLines: 1 }
             Text { text: meta; style: label; color: muted; maxLines: 1; align: end }
           }
-          Text { text: title; style: body; maxLines: 2 }
+          Text { text: title; style: body; maxLines: 2; minLines: per }
         }
       }
     }
@@ -173,13 +176,23 @@ face "Feed" {
       if len(newsItems) == 0 {
         Text { text: "Google News is loading or unavailable"; style: small; color: muted }
       } else {
-        for item in newsItems key item.id {
-          Story {
-            title: item.title
-            source: item.source ?? "Google News"
-            meta: fmtAgo(parseTime(item.published), now)
-            link: item.url
-            tint: cyan
+        for pair in chunk(newsItems, per) key pair[0].id {
+          Row {
+            gap: 12
+            align: top
+            for item in pair key item.id {
+              Column {
+                weight: 1
+                Story {
+                  title: item.title
+                  source: item.source ?? "Google News"
+                  meta: fmtAgo(parseTime(item.published), now)
+                  link: item.url
+                  tint: cyan
+                }
+              }
+            }
+            if len(pair) < per { Spacer { weight: 1 } }
           }
         }
       }
@@ -188,13 +201,23 @@ face "Feed" {
       if len(hnItems) == 0 {
         Text { text: "Hacker News is loading or unavailable"; style: small; color: muted }
       } else {
-        for item in hnItems key item.objectID {
-          Story {
-            title: item.title
-            source: "HN · ${item.points ?? 0} pts"
-            meta: "${item.num_comments ?? 0} comments"
-            link: item.url ?? "https://news.ycombinator.com/item?id=${item.objectID}"
-            tint: orange
+        for pair in chunk(hnItems, per) key pair[0].objectID {
+          Row {
+            gap: 12
+            align: top
+            for item in pair key item.objectID {
+              Column {
+                weight: 1
+                Story {
+                  title: item.title
+                  source: "HN · ${item.points ?? 0} pts"
+                  meta: "${item.num_comments ?? 0} comments"
+                  link: item.url ?? "https://news.ycombinator.com/item?id=${item.objectID}"
+                  tint: orange
+                }
+              }
+            }
+            if len(pair) < per { Spacer { weight: 1 } }
           }
         }
       }
@@ -207,14 +230,24 @@ face "Feed" {
       if len(repoItems) == 0 {
         Text { text: "GitHub repositories are loading or unavailable"; style: small; color: muted }
       } else {
-        for repo in repoItems key repo.id {
-          Story {
-            title: repo.full_name
-            source: "★ ${fmtNum(repo.stargazers_count ?? 0)} · ${repo.language ?? "code"}"
-            meta: "${repo.forks_count ?? 0} forks"
-            link: repo.html_url
-            image: repo.owner.avatar_url
-            tint: magenta
+        for pair in chunk(repoItems, per) key pair[0].id {
+          Row {
+            gap: 12
+            align: top
+            for repo in pair key repo.id {
+              Column {
+                weight: 1
+                Story {
+                  title: repo.full_name
+                  source: "★ ${fmtNum(repo.stargazers_count ?? 0)} · ${repo.language ?? "code"}"
+                  meta: "${repo.forks_count ?? 0} forks"
+                  link: repo.html_url
+                  image: repo.owner.avatar_url
+                  tint: magenta
+                }
+              }
+            }
+            if len(pair) < per { Spacer { weight: 1 } }
           }
         }
       }

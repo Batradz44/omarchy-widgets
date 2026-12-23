@@ -12,7 +12,7 @@ face "t9" {
   meta {
     owl: 24
     description: "A classic candybar on a modern phone: raised rubber keys, a colour screen in your theme with film grain. T9 spells apps and dials; Menu opens your apps, calendar, agents, tasks, inbox and Snake"
-    version: "3.2"
+    version: "3.2.1"
     license: "MIT"
     category: "productivity"
   }
@@ -254,13 +254,15 @@ face "t9" {
   // apart, every key on its column's centre line (soft key, call or end, then the keypad); keys 22.5% wide and 84% of
   // a row tall (about 1.55 to 1), corners 30% of their height; rows 16.8% apart; the nav ring a square 24% wide in
   // the middle column. SC scales all of it; 1 is the video's size, which the keys look right at ----
-  let PW = wide ? min(W * 0.42, 380) : W - num(screenLeft, 0) - num(screenRight, 0)
+  // On a foldable or a tablet the phone keeps a phone's shape, in the middle, so the LCD isn't squeezed by its keys.
+  let PW = wide ? min(W * 0.42, max(380, H * 0.62)) : min(W - num(screenLeft, 0) - num(screenRight, 0), H * 0.58)
+  let sideM = (W - num(screenLeft, 0) - num(screenRight, 0) - PW) / 2
   let SC = 1
   let colP = PW * 0.3 * SC
   let kpPad = (PW - 3 * colP) / 2
   // Tightened from the video's 16.8% rows so the LCD runs further down: rows 14.8% apart, keys 86% of a row.
   let keyW = PW * 0.215 * SC
-  let rowP = min(PW * 0.148 * SC, (H - 230) / 4.4)
+  let rowP = min(PW * (H < 640 && !wide ? 0.125 : 0.148) * SC, (H - 230) / 4.4)
   let keyH = min(PW * 0.14 * SC, rowP * 0.86)
   let kh = rowP
   let navH = clamp(PW * 0.275 * SC, 90, 132)
@@ -276,7 +278,7 @@ face "t9" {
   let gRows = H > 800 ? 6 : 5
   // The LCD's width in dp.
   let lcdM = wide ? 14 : PW * 0.03
-  let lcdW = wide ? W - 48 - num(screenLeft, 0) - num(screenRight, 0) - min(W * 0.42, 380) : PW - 2 * lcdM
+  let lcdW = wide ? W - 48 - num(screenLeft, 0) - num(screenRight, 0) - PW : PW - 2 * lcdM
   let digitFs = clamp(PW * 0.047 * SC, 15, 22)
   let artS = clamp(min(lcdW - 32, H * 0.2), 96, 200)
 
@@ -2848,7 +2850,7 @@ face "t9" {
         Lcd { weight: 1; fill: width }
       }
       Column {
-        width: min(W * 0.42, 380)
+        width: PW
         fill: height
         gap: 12
         Spacer { weight: 1 }
@@ -2862,7 +2864,7 @@ face "t9" {
       Column {
         fill: true
         gap: 0
-        padding: [screenLeft, max(num(screenTop, 0) - 6, 0), screenRight, 0]
+        padding: [num(screenLeft, 0) + sideM, max(num(screenTop, 0) - 6, 0), num(screenRight, 0) + sideM, 0]
         // The logo just under the camera's cutout, with clear room between it and the LCD.
         Box { fill: width; height: 28; align: center; Brand { } }
         Spacer { height: 16 }

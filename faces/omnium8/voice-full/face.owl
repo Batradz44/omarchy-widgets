@@ -2,7 +2,7 @@ face "voice full" {
   // A whole home page to talk to the default agent: tap anywhere and the launcher's own
   // voice screen opens, already listening (it listens as soon as it opens).
 
-  meta { owl: 13; description: "A whole home page to talk to your agent: tap anywhere to open the built-in voice screen"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 13; description: "A whole home page to talk to your agent: tap anywhere to open the built-in voice screen"; version: "1.0.1"; license: "MIT"; category: "productivity" }
 
   source ag = android.agents
   source d = android.drawer
@@ -10,12 +10,14 @@ face "voice full" {
   let voice = find(d.apps ?? [], a => a.kind == "linux" && a.name == "Voice")
   let key = voice ? voice.key : "l:omarchy-voice"
   let agent = ag.default
-  let side = min(tileWidth ?? 360, tileHeight ?? 640) * 0.55
+  // Too low for everything at its full size, as on a phone on its side.
+  let low = (tileHeight ?? 640) < 480
+  let side = min(tileWidth ?? 360, tileHeight ?? 640) * (low ? 0.45 : 0.55)
 
   Column {
     align: center
-    padding: [24, 32]
-    gap: 20
+    padding: low ? [24, 12] : [24, 32]
+    gap: low ? 10 : 20
     onTap: open(key)
     Spacer { weight: 1 }
     Box {

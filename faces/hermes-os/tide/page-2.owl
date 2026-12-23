@@ -182,7 +182,10 @@ face "tide · now" {
   // Sideways the dock sits in one half of the page, beside the rest.
   let dkW = wide ? ((tileWidth ?? 900) - (screenLeft ?? 0) - (screenRight ?? 0) - 48) / 2 - 12 : (tileWidth ?? 420) - 44
   let dkCw = dkW / dkPer
-  let dkPitch = 70
+  // Type and keys grow with a tablet's screen, and a key gets smaller where its share of a small phone's dock is.
+  let dkZ = clamp(min(tileWidth ?? 400, tileHeight ?? 900) / 560, 1, 1.35)
+  let dkKey = min((dkWide ? 44 : 50) * dkZ, dkCw - 5)
+  let dkPitch = dkKey + 14 + 12 * dkZ
   let dkAddR = floor(dkN / dkPer)
   let dkAddX = (dkW - (dkAddR == 0 ? min(dkCells, dkPer) : dkCells - dkPer) * dkCw) / 2 + (dkN - dkAddR * dkPer) * dkCw
   // The app being carried: its row and where its left edge is, and from them the place it would land in.
@@ -236,7 +239,7 @@ face "tide · now" {
 
   // ── parts ─────────────────────────────────────────────────────────────────────────────────────────────────────
   component T(s, sz = 14, w = 450, col = foreground, lines = 1, al = "start") {
-    Text { text: s; font: inter; fontSize: sz; fontWeight: w; color: col; maxLines: lines; align: al }
+    Text { text: s; font: inter; fontSize: sz * dkZ; fontWeight: w; color: col; maxLines: lines; align: al }
   }
 
   // An app's key: a pane of glass tinted in a theme colour, its icon, its name. `small` for the Calendar page's dock,
@@ -246,15 +249,15 @@ face "tide · now" {
       align: center
       gap: 4
       Box {
-        size: small ? 44 : 50
-        radius: (small ? 14 : 16) * (corners ?? 1)
+        size: dkKey
+        radius: round(dkKey * 0.32) * (corners ?? 1)
         background: mix(glass, alpha(s.tint, 0.55), 0.35)
         frost: fz
         border: 1
         borderColor: alpha(s.tint, 0.35)
         align: center
         if s.app != null {
-          Image { src: s.app.icon; size: small ? 25 : 28; label: s.label }
+          Image { src: s.app.icon; size: round(dkKey * 0.565); label: s.label }
         } else {
           T { s: sub(s.label, 0, 1); sz: small ? 18 : 20; w: 600; al: "center" }
         }
@@ -322,7 +325,7 @@ face "tide · now" {
         Column { fill: width; align: center; KeyFace { s: s; small: small } }
         Box {
           size: 30
-          offset: [(dkCw - (small ? 44 : 50)) / 2 - 8, -6]
+          offset: [(dkCw - dkKey) / 2 - 8, -6]
           padding: [3, 2, 0, 0]
           ripple: false
           onTap: { haptic("light"); dkSure = false; dock = remove(dkEnts, s.i); dkDirty = true; dkEnds = now + 180 }
@@ -382,7 +385,7 @@ face "tide · now" {
       for t in tabs {
         Box {
           weight: 1
-          height: 34
+          height: 34 * dkZ
           align: center
           radius: R - 4
           background: t.id == cur ? accent : alpha(accent, 0)
@@ -422,7 +425,7 @@ face "tide · now" {
               gap: 10
               opacity: 0
               for k in range(dkRows) {
-                Column { gap: 4; Spacer { height: dkWide ? 44 : 50 }; T { s: "Ag"; sz: dkWide ? 10 : 10.5; w: 500 } }
+                Column { gap: 4; Spacer { height: dkKey }; T { s: "Ag"; sz: dkWide ? 10 : 10.5; w: 500 } }
               }
             }
             // Each app at its place, or one along while the carried app is over a place before or after it.
@@ -488,7 +491,7 @@ face "tide · now" {
           border: 1
           borderColor: hair
           Row {
-            height: 34
+            height: 34 * dkZ
             padding: [14, 0]
             align: center
             radius: R - 4
@@ -501,7 +504,7 @@ face "tide · now" {
           }
           T { s: "Drag to move · tap to change"; sz: 11; w: 500; col: faint; al: "center"; weight: 1 }
           Row {
-            height: 34
+            height: 34 * dkZ
             padding: [20, 0]
             align: center
             radius: R - 4
@@ -570,11 +573,14 @@ face "tide · now" {
   }
 
   // A reading at a glance: a ring with an icon in it, a number and what it is.
+  // On a small phone the three share a narrow row: a smaller ring leaves the number its room.
+  let slim = ((wide ? dkW : (tileWidth ?? 420) - 32) - 16) / 3 < 110
+  let chR = slim ? 24 : 40 * dkZ
   component Chip(id, ring, tint, glyph, big, small) {
     Row {
-      gap: 10
+      gap: slim ? 6 : 10
       align: center
-      padding: [10, 10, 8, 10]
+      padding: slim ? [8, 10, 4, 10] : [10, 10, 8, 10]
       background: glass
       frost: fz
       radius: R
@@ -589,15 +595,15 @@ face "tide · now" {
         if id == "bat" { settings("battery") } else if id == "claude" { url("https://claude.ai/settings/usage") } else if clockApp != null { androidApp(clockApp.key) }
       }
       Box {
-        size: 40
+        size: chR
         align: center
-        Ring { value: ring; max: 1; size: 40; thickness: 4; color: tint; track: alpha(foreground, 0.12) }
-        Image { src: glyph; size: 18; tint: tint }
+        Ring { value: ring; max: 1; size: chR; thickness: slim ? 3 : 4; color: tint; track: alpha(foreground, 0.12) }
+        Image { src: glyph; size: chR * 0.45; tint: tint }
       }
       Column {
         gap: 0
         weight: 1
-        T { s: big; sz: 17; w: 650 }
+        T { s: big; sz: slim ? 15 : 17; w: 650 }
         T { s: small; sz: 11; w: 500; col: soft }
       }
     }
@@ -619,13 +625,13 @@ face "tide · now" {
       gap: 0
       padding: [4, 6, 4, 0]
       onTap: { haptic("light"); if clockApp != null { androidApp(clockApp.key) } }
-      T { s: "${greeting} · ${fmtTime(now, "EEEE, MMMM d")}"; sz: 14; w: 550; col: soft }
+      T { s: "${greeting} · ${fmtTime(now, slim ? "EEE, MMM d" : "EEEE, MMMM d")}"; sz: 14; w: 550; col: soft }
       Row {
         align: center
         Text {
-          spans: [fmtTime(now, "h:mm"), {text: " " + lower(fmtTime(now, "a")), fontSize: 20, fontWeight: 500, letterSpacing: 0, color: soft}]
+          spans: [fmtTime(now, "h:mm"), {text: " " + lower(fmtTime(now, "a")), fontSize: 20 * dkZ, fontWeight: 500, letterSpacing: 0, color: soft}]
           font: inter
-          fontSize: 76
+          fontSize: 76 * dkZ
           fontWeight: 200
           letterSpacing: -3
           maxLines: 1
@@ -639,7 +645,7 @@ face "tide · now" {
             Row {
               gap: 4
               align: center
-              Text { text: weatherIcon(cur.weatherCode, night); font: icon; fontSize: 30; color: skyTint }
+              Text { text: weatherIcon(cur.weatherCode, night); font: icon; fontSize: 30 * dkZ; color: skyTint }
               T { s: "${temp}°"; sz: 30; w: 300 }
             }
             T { s: cur.weatherDesc[0].value; sz: 12; w: 500; col: soft; al: "end" }
@@ -661,7 +667,7 @@ face "tide · now" {
       }
       Chip {
         id: "claude"; ring: (week ?? 0) / 100; tint: usageTint; glyph: i_bolt
-        big: week == null ? "—" : "${round(week)}%"; small: five != null ? "5h ${round(five)}%" : "Claude · wk"
+        big: week == null ? "—" : "${round(week)}%"; small: five != null ? "5h ${round(five)}%" : slim ? "Claude" : "Claude · wk"
         weight: 1
       }
       Chip {
@@ -905,7 +911,7 @@ face "tide · now" {
         ripple: false
         onTap: { dkPick = -2; dkQ = "" }
         Column {
-          fill: width
+          width: min((tileWidth ?? 420) - 20, 560)
           height: min(500, (tileHeight ?? 900) - (screenTop ?? 24) - 18 - max(screenInset ?? 0, 10))
           gap: 10
           padding: [14, 14, 14, 10]

@@ -75,15 +75,23 @@ face "glasshaus phone" {
   let gp = clamp(gapsIn / 2, 2, 4)
   let kd = 5
   let ds = 4
-  let headH = 72
+  let headH = !wide && W >= 760 ? 96 : 72
+  let hz = headH / 72
   let footH = 48
   // Sideways the header and the pages' marks stand left of the grid, which gets the whole height.
   let sideW = 168
   let availW = W - 2 * m - screenLeft - screenRight - (wide ? sideW : 0)
+  // Too narrow for two blocks of keys a finger can hit: one block that scrolls, beside the header.
+  let slim = wide && availW < 580
+  let two = wide && !slim
   let availH = H - screenTop - 8 - (wide ? 0 : headH + footH) - 12 - screenInset
-  let c = floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  let c = slim ? floor(min(availW / 4, 100)) : floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  // Words and glyphs grow and shrink with the cells, and keep their size on cells of a usual phone.
+  let z = c < 84 ? max(0.72, c / 84) : c > 100 ? min(1.7, c / 100) : 1
   let rowsFit = floor(availH / c)
-  let gw = c * (wide ? 8 : 4)
+  let gw = c * (two ? 8 : 4)
+  // Rows under the panels, so many that both blocks end level and no row runs out of keys.
+  let rowsUsed = min(rowsFit, max(rowsA, rowsB) + 1)
   let tagW = c * 0.7
   let capH = c - 2 * gp - kd
   let stripH = c / 2 - 2 * gp - ds
@@ -269,23 +277,23 @@ face "glasshaus phone" {
           padding: [bw + 5, bw + 5, bw + 5, 0]
           Row {
             gap: 0
-            height: 28
+            height: 28 * z
             background: alpha(tint, bandL)
             align: center
             padding: [big != "" ? 7 : 4, 0]
             if big != "" {
-              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5, fontWeight: 600}]; font: grot; fontSize: len(big) > 3 ? 14 : 19; fontWeight: 700; color: onCap; maxLines: 1 }
+              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5 * z, fontWeight: 600}]; font: grot; fontSize: (len(big) > 3 ? 14 : 19) * z; fontWeight: 700; color: onCap; maxLines: 1 }
             } else {
-              Icon { name: glyph; col: onCap; size: 20 }
+              Icon { name: glyph; col: onCap; size: 20 * z }
             }
           }
           Spacer { weight: 1 }
           if hint != "" {
             Box {
-              size: 18
+              size: 18 * z
               background: alpha(tint, bandL)
               align: center
-              Icon { name: hint; col: onCap; size: 11 }
+              Icon { name: hint; col: onCap; size: 11 * z }
             }
           }
         }
@@ -294,8 +302,8 @@ face "glasshaus phone" {
           fill: width
           background: alpha(tint, bandL)
           padding: [bw + 6, 4, bw + 4, bw + 4]
-          Text { text: name; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
-          Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
+          Text { text: name; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
+          Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
         }
       }
     }
@@ -316,12 +324,12 @@ face "glasshaus phone" {
         radius: 0
         gap: 0
         padding: [9, 8, 9, 8]
-        Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+        Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
         Text { text: value; font: grot; fontSize: c * 0.26; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
         Progress { value: clamp(num(frac, 0), 0, 1) * 100; max: 100; color: num(frac, 0) >= 0.9 ? cRed : tint; track: rule; fill: width; height: 6; animate value: spring() }
         Spacer { height: 5 }
-        Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+        Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
       }
     }
   }
@@ -348,15 +356,15 @@ face "glasshaus phone" {
           background: alpha(tint, bandA)
           frost: glass
           align: center
-          Text { text: no; font: grot; fontSize: 18; fontWeight: 700; color: onCap; align: center }
+          Text { text: no; font: grot; fontSize: 18 * hz; fontWeight: 700; color: onCap; align: center }
         }
         Column {
           gap: 1
           weight: 1
-          Text { text: what; font: grot; fontSize: 18; fontWeight: 700; color: ink; maxLines: 1 }
-          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Text { text: what; font: grot; fontSize: gw < 340 ? 16 : 18 * hz; fontWeight: 700; color: ink; maxLines: 1 }
+          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10 * hz; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
         }
-        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: 32; fontWeight: 700; color: ink; maxLines: 1 }
+        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: gw < 340 ? 26 : 32 * hz; fontWeight: 700; color: ink; maxLines: 1 }
       }
     }
   }
@@ -439,8 +447,8 @@ face "glasshaus phone" {
         Row {
           gap: 6
           fill: width
-          Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1; weight: 1 }
-          Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+          Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1; weight: 1 }
+          Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
         }
         Text { text: value; font: grot; fontSize: c * 0.28; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
@@ -467,8 +475,8 @@ face "glasshaus phone" {
           gap: 5
           fill: width
           align: center
-          Icon { name: glyph; col: tint; size: 13 }
-          Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Icon { name: glyph; col: tint; size: 13 * z }
+          Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
         }
         Text { text: value; font: grot; fontSize: c * 0.2; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { height: 3 }
@@ -501,10 +509,10 @@ face "glasshaus phone" {
         borderColor: keyWall
         radius: 0
         padding: [9, 8, 9, 8]
-        Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+        Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
         Text { text: value; font: grot; fontSize: c * 0.2; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
-        Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 2 }
+        Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 2 }
       }
     }
   }
@@ -542,15 +550,15 @@ face "glasshaus phone" {
               gap: 0
               background: alpha(batTint, bandL)
               padding: [9, 6, 12, 7]
-              Text { text: bat.charging == true ? "BATTERY · CHARGING" : level < 20 ? "BATTERY · LOW" : "BATTERY"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: alpha(onCap, 0.8); maxLines: 1 }
+              Text { text: bat.charging == true ? "BATTERY · CHARGING" : level < 20 ? "BATTERY · LOW" : "BATTERY"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: alpha(onCap, 0.8); maxLines: 1 }
               Text { text: "${bat.level ?? "…"}%"; font: grot; fontSize: c * 0.46; fontWeight: 700; color: onCap; maxLines: 1 }
-              Text { text: [bat.temp == null ? null : "${round(bat.temp)}°C", bat.voltage == null ? null : "${fixed(bat.voltage, 2)} V", bat.health == null ? null : "${bat.health}"].filter(x => x != null).join(" · "); font: grot; fontSize: 10; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
+              Text { text: [bat.temp == null ? null : "${round(bat.temp)}°C", bat.voltage == null ? null : "${fixed(bat.voltage, 2)} V", bat.health == null ? null : "${bat.health}"].filter(x => x != null).join(" · "); font: grot; fontSize: 10 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
             }
           }
           Spacer { weight: 1 }
           Canvas {
             fill: width
-            height: 14
+            height: 14 * z
             let x0 = bw + 7
             let bwd = (width - 2 * x0) / 10
             for j in range(10) {
@@ -561,12 +569,12 @@ face "glasshaus phone" {
           Row {
             gap: 8
             fill: width
-            height: 36
+            height: 36 * z
             background: alpha(batTint, bandL)
             align: center
             padding: [bw + 9, 0, bw + 6, bw]
-            Icon { name: "battery"; col: onCap; size: 18 }
-            Text { text: "Battery settings"; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
+            Icon { name: "battery"; col: onCap; size: 18 * z }
+            Text { text: "Battery settings"; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
           }
         }
       }
@@ -623,21 +631,21 @@ face "glasshaus phone" {
           align: top
           padding: [bw + 5, bw + 5, bw + 5, 0]
           Box {
-            size: 28
+            size: 28 * z
             background: on ? alpha(tint, bandL) : alpha(surface, 0)
             align: center
-            Icon { name: glyph; col: fg; size: 20 }
+            Icon { name: glyph; col: fg; size: 20 * z }
           }
           Spacer { weight: 1 }
-          Box { width: 16; height: 7; background: on ? ink : alpha(ink, 0.3) }
+          Box { width: 16 * z; height: 7; background: on ? ink : alpha(ink, 0.3) }
         }
         Column {
           gap: 0
           fill: width
           background: on ? alpha(tint, bandL) : alpha(surface, 0)
           padding: [bw + 6, 4, bw + 4, bw + 4]
-          Text { text: name; font: grot; fontSize: 12; fontWeight: 700; color: fg; maxLines: 1 }
-          Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: alpha(fg, 0.82); maxLines: 1 }
+          Text { text: name; font: grot; fontSize: 12 * z; fontWeight: 700; color: fg; maxLines: 1 }
+          Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: alpha(fg, 0.82); maxLines: 1 }
         }
       }
     }
@@ -722,10 +730,10 @@ face "glasshaus phone" {
             align: top
             padding: [bw + 5, bw + 5, 0, 0]
             Box {
-              size: 28
+              size: 28 * z
               background: off ? alpha(cRed, bandL) : alpha(surface, 0)
               align: center
-              Icon { name: off ? "mute" : "speaker"; col: off ? onCap : ink; size: 20 }
+              Icon { name: off ? "mute" : "speaker"; col: off ? onCap : ink; size: 20 * z }
             }
           }
           Column {
@@ -733,8 +741,8 @@ face "glasshaus phone" {
             fill: width
             background: off ? alpha(cRed, bandL) : alpha(surface, 0)
             padding: [bw + 6, 4, bw + 2, bw + 4]
-            Text { text: off ? "Muted" : "Mute"; font: grot; fontSize: 12; fontWeight: 700; color: off ? onCap : ink; maxLines: 1 }
-            Text { text: off ? "Tap: sound on" : "Tap to mute"; font: grot; fontSize: 9; fontWeight: 500; color: alpha(off ? onCap : ink, 0.82); maxLines: 1 }
+            Text { text: off ? "Muted" : "Mute"; font: grot; fontSize: 12 * z; fontWeight: 700; color: off ? onCap : ink; maxLines: 1 }
+            Text { text: off ? "Tap: sound on" : "Tap to mute"; font: grot; fontSize: 9 * z; fontWeight: 500; color: alpha(off ? onCap : ink, 0.82); maxLines: 1 }
           }
         }
       }
@@ -779,9 +787,9 @@ face "glasshaus phone" {
           gap: 6
           fill: width
           padding: [12, 9, 12, 0]
-          Text { text: "VOLUME"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
-          Text { text: vol.muted == true && held != "vol" && !volKeep ? "muted" : "${volLv}%"; font: grot; fontSize: 9.5; fontWeight: 700; color: ink; maxLines: 1; weight: 1 }
-          Text { text: vol.output.name ?? capitalize(vol.output.type ?? ""); font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+          Text { text: "VOLUME"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Text { text: vol.muted == true && held != "vol" && !volKeep ? "muted" : "${volLv}%"; font: grot; fontSize: 9.5 * z; fontWeight: 700; color: ink; maxLines: 1; weight: 1 }
+          Text { text: vol.output.name ?? capitalize(vol.output.type ?? ""); font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
         }
       }
     }
@@ -813,9 +821,9 @@ face "glasshaus phone" {
         Column {
           gap: 1
           weight: 1
-          Text { text: "THIS PHONE"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
-          Text { text: dev == null ? "…" : "${dev.maker} ${dev.model}"; font: grot; fontSize: 16; fontWeight: 700; color: ink; maxLines: 1 }
-          Text { text: [dev.android == null ? null : "Android ${dev.android}", sys.kernel == null ? null : "Linux ${first(split(sys.kernel, "-"))}", sys.launcher == null ? null : "omalauncher ${sys.launcher}"].filter(x => x != null).join(" · "); font: grot; fontSize: 10; fontWeight: 500; color: soft; maxLines: 1 }
+          Text { text: "THIS PHONE"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Text { text: dev == null ? "…" : "${dev.maker} ${dev.model}"; font: grot; fontSize: 16 * z; fontWeight: 700; color: ink; maxLines: 1 }
+          Text { text: [dev.android == null ? null : "Android ${dev.android}", sys.kernel == null ? null : "Linux ${first(split(sys.kernel, "-"))}", sys.launcher == null ? null : "omalauncher ${sys.launcher}"].filter(x => x != null).join(" · "); font: grot; fontSize: 10 * z; fontWeight: 500; color: soft; maxLines: 1 }
         }
       }
     }
@@ -846,7 +854,7 @@ face "glasshaus phone" {
   component Rail(no, what, tint) {
     Column {
       width: sideW
-      height: c * min(rowsFit, max(rowsA, rowsB) + 1)
+      height: slim ? availH : c * rowsUsed
       gap: 0
       padding: [gp, gp, 10, gp]
       Column {
@@ -918,19 +926,32 @@ face "glasshaus phone" {
     padding: [m + screenLeft, screenTop + 8, m + screenRight, 0]
     if !wide { Header { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint } }
     Spacer { weight: 1 }
-    if wide {
+    if slim {
+      Row {
+        gap: 0
+        Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
+        Column {
+          gap: 0
+          height: availH
+          scroll: true
+          PartA { }
+          PartB { }
+          Extra { n: 2; from: 0 }
+        }
+      }
+    } else if wide {
       Row {
         gap: 0
         Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
         Column {
           gap: 0
           PartA { }
-          Extra { n: max(rowsFit - rowsA, 0); from: 0 }
+          Extra { n: rowsUsed - rowsA; from: 0 }
         }
         Column {
           gap: 0
           PartB { }
-          Extra { n: max(rowsFit - rowsB, 0); from: max(rowsFit - rowsA, 0) * 4 }
+          Extra { n: rowsUsed - rowsB; from: (rowsUsed - rowsA) * 4 }
         }
       }
     } else {

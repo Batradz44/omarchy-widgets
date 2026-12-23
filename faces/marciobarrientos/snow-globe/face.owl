@@ -1,5 +1,5 @@
 face "snow globe" {
-  meta { owl: 23; description: "A Christmas snow globe: a lit little town under glass. Shake the phone to whirl the snow, tap the tree, the houses and the snowman, and watch the sky follow the real time."; version: "1.1.1"; license: "MIT"; category: "fun" }
+  meta { owl: 23; description: "A Christmas snow globe: a lit little town under glass. Shake the phone to whirl the snow, tap the tree, the houses and the snowman, and watch the sky follow the real time."; version: "1.1.2"; license: "MIT"; category: "fun" }
 
   // run under the status and navigation bars, so the layout knows exactly how much room it has
   edge: true
@@ -291,7 +291,7 @@ face "snow globe" {
       align: center
       justify: end
       gap: 2
-      Text { spans: [{text: "Merry ", color: C_RED}, {text: "Christmas", color: mix(C_GREEN, #ffffff, 0.15)}]; font: script; fontSize: 50; fontWeight: 700; align: center }
+      Text { spans: [{text: "Merry ", color: C_RED}, {text: "Christmas", color: mix(C_GREEN, #ffffff, 0.15)}]; font: script; fontSize: clamp((pw - 16) / 7.4, 30, wide && H > 600 ? 64 : 50); fontWeight: 700; align: center }
       Text { spans: [{text: "❄  ", color: C_ICE}, {text: xmText, color: C_AMBER}, {text: "  ❄", color: C_ICE}]; style: label; align: center; letterSpacing: 1.5 }
       Spacer { height: 20 }
     }

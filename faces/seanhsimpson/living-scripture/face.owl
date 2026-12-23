@@ -1,5 +1,5 @@
 face "Living Scripture" {
-  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1.1"; license: "MIT"; category: "time" }
+  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1.2"; license: "MIT"; category: "time" }
   // Scripture from the Berean Standard Bible (BSB), public domain.
   edge: true
   statusBar: false
@@ -147,101 +147,103 @@ face "Living Scripture" {
   let fg = #f6f5ea
   let lineColor = alpha(gold, 0.42)
   component Rule() { Box { fill: width; height: 1; background: lineColor } }
-  Box {
-    fill: true
-    background: ink
-    Image { src: scene.art; fit: cover; fill: true }
-    Box { fill: true; background: alpha(#040909, clamp(0.28 + (scene.shade ?? 0.3),0.48,0.73)) }
+  // On a foldable or a tablet it's drawn larger, z times: laid out in W by H and scaled up. Sideways it stands in two columns.
+  let wide = (tileWidth ?? 411) > (tileHeight ?? 900)
+  let z = clamp(min((tileWidth ?? 411) / (wide ? 853 : 480), (tileHeight ?? 900) / (wide ? 440 : 760)), 1, 1.7)
+  let W = (tileWidth ?? 411) / z
+  let H = (tileHeight ?? 900) / z
+  component Head() {
     Column {
-      fill: true
-      padding: [14, 0]
+      fill: width
       gap: 8
-      Spacer { height: screenTop }
-      Column {
-        fill: width
-        gap: 8
-        onTap: { editing = targetDate; screen() }
-        Row {
+      onTap: { editing = targetDate; screen() }
+      Row {
+        align: center
+        Column {
+          Text { text: fmtTime(now,"HH:mm") + "  " + str(bat.level) + "%"; color: fg; fontSize: 18 }
+          Text { text: fmtTime(now,"EEE, MMM d"); color: gold; style: label }
+        }
+        Column {
+          weight: 1
           align: center
-          Column {
-            Text { text: fmtTime(now,"HH:mm") + "  " + str(bat.level) + "%"; color: fg; fontSize: 18 }
-            Text { text: fmtTime(now,"EEE, MMM d"); color: gold; style: label }
-          }
-          Column {
-            weight: 1
-            align: center
-            Text { align: center; fill: width; text: remaining == null ? "Settings" : remaining == 1 ? "1 day" : remaining == 0 ? "Today" : remaining < 0 ? "Complete" : "${remaining} days"; color: gold; maxLines: 1 }
-            Text { align: center; fill: width; text: remaining == null ? "+ countdown" : labelText; maxLines: 1; style: label; color: fg }
-          }
-          if cur != null {
-            Column {
-              align: end
-              Row {
-                Text { text: weatherIcon(wmoCode[str(cur.weather_code)],cur.is_day == 0); font: icon; color: gold; fontSize: 24 }
-                Text { text: " ${round(cur.temperature_2m)}°"; fontSize: 22; color: fg }
-              }
-              Text { text: "↑${round(wx.daily.temperature_2m_max[0])}° ↓${round(wx.daily.temperature_2m_min[0])}°"; color: fg; style: label }
-            }
-          } else {
-            Text { text: useGPS || city != "" ? "Check city" : "+ weather"; color: gold; style: small }
-          }
+          Text { align: center; fill: width; text: remaining == null ? "Settings" : remaining == 1 ? "1 day" : remaining == 0 ? "Today" : remaining < 0 ? "Complete" : "${remaining} days"; color: gold; maxLines: 1 }
+          Text { align: center; fill: width; text: remaining == null ? "+ countdown" : labelText; maxLines: 1; style: label; color: fg }
         }
         if cur != null {
-          Rule {}
-          Row {
-            justify: spaceBetween
-            fill: width
-            for j in [0,1,2,3,4,5,6,7] {
-              Column {
-                align: center
-                Text { text: sub(h.time[startHour+j],11,13); style: label; color: fg }
-                Text { text: weatherIcon(wmoCode[str(h.weather_code[startHour+j])],h.is_day[startHour+j] == 0); font: icon; fontSize: 21; color: fg }
-                Text { text: "${round(h.temperature_2m[startHour+j])}°"; color: fg; fontSize: 15 }
-                Text { text: "${h.precipitation_probability[startHour+j]}%"; style: label; color: gold }
-              }
-            }
-          }
-          Text { text: "${city == "" ? "local" : city} · ${wmoText[str(cur.weather_code)]}   ↑ ${sub(wx.daily.sunrise[0],11,16)}   ↓ ${sub(wx.daily.sunset[0],11,16)}"; color: fg; style: label; maxLines: 1 }
-        }
-      }
-      Rule {}
-      Column {
-        weight: 1
-        gap: 5
-        Text { text: notices.available ? "notifications · ${notices.count}" : "enable notifications ›"; color: gold; style: label; onTap: if !notices.available { notification("open","") } }
-        Column {
-          scroll: true
-          weight: 1
-          for note in take(notices.items, 8) {
+          Column {
+            align: end
             Row {
-              gap: 10
-              padding: [0,4]
-              onTap: notification("open",note.key)
-              Image { src: note.icon; size: 22 }
-              Column {
-                weight: 1
-                Text { text: note.title; maxLines: 1; color: fg; style: small }
-                Text { text: note.app + " · " + note.text; maxLines: 1; color: gold; style: label }
-              }
+              Text { text: weatherIcon(wmoCode[str(cur.weather_code)],cur.is_day == 0); font: icon; color: gold; fontSize: 24 }
+              Text { text: " ${round(cur.temperature_2m)}°"; fontSize: 22; color: fg }
+            }
+            Text { text: "↑${round(wx.daily.temperature_2m_max[0])}° ↓${round(wx.daily.temperature_2m_min[0])}°"; color: fg; style: label }
+          }
+        } else {
+          Text { text: useGPS || city != "" ? "Check city" : "+ weather"; color: gold; style: small }
+        }
+      }
+      if cur != null {
+        Rule {}
+        Row {
+          justify: spaceBetween
+          fill: width
+          for j in [0,1,2,3,4,5,6,7] {
+            Column {
+              align: center
+              Text { text: sub(h.time[startHour+j],11,13); style: label; color: fg }
+              Text { text: weatherIcon(wmoCode[str(h.weather_code[startHour+j])],h.is_day[startHour+j] == 0); font: icon; fontSize: 21; color: fg }
+              Text { text: "${round(h.temperature_2m[startHour+j])}°"; color: fg; fontSize: 15 }
+              Text { text: "${h.precipitation_probability[startHour+j]}%"; style: label; color: gold }
+            }
+          }
+        }
+        Text { text: "${city == "" ? "local" : city} · ${wmoText[str(cur.weather_code)]}   ↑ ${sub(wx.daily.sunrise[0],11,16)}   ↓ ${sub(wx.daily.sunset[0],11,16)}"; color: fg; style: label; maxLines: 1 }
+      }
+    }
+  }
+  component Notices() {
+    Column {
+      fill: true
+      gap: 5
+      Text { text: notices.available ? "notifications · ${notices.count}" : "enable notifications ›"; color: gold; style: label; onTap: if !notices.available { notification("open","") } }
+      Column {
+        scroll: true
+        weight: 1
+        for note in take(notices.items, 8) {
+          Row {
+            gap: 10
+            padding: [0,4]
+            onTap: notification("open",note.key)
+            Image { src: note.icon; size: 22 }
+            Column {
+              weight: 1
+              Text { text: note.title; maxLines: 1; color: fg; style: small }
+              Text { text: note.app + " · " + note.text; maxLines: 1; color: gold; style: label }
             }
           }
         }
       }
-      Rule {}
-      Column {
-        gap: 7
-        onTap: { manual = (pos+1)%total; anchor = slot }
-        Row {
-          Text { text: "word of faith"; color: gold; style: label }
-          Spacer { weight: 1 }
-          if anchor == slot { Text { text: "resume"; color: gold; onTap: anchor = -1 } }
-          Text { text: "   BSB  ›"; color: fg; style: label }
-        }
-        Text { text: scene.words; font: serif; fontSize: clamp(sqrt(45000 / len(scene.words)), 15, 24); color: fg }
-        Text { text: "— ${scene.ref}"; color: gold; style: small; align: end; fill: width }
+    }
+  }
+  component Word() {
+    Column {
+      fill: width
+      gap: 7
+      onTap: { manual = (pos+1)%total; anchor = slot }
+      Row {
+        Text { text: "word of faith"; color: gold; style: label }
+        Spacer { weight: 1 }
+        if anchor == slot { Text { text: "resume"; color: gold; onTap: anchor = -1 } }
+        Text { text: "   BSB  ›"; color: fg; style: label }
       }
-      Rule {}
-      Spacer { weight: activity == "off" ? 0.65 : 0.26 }
+      Text { text: scene.words; font: serif; fontSize: clamp(sqrt(45000 / len(scene.words)) * (wide && H < 440 ? 0.85 : 1), 15, 24); color: fg }
+      Text { text: "— ${scene.ref}"; color: gold; style: small; align: end; fill: width }
+    }
+  }
+  component Activity() {
+    Column {
+      fill: width
+      gap: 8
       if activity != "off" {
         Column {
           gap: 6
@@ -273,6 +275,12 @@ face "Living Scripture" {
         }
         Rule {}
       }
+    }
+  }
+  component Apps() {
+    Column {
+      fill: width
+      gap: 8
       Row {
         Text { text: "quick apps"; color: gold; style: label }
         Spacer { weight: 1 }
@@ -287,13 +295,58 @@ face "Living Scripture" {
             weight: 1
             onTap: open(a.key)
             Image { src: a.icon; size: 34 }
-            Text { text: a.name; maxLines: 1; color: fg; style: label }
+            Text { text: a.name; maxLines: 1; color: fg; style: label; align: W < 480 ? "start" : "center" }
           }
         }
       }
       Rule {}
       Input { placeholder: "Search the web"; color: fg; clear: true; onSubmit: if trim(value) != "" { url("https://www.google.com/search?q=${enc(value)}") } }
-      Spacer { height: screenInset }
+    }
+  }
+  Box {
+    fill: true
+    align: center
+    background: ink
+    Image { src: scene.art; fit: cover; fill: true }
+    Box { fill: true; background: alpha(#040909, clamp(0.28 + (scene.shade ?? 0.3),0.48,0.73)) }
+    Column {
+      width: W
+      height: H
+      scale: z
+      padding: [14 + screenLeft / z, 0, 14 + screenRight / z, 0]
+      gap: 8
+      Spacer { height: screenTop / z }
+      Head {}
+      Rule {}
+      if wide {
+        Row {
+          fill: width
+          weight: 1
+          gap: 24
+          align: top
+          Column { weight: 1; fill: height; Notices { weight: 1 } }
+          Column {
+            weight: 1
+            fill: height
+            gap: 8
+            scroll: H < 480
+            Word {}
+            Rule {}
+            if H >= 480 { Spacer { weight: 1 } }
+            if activity != "off" { Activity {} }
+            Apps {}
+          }
+        }
+      } else {
+        Notices { weight: 1 }
+        Rule {}
+        Word {}
+        Rule {}
+        Spacer { weight: activity == "off" ? 0.65 : 0.26 }
+        if activity != "off" { Activity {} }
+        Apps {}
+      }
+      Spacer { height: screenInset / z }
     }
   }
   screen {

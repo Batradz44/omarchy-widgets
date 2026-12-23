@@ -109,6 +109,11 @@ face "Apps and system" {
       Text { text: sub; color: ink; fontSize: 11; maxLines: 1 }
     }
   }
+  let two = (tileWidth ?? 400) >= 600 && (tileWidth ?? 0) > (tileHeight ?? 900)
+  // Height to spare on a big screen, for taller graphs and more apps
+  let extra = (tileWidth ?? 400) < 600 ? 0 : clamp((tileHeight ?? 0) - (two ? 640 : 840), 0, 500)
+  let across = !two && (tileWidth ?? 400) >= 600 ? 6 : 4
+
   Column {
     fill: true
     background: paper
@@ -127,71 +132,77 @@ face "Apps and system" {
       onTap: launcher("drawer")
     }
 
-    Band { title: "FREQUENTES"; sub: "${daily} APPS ABERTOS HOJE" }
-    Grid { columns: 4; gap: 5
-      for a in take(sortBy(apps ?? [], a => -(a.score ?? 0)),12) key a.key {
-        Column { align: center; gap: 5; padding: [3,6]; border: 2; borderColor: "#505255"; onTap: androidApp(a.key)
-          Image { src: "mask:a:${a.key}"; size: 30; tint: ink; label: a.name }
-          Text { text: a.name; font: sans; fontSize: 12; bold: true; color: ink; maxLines: 1 }
+    Column { fill: width; weight: 1; scroll: true
+      Grid { columns: two ? 2 : 1; gap: two ? 12 : 5
+        Column { fill: width; gap: 5
+          Band { title: "FREQUENTES"; sub: "${daily} APPS ABERTOS HOJE" }
+          Grid { columns: across; gap: 5
+            for a in take(sortBy(apps ?? [], a => -(a.score ?? 0)),across * (3 + floor(extra / 130))) key a.key {
+              Column { align: center; gap: 5; padding: [3,6]; border: 2; borderColor: "#505255"; onTap: androidApp(a.key)
+                Image { src: "mask:a:${a.key}"; size: 30; tint: ink; label: a.name }
+                Text { text: a.name; font: sans; fontSize: 12; bold: true; color: ink; maxLines: 1 }
+              }
+            }
+          }
+          Column { fill: width; gap: 5; onTap: { ramView = false; networkView = false; screen() }
+            Band { title: "BATERIA  ↗"; sub: "${bat.cycles ?? '—'} CICLOS  /  ${tempText}" }
+            Row { fill: width; gap: 10; align: center
+              Text { text: "${bat.level}%"; font: sans; fontSize: 33; color: "#EAE7DB"; bold: true }
+              Column { weight: 1; gap: 2
+                Text { text: wattsText; color: hot; fontSize: 17; bold: true; maxLines: 1 }
+                Text { text: "${amps} · ${volts}"; color: ink; fontSize: 11; maxLines: 1 }
+              }
+              Column { width: 94; gap: 2
+                Trace { data: ws; tall: 24 }
+                Text { text: bat.charging ? "CARREGANDO" : "EM USO"; fontSize: 10; color: ink }
+              }
+            }
+          }
+        }
+        Column { fill: width; gap: 5
+          Column { fill: width; gap: 5; onTap: { ramView = false; networkView = true; screen() }
+            Band { title: "REDE  ↗"; sub: "${wifiText} · ${signalText}" }
+            Row { fill: width; gap: 6
+            for k in ["RX","TX"] {
+              Column { weight: 1; border: 2; borderColor: "#505255"; padding: 6; gap: 2
+                let rate = k == "RX" ? rx : tx
+                Text { text: k == "RX" ? "↓ RX  RECEBIDO" : "↑ TX  ENVIADO"; color: ink; fontSize: 11; bold: true }
+                Text { text: rate == null ? "—" : "${fmtBytes(rate)}/s"; color: "#EAE7DB"; fontSize: 18; bold: true; maxLines: 1 }
+                Trace { data: k == "RX" ? downloads : uploads; tall: 26 + extra / 4; baseZero: true }
+              }
+            }
+            }
+          }
+          Row { fill: width; gap: 8; align: center; background: "#222426"; padding: [9,6]
+            onTap: settings("bluetooth")
+            Box { width: 5; height: 29; background: modes.bluetooth ? hot : "#505255" }
+            Column { weight: 1
+              Text { text: "BLUETOOTH  ↗"; color: ink; fontSize: 11; bold: true }
+              Text { text: btInfo; color: "#EAE7DB"; fontSize: 13; maxLines: 1 }
+            }
+            if bt && !audio.output.granted {
+              Text { text: "PERMITIR"; padding: 6; background: hot; color: paper; fontSize: 11; onTap: volume("request") }
+            } else if btLevel != "" {
+              Text { text: btLevel; color: hot; bold: true; fontSize: 15 }
+            }
+            Text { text: "ÁUDIO"; color: ink; border: 1; borderColor: "#505255"; fontSize: 11; padding: 7; onTap: settings("output") }
+          }
+          Row { fill: width; align: center; gap: 9; padding: [8,5]; background: "#202224"; onTap: { ramView = true; screen() }
+            Column { gap: 2
+              Text { text: "RAM ↗"; color: ink; fontSize: 11; bold: true }
+              Text { text: ramLabel; color: hot; fontSize: 18; bold: true }
+            }
+            Column { gap: 2
+              Text { text: ramPct == null ? "—" : "${fmtBytes(mem.used)} / ${fmtBytes(mem.total)}"; color: "#EAE7DB"; fontSize: 13; bold: true }
+              Text { text: sys.storage != null ? "DISCO ${fmtBytes(sys.storage.used)}/${fmtBytes(sys.storage.total)}" : ""; color: ink; fontSize: 10 }
+            }
+            Column { weight: 1
+              Trace { data: ramHistory; tall: 32 + extra / 6 }
+            }
+          }
         }
       }
     }
-    Column { fill: width; gap: 5; onTap: { ramView = false; networkView = false; screen() }
-      Band { title: "BATERIA  ↗"; sub: "${bat.cycles ?? '—'} CICLOS  /  ${tempText}" }
-      Row { fill: width; gap: 10; align: center
-        Text { text: "${bat.level}%"; font: sans; fontSize: 33; color: "#EAE7DB"; bold: true }
-        Column { weight: 1; gap: 2
-          Text { text: wattsText; color: hot; fontSize: 17; bold: true; maxLines: 1 }
-          Text { text: "${amps} · ${volts}"; color: ink; fontSize: 11; maxLines: 1 }
-        }
-        Column { width: 94; gap: 2
-          Trace { data: ws; tall: 24 }
-          Text { text: bat.charging ? "CARREGANDO" : "EM USO"; fontSize: 10; color: ink }
-        }
-      }
-    }
-    Column { fill: width; gap: 5; onTap: { ramView = false; networkView = true; screen() }
-      Band { title: "REDE  ↗"; sub: "${wifiText} · ${signalText}" }
-      Row { fill: width; gap: 6
-      for k in ["RX","TX"] {
-        Column { weight: 1; border: 2; borderColor: "#505255"; padding: 6; gap: 2
-          let rate = k == "RX" ? rx : tx
-          Text { text: k == "RX" ? "↓ RX  RECEBIDO" : "↑ TX  ENVIADO"; color: ink; fontSize: 11; bold: true }
-          Text { text: rate == null ? "—" : "${fmtBytes(rate)}/s"; color: "#EAE7DB"; fontSize: 18; bold: true; maxLines: 1 }
-          Trace { data: k == "RX" ? downloads : uploads; tall: 26; baseZero: true }
-        }
-      }
-      }
-    }
-    Row { fill: width; gap: 8; align: center; background: "#222426"; padding: [9,6]
-      onTap: settings("bluetooth")
-      Box { width: 5; height: 29; background: modes.bluetooth ? hot : "#505255" }
-      Column { weight: 1
-        Text { text: "BLUETOOTH  ↗"; color: ink; fontSize: 11; bold: true }
-        Text { text: btInfo; color: "#EAE7DB"; fontSize: 13; maxLines: 1 }
-      }
-      if bt && !audio.output.granted {
-        Text { text: "PERMITIR"; padding: 6; background: hot; color: paper; fontSize: 11; onTap: volume("request") }
-      } else if btLevel != "" {
-        Text { text: btLevel; color: hot; bold: true; fontSize: 15 }
-      }
-      Text { text: "ÁUDIO"; color: ink; border: 1; borderColor: "#505255"; fontSize: 11; padding: 7; onTap: settings("output") }
-    }
-    Row { fill: width; align: center; gap: 9; padding: [8,5]; background: "#202224"; onTap: { ramView = true; screen() }
-      Column { gap: 2
-        Text { text: "RAM ↗"; color: ink; fontSize: 11; bold: true }
-        Text { text: ramLabel; color: hot; fontSize: 18; bold: true }
-      }
-      Column { gap: 2
-        Text { text: ramPct == null ? "—" : "${fmtBytes(mem.used)} / ${fmtBytes(mem.total)}"; color: "#EAE7DB"; fontSize: 13; bold: true }
-        Text { text: sys.storage != null ? "DISCO ${fmtBytes(sys.storage.used)}/${fmtBytes(sys.storage.total)}" : ""; color: ink; fontSize: 10 }
-      }
-      Column { weight: 1
-        Trace { data: ramHistory; tall: 32 }
-      }
-    }
-
-    Spacer { weight: 1 }
     Row { fill: width; gap: 4
       Text { text: "01 HOJE"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }
       Text { text: "02 IA"; weight: 1; align: center; padding: [0,10]; bold: true; fontSize: 12; color: ink; background: "#292B2D" }

@@ -5,7 +5,7 @@ face "Spawn" {
   meta {
     owl: 17
     description: "A spawn.co game store: a live featured world, trending, top and new shelves, genre browsing, and search."
-    version: "4.1"
+    version: "4.1.1"
     license: "MIT"
     category: "fun"
   }
@@ -52,10 +52,15 @@ face "Spawn" {
   let browsing = query != "" || genre != ""
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
   let short = (tileHeight ?? 900) < 650
+  // A phone held sideways: the search field moves up into the header, so the featured world still shows.
+  let lying = wide && (tileHeight ?? 900) < 500
+  // A tablet or an unfolded phone.
+  let big = min(tileWidth ?? 400, tileHeight ?? 900) >= 600
   let shelfCols = wide ? 5 : 3
   let shelfN = wide ? 5 : 3
-  let browseCols = wide ? 4 : 2
-  let heroH = short ? 210 : 285
+  let browseCols = wide ? 4 : big ? 3 : 2
+  let heroH = big ? clamp(min(tileWidth, tileHeight) * 0.45, 285, 380) : short ? 210 : 285
+  let shelfH = big && (tileWidth ?? 0) >= 800 ? 170 : wide ? 130 : 140
   let agoSec = now != null && lastOk > 0 ? now - lastOk : null
   let ago = agoSec == null ? null : agoSec < 30 ? "just now" : "${fmtDuration(agoSec)} ago"
 
@@ -180,6 +185,32 @@ face "Spawn" {
     }
   }
 
+  component SearchField() {
+    Row {
+      gap: 10
+      align: center
+      background: panel
+      border: 1
+      borderColor: rule
+      radius: 3 * corners
+      padding: [12, 3]
+      Text { text: "⌕"; fontSize: 22; color: quiet }
+      Input {
+        text: query
+        placeholder: "search games, makers, genres"
+        fontSize: 12
+        color: paper
+        underline: false
+        weight: 1
+        onChange: query = value
+        onSubmit: refresh()
+      }
+      if query != "" {
+        Text { text: "×"; color: paper; padding: 6; onTap: query = "" }
+      }
+    }
+  }
+
   Box {
     fill: true
     background: ink
@@ -195,40 +226,19 @@ face "Spawn" {
         align: center
         gap: 12
         Row {
-          weight: 1
+          weight: lying ? null : 1
           gap: 10
           align: center
           onTap: { query = ""; genre = ""; tab = "for you" }
           Image { src: spawnLogo; tint: foreground; width: 30; height: 35; fit: contain; label: "Spawn" }
           Text { text: "spawn"; font: spawnPixel; fontSize: 23; letterSpacing: 2; color: paper; maxLines: 1 }
         }
+        if lying { SearchField { weight: 1 } }
         Text { text: "↻"; fontSize: 22; color: quiet; padding: [8, 6]; onTap: refresh() }
         Text { text: "make a game"; font: spawnPixel; fontSize: 11; color: ink; background: paper; padding: [12, 10]; radius: 3 * corners; maxLines: 1; onTap: url("https://www.spawn.co/create") }
       }
 
-      Row {
-        gap: 10
-        align: center
-        background: panel
-        border: 1
-        borderColor: rule
-        radius: 3 * corners
-        padding: [12, 3]
-        Text { text: "⌕"; fontSize: 22; color: quiet }
-        Input {
-          text: query
-          placeholder: "search games, makers, genres"
-          fontSize: 12
-          color: paper
-          underline: false
-          weight: 1
-          onChange: query = value
-          onSubmit: refresh()
-        }
-        if query != "" {
-          Text { text: "×"; color: paper; padding: 6; onTap: query = "" }
-        }
-      }
+      if !lying { SearchField { } }
 
       Row {
         gap: 0
@@ -308,11 +318,11 @@ face "Spawn" {
       } else if tab != "for you" {
         Shelf { heading: tab == "top" ? "top played" : "just released"; games: (tab == "top" ? topGames : recentGames).take(16); cols: browseCols; artH: wide ? 180 : 205; note: (tab == "top" ? top : recent) == null ? "loading…" : !(tab == "top" ? top.ok : recent.ok) ? "couldn't reach spawn.co · pull to retry" : "nothing here yet" }
       } else {
-        Column {
+        if !lying { Column {
           gap: 6
           Text { text: "your next world awaits"; font: sans; fontSize: short ? 24 : 30; fontWeight: 600; letterSpacing: -0.8; color: paper; maxLines: 2 }
           Text { text: "free to make. free to play."; font: spawnPixel; fontSize: 11; color: quiet }
-        }
+        } }
         if feature != null {
           Box {
             height: heroH + 26
@@ -335,9 +345,9 @@ face "Spawn" {
           }
         }
 
-        Shelf { heading: "trending now"; games: hotGames.drop(1).take(shelfN); cols: shelfCols; artH: wide ? 130 : 140; note: hot == null ? "loading…" : !hot.ok ? "offline" : "" }
-        Shelf { heading: "top played"; games: topGames.take(shelfN); cols: shelfCols; artH: wide ? 130 : 140; note: top == null ? "loading…" : !top.ok ? "offline" : "" }
-        Shelf { heading: "just released"; games: recentGames.take(shelfN); cols: shelfCols; artH: wide ? 130 : 140; note: recent == null ? "loading…" : !recent.ok ? "offline" : "" }
+        Shelf { heading: "trending now"; games: hotGames.drop(1).take(shelfN); cols: shelfCols; artH: shelfH; note: hot == null ? "loading…" : !hot.ok ? "offline" : "" }
+        Shelf { heading: "top played"; games: topGames.take(shelfN); cols: shelfCols; artH: shelfH; note: top == null ? "loading…" : !top.ok ? "offline" : "" }
+        Shelf { heading: "just released"; games: recentGames.take(shelfN); cols: shelfCols; artH: shelfH; note: recent == null ? "loading…" : !recent.ok ? "offline" : "" }
       }
 
       Row {

@@ -7,7 +7,7 @@ face "servers" {
   meta {
     owl: 13
     description: "Run your local web servers from home: start, stop, logs, live traffic, crash alerts with a fix-it agent, Ollama memory and a battery guard"
-    version: "3.0"
+    version: "3.0.1"
     license: "MIT"
     category: "dev"
   }
@@ -1205,7 +1205,8 @@ echo ready-3.0.5""") every 1h timeout 30s
   let cpuTotal = sum(list.map(s => s.cpu ?? 0))
   let memTotal = sum(list.map(s => s.mem ?? 0))
   let showMsg = msg != null && now - msgAt < 20
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // Room for two cards side by side: sideways, on a tablet or an unfolded phone.
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1) || (tileWidth ?? 0) >= 600
   // Logos come from dashboardicons.com: a listed server's own icon (its "icon" field), else its framework's.
   let dash = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/"
   let logos = {

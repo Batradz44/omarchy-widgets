@@ -2,7 +2,7 @@ face "solar" {
   // Full-screen minimal ASCII animated Solar System: dedicated planet views with rotating moons & rings,
   // full Solar System overview, and a customizable 1-to-10 grid view.
 
-  meta { owl: 23; description: "Minimal ASCII animated Solar System with dedicated planet views, rotating moons, rings, and a customizable multi-planet grid"; version: "1.0.1"; license: "MIT"; category: "fun" }
+  meta { owl: 23; description: "Minimal ASCII animated Solar System with dedicated planet views, rotating moons, rings, and a customizable multi-planet grid"; version: "1.0.2"; license: "MIT"; category: "fun" }
 
   statusBar: false
   edge: true
@@ -692,9 +692,9 @@ face "solar" {
               font: mono
               fontSize: 10
               fontWeight: viewMode == "focus" ? 600 : 400
-              letterSpacing: 2
+              letterSpacing: (tileWidth ?? 411) < 360 ? 0.5 : 2
               color: viewMode == "focus" ? accCol : alpha(mutCol, 0.72)
-              padding: [8, 6]
+              padding: [(tileWidth ?? 411) < 360 ? 4 : 8, 6]
               onTap: { haptic("light"); viewMode = "focus" }
             }
             Text { text: "·"; font: mono; fontSize: 10; color: alpha(mutCol, 0.4) }
@@ -703,19 +703,20 @@ face "solar" {
               font: mono
               fontSize: 10
               fontWeight: viewMode == "grid" ? 600 : 400
-              letterSpacing: 2
+              letterSpacing: (tileWidth ?? 411) < 360 ? 0.5 : 2
               color: viewMode == "grid" ? accCol : alpha(mutCol, 0.72)
-              padding: [8, 6]
+              padding: [(tileWidth ?? 411) < 360 ? 4 : 8, 6]
               onTap: { haptic("light"); viewMode = "grid" }
             }
             Text { text: "·"; font: mono; fontSize: 10; color: alpha(mutCol, 0.4) }
             Text {
               text: "ARRANGE"
+              maxLines: 1
               font: mono
               fontSize: 10
-              letterSpacing: 2
+              letterSpacing: (tileWidth ?? 411) < 360 ? 0.5 : 2
               color: alpha(mutCol, 0.78)
-              padding: [8, 6]
+              padding: [(tileWidth ?? 411) < 360 ? 4 : 8, 6]
               onTap: { haptic("light"); editing = true }
             }
           }

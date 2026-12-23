@@ -2,7 +2,7 @@ face "agent deck" {
   meta {
     owl: 26
     description: "A home-screen hub for managing AI agents and processes, with shortcuts to recent AI apps."
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "dev"
   }
@@ -78,23 +78,12 @@ face "agent deck" {
 
   let prompt = trim(q)
 
-  Column {
-    gap: 10
-    padding: [screenLeft + 14, screenTop + 10, screenRight + 14, 10]
-    scroll: true
+  // Cards on a small phone, or two side by side, are narrow.
+  let slim = ((tileWidth ?? 400) >= 600 ? ((tileWidth ?? 400) - 38) / 2 : (tileWidth ?? 400) - 28) < 330
 
-    Row {
-      align: center
-      gap: 10
-      Column {
-        weight: 1
-        gap: 2
-        Text { text: "agent deck"; style: title }
-        Text { text: totalCount > 0 ? "${totalCount} AI process${totalCount == 1 ? "" : "es"} running" : "no AI agents running"; style: muted }
-      }
-      Button { text: "manage"; color: muted; onTap: launcher("agents") }
-    }
+  // The page's cards, one under the other or in two columns.
 
+  component AskCard() {
     Box {
       fill: width
       padding: [12, 12]
@@ -162,7 +151,9 @@ face "agent deck" {
         Text { text: notice; style: small; color: green; visible: notice != "" }
       }
     }
+  }
 
+  component RunningCard() {
     if totalCount > 0 {
       Box {
         fill: width
@@ -251,7 +242,9 @@ face "agent deck" {
         }
       }
     }
+  }
 
+  component InstalledCard() {
     Box {
       fill: width
       padding: [12, 12]
@@ -275,8 +268,8 @@ face "agent deck" {
             background: alpha(foreground, 0.04)
             Row {
               align: center
-              gap: 10
-              Image { src: a.icon; size: 36 }
+              gap: slim ? 6 : 10
+              Image { src: a.icon; size: slim ? 28 : 36 }
               Column {
                 weight: 1
                 gap: 2
@@ -308,7 +301,9 @@ face "agent deck" {
         }
       }
     }
+  }
 
+  component RecentCard() {
     if len(aiApps) > 0 {
       Box {
         fill: width
@@ -342,7 +337,9 @@ face "agent deck" {
         }
       }
     }
+  }
 
+  component ActionsCard() {
     Box {
       fill: width
       padding: [12, 12]
@@ -363,6 +360,40 @@ face "agent deck" {
         Text { text: "Process list refreshes every 15 seconds."; style: small; color: muted }
         Text { text: "Start opens an agent. Open jumps to an agent or recent app. Stop sends TERM (confirm for individual processes)."; style: small; color: muted }
       }
+    }
+  }
+
+  Column {
+    gap: 10
+    padding: [screenLeft + 14, screenTop + 10, screenRight + 14, 10]
+    scroll: true
+
+    Row {
+      align: center
+      gap: 10
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: "agent deck"; style: title }
+        Text { text: totalCount > 0 ? "${totalCount} AI process${totalCount == 1 ? "" : "es"} running" : "no AI agents running"; style: muted }
+      }
+      Button { text: "manage"; color: muted; onTap: launcher("agents") }
+    }
+
+    if (tileWidth ?? 0) >= 600 {
+      // Room for two columns: a tablet, an unfolded phone or one held sideways.
+      Row {
+        gap: 10
+        align: top
+        Column { weight: 1; gap: 10; AskCard { }  ActionsCard { } }
+        Column { weight: 1; gap: 10; RunningCard { }  InstalledCard { }  RecentCard { } }
+      }
+    } else {
+      AskCard { }
+      RunningCard { }
+      InstalledCard { }
+      RecentCard { }
+      ActionsCard { }
     }
 
     Spacer { height: screenInset }

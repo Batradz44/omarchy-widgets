@@ -74,15 +74,23 @@ face "glasshaus today" {
   let gp = clamp(gapsIn / 2, 2, 4)
   let kd = 5
   let ds = 4
-  let headH = 72
+  let headH = !wide && W >= 760 ? 96 : 72
+  let hz = headH / 72
   let footH = 48
   // Sideways the header and the pages' marks stand left of the grid, which gets the whole height.
   let sideW = 168
   let availW = W - 2 * m - screenLeft - screenRight - (wide ? sideW : 0)
+  // Too narrow for two blocks of keys a finger can hit: one block that scrolls, beside the header.
+  let slim = wide && availW < 580
+  let two = wide && !slim
   let availH = H - screenTop - 8 - (wide ? 0 : headH + footH) - 12 - screenInset
-  let c = floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  let c = slim ? floor(min(availW / 4, 100)) : floor(min(availW / (wide ? 8 : 4), availH / (wide ? max(rowsA, rowsB) : rowsA + rowsB)))
+  // Words and glyphs grow and shrink with the cells, and keep their size on cells of a usual phone.
+  let z = c < 84 ? max(0.72, c / 84) : c > 100 ? min(1.7, c / 100) : 1
   let rowsFit = floor(availH / c)
-  let gw = c * (wide ? 8 : 4)
+  let gw = c * (two ? 8 : 4)
+  // Rows under the panels, so many that both blocks end level and no row runs out of keys.
+  let rowsUsed = min(rowsFit, max(rowsA, rowsB) + 1)
   let tagW = c * 0.7
   let capH = c - 2 * gp - kd
   let stripH = c / 2 - 2 * gp - ds
@@ -268,23 +276,23 @@ face "glasshaus today" {
           padding: [bw + 5, bw + 5, bw + 5, 0]
           Row {
             gap: 0
-            height: 28
+            height: 28 * z
             background: alpha(tint, bandL)
             align: center
             padding: [big != "" ? 7 : 4, 0]
             if big != "" {
-              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5, fontWeight: 600}]; font: grot; fontSize: len(big) > 3 ? 14 : 19; fontWeight: 700; color: onCap; maxLines: 1 }
+              Text { spans: [big, {text: unit == "" ? "" : " ${unit}", fontSize: 9.5 * z, fontWeight: 600}]; font: grot; fontSize: (len(big) > 3 ? 14 : 19) * z; fontWeight: 700; color: onCap; maxLines: 1 }
             } else {
-              Icon { name: glyph; col: onCap; size: 20 }
+              Icon { name: glyph; col: onCap; size: 20 * z }
             }
           }
           Spacer { weight: 1 }
           if hint != "" {
             Box {
-              size: 18
+              size: 18 * z
               background: alpha(tint, bandL)
               align: center
-              Icon { name: hint; col: onCap; size: 11 }
+              Icon { name: hint; col: onCap; size: 11 * z }
             }
           }
         }
@@ -293,8 +301,8 @@ face "glasshaus today" {
           fill: width
           background: alpha(tint, bandL)
           padding: [bw + 6, 4, bw + 4, bw + 4]
-          Text { text: name; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
-          Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
+          Text { text: name; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
+          Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 1 }
         }
       }
     }
@@ -315,12 +323,12 @@ face "glasshaus today" {
         radius: 0
         gap: 0
         padding: [9, 8, 9, 8]
-        Text { text: upper(name); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+        Text { text: upper(name); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
         Text { text: value; font: grot; fontSize: c * 0.26; fontWeight: 700; color: ink; maxLines: 1 }
         Spacer { weight: 1 }
         Progress { value: clamp(num(frac, 0), 0, 1) * 100; max: 100; color: num(frac, 0) >= 0.9 ? cRed : tint; track: rule; fill: width; height: 6; animate value: spring() }
         Spacer { height: 5 }
-        Text { text: note; font: grot; fontSize: 9.5; fontWeight: 500; color: soft; maxLines: 1 }
+        Text { text: note; font: grot; fontSize: 9.5 * z; fontWeight: 500; color: soft; maxLines: 1 }
       }
     }
   }
@@ -347,15 +355,15 @@ face "glasshaus today" {
           background: alpha(tint, bandA)
           frost: glass
           align: center
-          Text { text: no; font: grot; fontSize: 18; fontWeight: 700; color: onCap; align: center }
+          Text { text: no; font: grot; fontSize: 18 * hz; fontWeight: 700; color: onCap; align: center }
         }
         Column {
           gap: 1
           weight: 1
-          Text { text: what; font: grot; fontSize: 18; fontWeight: 700; color: ink; maxLines: 1 }
-          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
+          Text { text: what; font: grot; fontSize: gw < 340 ? 16 : 18 * hz; fontWeight: 700; color: ink; maxLines: 1 }
+          Text { text: "${upper(fmtTime(now, "EEE d MMM"))}  ·  ${bat.level ?? "…"}%${bat.charging == true ? " +" : ""}"; font: grot; fontSize: 10 * hz; fontWeight: 600; letterSpacing: 0.8; color: soft; maxLines: 1 }
         }
-        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: 32; fontWeight: 700; color: ink; maxLines: 1 }
+        Text { text: fmtTime(now, "HH:mm"); font: grot; fontSize: gw < 340 ? 26 : 32 * hz; fontWeight: 700; color: ink; maxLines: 1 }
       }
     }
   }
@@ -430,10 +438,10 @@ face "glasshaus today" {
                 fill: true
                 padding: [bw + 8, bw + 8]
                 Box {
-                  size: 56
+                  size: 56 * z
                   background: alpha(cViolet, bandL)
                   align: center
-                  Icon { name: "note"; col: onCap; size: 38 }
+                  Icon { name: "note"; col: onCap; size: 38 * z }
                 }
               }
             }
@@ -443,12 +451,12 @@ face "glasshaus today" {
               Row {
                 gap: 8
                 fill: width
-                height: 32
+                height: 32 * z
                 background: onCap
                 align: center
                 padding: [10, 0]
-                Icon { name: "out"; col: ink; size: 14 }
-                Text { text: mp.available == false ? "Allow access" : "Open player"; font: grot; fontSize: 11.5; fontWeight: 700; color: ink; maxLines: 1 }
+                Icon { name: "out"; col: ink; size: 14 * z }
+                Text { text: mp.available == false ? "Allow access" : "Open player"; font: grot; fontSize: 11.5 * z; fontWeight: 700; color: ink; maxLines: 1 }
               }
             }
           }
@@ -466,10 +474,10 @@ face "glasshaus today" {
             borderColor: keyWall
             radius: 0
             padding: [12, 11]
-            Icon { name: "note"; col: soft; size: 36 }
+            Icon { name: "note"; col: soft; size: 36 * z }
             Spacer { weight: 1 }
-            Text { text: "Nothing playing"; font: grot; fontSize: 15; fontWeight: 700; color: ink; maxLines: 1 }
-            Text { text: "Start music or a podcast in any app."; font: grot; fontSize: 10.5; fontWeight: 500; color: soft; maxLines: 2 }
+            Text { text: "Nothing playing"; font: grot; fontSize: 15 * z; fontWeight: 700; color: ink; maxLines: 1 }
+            Text { text: "Start music or a podcast in any app."; font: grot; fontSize: 10.5 * z; fontWeight: 500; color: soft; maxLines: 2 }
           }
         }
       }
@@ -489,29 +497,29 @@ face "glasshaus today" {
             gap: 6
             align: center
             if playing { Box { size: 7; background: cPink } }
-            Text { text: upper(mp.available == false ? "music" : !has ? "player" : playing ? "now playing" : "paused"); font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: playing ? cPink : soft; maxLines: 1 }
+            Text { text: upper(mp.available == false ? "music" : !has ? "player" : playing ? "now playing" : "paused"); font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: playing ? cPink : soft; maxLines: 1 }
           }
-          Text { text: has ? mp.title : mp.available == false ? "Allow notification access to see and control music here." : "The title and the keys show up here once something plays."; font: grot; fontSize: has ? 15 : 11.5; fontWeight: has ? 700 : 500; color: has ? ink : soft; maxLines: has ? 3 : 4 }
+          Text { text: has ? mp.title : mp.available == false ? "Allow notification access to see and control music here." : "The title and the keys show up here once something plays."; font: grot; fontSize: (has ? 15 : 11.5) * z; fontWeight: has ? 700 : 500; color: has ? ink : soft; maxLines: has ? 3 : 4 }
           if has {
-            Text { text: mp.artist ?? mp.app ?? ""; font: grot; fontSize: 11; fontWeight: 500; color: soft; maxLines: 1 }
+            Text { text: mp.artist ?? mp.app ?? ""; font: grot; fontSize: 11 * z; fontWeight: 500; color: soft; maxLines: 1 }
           }
           Spacer { weight: 1 }
           if has {
             Row {
               gap: 6
               fill: width
-              height: 40 + ds
+              height: 40 * z + ds
               Box {
                 weight: 1
-                height: 40 + ds
+                height: 40 * z + ds
                 onPress: held = "prev"
                 onRelease: held = ""
                 onTap: { haptic(); media("previous") }
                 ripple: false
-                Box { fill: width; height: ds; offset: [0, 40]; background: keyWall; visible: !(held == "prev") }
+                Box { fill: width; height: ds; offset: [0, 40 * z]; background: keyWall; visible: !(held == "prev") }
                 Box {
                   fill: width
-                  height: 40
+                  height: 40 * z
                   offset: [0, held == "prev" ? ds : 0]
                   animate offset: spring(0.62, 1600)
                   background: alpha(held == "prev" ? mix(surface, ink, 0.2) : surface, held == "prev" ? downA : cardA)
@@ -520,20 +528,20 @@ face "glasshaus today" {
                   borderColor: keyWall
                   radius: 0
                   align: center
-                  Icon { name: "prev"; col: ink; size: 16 }
+                  Icon { name: "prev"; col: ink; size: 16 * z }
                 }
               }
               Box {
                 weight: 1.5
-                height: 40 + ds
+                height: 40 * z + ds
                 onPress: held = "play"
                 onRelease: held = ""
                 onTap: { haptic(); media("toggle") }
                 ripple: false
-                Box { fill: width; height: ds; offset: [0, 40]; background: cPink; visible: !(held == "play") }
+                Box { fill: width; height: ds; offset: [0, 40 * z]; background: cPink; visible: !(held == "play") }
                 Box {
                   fill: width
-                  height: 40
+                  height: 40 * z
                   offset: [0, held == "play" ? ds : 0]
                   animate offset: spring(0.62, 1600)
                   background: alpha(cPink, held == "play" ? downA : bandA)
@@ -542,20 +550,20 @@ face "glasshaus today" {
                   borderColor: cPink
                   radius: 0
                   align: center
-                  Icon { name: playing ? "pause" : "play"; col: onCap; size: 18 }
+                  Icon { name: playing ? "pause" : "play"; col: onCap; size: 18 * z }
                 }
               }
               Box {
                 weight: 1
-                height: 40 + ds
+                height: 40 * z + ds
                 onPress: held = "next"
                 onRelease: held = ""
                 onTap: { haptic(); media("next") }
                 ripple: false
-                Box { fill: width; height: ds; offset: [0, 40]; background: keyWall; visible: !(held == "next") }
+                Box { fill: width; height: ds; offset: [0, 40 * z]; background: keyWall; visible: !(held == "next") }
                 Box {
                   fill: width
-                  height: 40
+                  height: 40 * z
                   offset: [0, held == "next" ? ds : 0]
                   animate offset: spring(0.62, 1600)
                   background: alpha(held == "next" ? mix(surface, ink, 0.2) : surface, held == "next" ? downA : cardA)
@@ -564,7 +572,7 @@ face "glasshaus today" {
                   borderColor: keyWall
                   radius: 0
                   align: center
-                  Icon { name: "next"; col: ink; size: 16 }
+                  Icon { name: "next"; col: ink; size: 16 * z }
                 }
               }
             }
@@ -604,10 +612,10 @@ face "glasshaus today" {
             radius: 0
             padding: [bw + 8, bw + 8]
             Box {
-              size: 40
+              size: 40 * z
               background: alpha(cPink, bandL)
               align: center
-              Icon { name: "bell"; col: onCap; size: 26 }
+              Icon { name: "bell"; col: onCap; size: 26 * z }
             }
             Spacer { weight: 1 }
             Column {
@@ -615,8 +623,8 @@ face "glasshaus today" {
               fill: width
               background: alpha(cPink, bandL)
               padding: [10, 7]
-              Text { text: "Allow notification access"; font: grot; fontSize: 16; fontWeight: 700; color: onCap; maxLines: 1 }
-              Text { text: "Opens the setting. Your notifications and what's playing show here after."; font: grot; fontSize: 11; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 2 }
+              Text { text: "Allow notification access"; font: grot; fontSize: 16 * z; fontWeight: 700; color: onCap; maxLines: 1 }
+              Text { text: "Opens the setting. Your notifications and what's playing show here after."; font: grot; fontSize: 11 * z; fontWeight: 500; color: alpha(onCap, 0.8); maxLines: 2 }
             }
           }
         }
@@ -634,15 +642,15 @@ face "glasshaus today" {
             borderColor: keyWall
             radius: 0
             padding: [14, 12]
-            Text { text: "NOTIFICATIONS"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft }
+            Text { text: "NOTIFICATIONS"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft }
             Spacer { weight: 1 }
             Row {
               gap: 10
               align: center
-              Icon { name: "check"; col: cGreen; size: 26 }
+              Icon { name: "check"; col: cGreen; size: 26 * z }
               Text { text: "All clear"; font: grot; fontSize: c * 0.26; fontWeight: 700; color: ink; maxLines: 1 }
             }
-            Text { text: "Nothing is waiting for you."; font: grot; fontSize: 11; fontWeight: 500; color: soft; maxLines: 1 }
+            Text { text: "Nothing is waiting for you."; font: grot; fontSize: 11 * z; fontWeight: 500; color: soft; maxLines: 1 }
           }
         }
       } else {
@@ -683,12 +691,12 @@ face "glasshaus today" {
                   gap: 0
                   weight: 1
                   padding: [9, 0, 6, 0]
-                  Text { text: item.title; font: grot; fontSize: 12; fontWeight: 700; color: ink; maxLines: 1 }
+                  Text { text: item.title; font: grot; fontSize: 12 * z; fontWeight: 700; color: ink; maxLines: 1 }
                   if item.text != "" {
-                    Text { text: item.text; font: grot; fontSize: 10; fontWeight: 500; color: soft; maxLines: 1 }
+                    Text { text: item.text; font: grot; fontSize: 10 * z; fontWeight: 500; color: soft; maxLines: 1 }
                   }
                 }
-                Text { text: fmtAgo(item.time, now); font: grot; fontSize: 9.5; fontWeight: 600; color: soft; padding: [0, 0, 10, 0]; maxLines: 1 }
+                Text { text: fmtAgo(item.time, now); font: grot; fontSize: 9.5 * z; fontWeight: 600; color: soft; padding: [0, 0, 10, 0]; maxLines: 1 }
               }
             }
             if item.clearable != false {
@@ -711,7 +719,7 @@ face "glasshaus today" {
                   borderColor: cRed
                   radius: 0
                   align: center
-                  Icon { name: "x"; col: onCap; size: 14 }
+                  Icon { name: "x"; col: onCap; size: 14 * z }
                 }
               }
             }
@@ -730,7 +738,7 @@ face "glasshaus today" {
               borderColor: keyWall
               radius: 0
               padding: [12, 9]
-              Text { text: "NO MORE NOTIFICATIONS"; font: grot; fontSize: 9.5; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
+              Text { text: "NO MORE NOTIFICATIONS"; font: grot; fontSize: 9.5 * z; fontWeight: 700; letterSpacing: 0.8; color: soft; maxLines: 1 }
             }
           }
         }
@@ -760,8 +768,8 @@ face "glasshaus today" {
               radius: 0
               align: center
               padding: [11, 0]
-              Icon { name: "x"; col: onCap; size: 14 }
-              Text { text: noteCount > 3 ? "Clear all ${noteCount}" : "Clear all"; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
+              Icon { name: "x"; col: onCap; size: 14 * z }
+              Text { text: noteCount > 3 ? "Clear all ${noteCount}" : "Clear all"; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
             }
           }
           Box {
@@ -785,8 +793,8 @@ face "glasshaus today" {
               radius: 0
               align: center
               padding: [11, 0]
-              Icon { name: "clock"; col: onCap; size: 15 }
-              Text { text: "Snooze all 1 h"; font: grot; fontSize: 12; fontWeight: 700; color: onCap; maxLines: 1 }
+              Icon { name: "clock"; col: onCap; size: 15 * z }
+              Text { text: "Snooze all 1 h"; font: grot; fontSize: 12 * z; fontWeight: 700; color: onCap; maxLines: 1 }
             }
           }
         }
@@ -835,7 +843,7 @@ face "glasshaus today" {
                   if mono { Image { src: a.icon; size: c * 0.3; tint: onCap } } else { Image { src: a.icon; size: c * 0.34 } }
                 }
               }
-              Text { text: a.name; font: grot; fontSize: 11.5; fontWeight: 700; color: onCap; maxLines: 1; background: alpha(tint, bandL); padding: [bw + 6, 4, bw + 4, bw + 5] }
+              Text { text: a.name; font: grot; fontSize: 11.5 * z; fontWeight: 700; color: onCap; maxLines: 1; background: alpha(tint, bandL); padding: [bw + 6, 4, bw + 4, bw + 5] }
             }
           }
         } else {
@@ -859,7 +867,7 @@ face "glasshaus today" {
   component Rail(no, what, tint) {
     Column {
       width: sideW
-      height: c * min(rowsFit, max(rowsA, rowsB) + 1)
+      height: slim ? availH : c * rowsUsed
       gap: 0
       padding: [gp, gp, 10, gp]
       Column {
@@ -911,7 +919,7 @@ face "glasshaus today" {
     Column {
       gap: 0
       Music { }
-      if wide {
+      if two {
         AppRow { from: 0 }
         AppRow { from: 4 }
       } else {
@@ -923,7 +931,7 @@ face "glasshaus today" {
   component PartB() {
     Column {
       gap: 0
-      if wide {
+      if two {
         Notes { }
       } else {
         AppRow { from: 0 }
@@ -939,19 +947,32 @@ face "glasshaus today" {
     padding: [m + screenLeft, screenTop + 8, m + screenRight, 0]
     if !wide { Header { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint } }
     Spacer { weight: 1 }
-    if wide {
+    if slim {
+      Row {
+        gap: 0
+        Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
+        Column {
+          gap: 0
+          height: availH
+          scroll: true
+          PartA { }
+          PartB { }
+          Extra { n: 2; from: 0 }
+        }
+      }
+    } else if wide {
       Row {
         gap: 0
         Rail { no: pageNo; what: pageWhat; tint: tabs[pageIx].tint }
         Column {
           gap: 0
           PartA { }
-          Extra { n: max(rowsFit - rowsA, 0); from: 0 }
+          Extra { n: rowsUsed - rowsA; from: 0 }
         }
         Column {
           gap: 0
           PartB { }
-          Extra { n: max(rowsFit - rowsB, 0); from: max(rowsFit - rowsA, 0) * 4 }
+          Extra { n: rowsUsed - rowsB; from: (rowsUsed - rowsA) * 4 }
         }
       }
     } else {

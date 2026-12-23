@@ -2,7 +2,7 @@ face "my apps" {
   // A whole page left of page 1: your apps, sorted into categories.
   // Tap opens an app, long-press shows its menu (move, reorder, remove).
   // "edit" at the top: rename, reorder and delete categories, add apps.
-  meta { owl: 16; description: "Your apps in categories: sorted automatically at first, then arranged your way"; version: "1.1.1"; license: "MIT"; category: "home" }
+  meta { owl: 16; description: "Your apps in categories: sorted automatically at first, then arranged your way"; version: "1.1.2"; license: "MIT"; category: "home" }
 
   strings {
     en {
@@ -64,8 +64,10 @@ face "my apps" {
   let sorted = all.sortBy(a => lower(a.name))
   let found = query == "" ? sorted : rank(sorted, query)
   let tints = [accent, blue, green, magenta, orange, cyan, yellow, red]
+  // Categories in two columns where it is wide enough for both.
+  let colN = (tileWidth ?? 400) >= 760 && (tileWidth ?? 400) > (tileHeight ?? 900) ? 2 : 1
   // As many columns as fit at ~60 dp per app: 6 on a phone, more unfolded.
-  let per = clamp(floor(((tileWidth ?? 400) - 40) / 60), 5, 12)
+  let per = clamp(floor(((tileWidth ?? 400) / colN - 40) / 60), 5, 12)
   let total = len(flatten(cats.map(c => c.apps.filter(k => get(byKey, k) != null))))
   let glass = alpha(mix(background, surface, 0.5), max(tileOpacity, 0.6))
 
@@ -87,6 +89,143 @@ face "my apps" {
     Text { text: label; color: tint; padding: [16, 11]; fill: width; maxLines: 1 }
   }
 
+  component Category(c, ci) {
+    let tint = tints[ci % len(tints)]
+    let shown = c.apps.filter(k => get(byKey, k) != null)
+    Column {
+      gap: 6
+      padding: [8, 8, 8, 4]
+      frost: tileFrost
+      background: glass
+      border: 1
+      borderColor: alpha(tint, 0.25)
+      radius: 14 * corners
+
+      // Category heading
+      if edit {
+        Row {
+          align: center
+          gap: 6
+          Box { size: 10; radius: 5; background: tint }
+          Input { text: c.name; placeholder: str.name; weight: 1; onChange: cats = set(cats, ci, merge(cats[ci], {name: value})) }
+          if ci > 0 {
+            Text { text: "↑"; fontSize: 20; padding: [10, 4]; onTap: cats = set(set(cats, ci - 1, cats[ci]), ci, cats[ci - 1]) }
+          }
+          if ci < len(cats) - 1 {
+            Text { text: "↓"; fontSize: 20; padding: [10, 4]; onTap: cats = set(set(cats, ci + 1, cats[ci]), ci, cats[ci + 1]) }
+          }
+          Text { text: "✕"; fontSize: 18; color: red; padding: [10, 4]; onTap: cats = remove(cats, ci) }
+        }
+      } else {
+        Row {
+          align: center
+          gap: 8
+          Box { size: 4; height: 14; radius: 2; background: tint }
+          Text { text: c.name; font: sans; fontSize: 14; fontWeight: 600; color: mix(tint, foreground, 0.35); weight: 1; maxLines: 1 }
+          Text { text: "${len(shown)}"; font: sans; fontSize: 12; color: muted; padding: [0, 0, 4, 0] }
+        }
+      }
+
+      if len(shown) == 0 && !edit {
+        Text { text: str.empty; style: small; color: muted }
+      }
+
+      Grid {
+        columns: per
+        gap: 2
+        for k in shown key k {
+          let a = get(byKey, k)[0]
+          let id = "${ci}|${k}"
+          let pos = indexOf(c.apps, k)
+          Column {
+            gap: 3
+            align: center
+            padding: [0, 4]
+            radius: 10 * corners
+            background: menu == id ? alpha(accent, 0.18) : transparent
+            onTap: { if edit { menu = id } else { open(k) } }
+            onLongPress: { haptic(); menu = id }
+            Box {
+              size: 44
+              align: topEnd
+              Image { src: a.icon; size: 44; label: a.name }
+              if edit {
+                Box { size: 12; radius: 6; background: tint; border: 2; borderColor: background }
+              }
+            }
+            Text { text: a.name; font: sans; fontSize: 11; color: alpha(foreground, 0.9); align: center; maxLines: 1 }
+
+            Popup {
+              visible: menu == id
+              onDismiss: menu = ""
+              width: 240
+              gap: 0
+              Text { text: a.name; style: label; color: muted; padding: [16, 10, 16, 4]; maxLines: 1 }
+              Box { fill: width; onTap: { menu = ""; open(k) }; Item { label: str.open } }
+              if pos > 0 {
+                Box {
+                  fill: width
+                  onTap: { cats = set(cats, ci, merge(c, {apps: set(set(c.apps, pos - 1, k), pos, c.apps[pos - 1])})); menu = "" }
+                  Item { label: str.forward }
+                }
+              }
+              if pos < len(c.apps) - 1 {
+                Box {
+                  fill: width
+                  onTap: { cats = set(cats, ci, merge(c, {apps: set(set(c.apps, pos + 1, k), pos, c.apps[pos + 1])})); menu = "" }
+                  Item { label: str.backward }
+                }
+              }
+              if pos > 0 {
+                Box {
+                  fill: width
+                  onTap: { cats = set(cats, ci, merge(c, {apps: flatten([[k], c.apps.filter(z => z != k)])})); menu = "" }
+                  Item { label: str.toStart }
+                }
+              }
+              if len(cats) > 1 {
+                Text { text: str.moveTo; style: label; color: muted; padding: [16, 10, 16, 4] }
+                for o, oi in cats {
+                  if oi != ci {
+                    Box {
+                      fill: width
+                      onTap: {
+                        cats = cats.map(x => merge(x, {apps: x.apps.filter(z => z != k)}))
+                        cats = set(cats, oi, merge(cats[oi], {apps: flatten([cats[oi].apps, [k]])}))
+                        menu = ""
+                      }
+                      Item { label: "  ${o.name}"; tint: tints[oi % len(tints)] }
+                    }
+                  }
+                }
+              }
+              Box {
+                fill: width
+                onTap: { cats = set(cats, ci, merge(c, {apps: c.apps.filter(z => z != k)})); menu = "" }
+                Item { label: str.remove; tint: red }
+              }
+            }
+          }
+        }
+      }
+
+      if edit {
+        Text {
+          text: str.addApps
+          style: small
+          color: tint
+          align: center
+          fill: width
+          padding: [0, 10]
+          border: 1
+          borderColor: alpha(tint, 0.4)
+          radius: 12 * corners
+          onTap: { query = ""; picking = ci }
+        }
+      }
+    }
+  }
+
   Box {
     fill: true
 
@@ -106,138 +245,17 @@ face "my apps" {
         Text { text: edit ? str.done : str.edit; font: sans; fontSize: 13; color: edit ? background : foreground; background: edit ? accent : transparent; padding: [12, 6]; border: 1; borderColor: edit ? accent : alpha(foreground, 0.35); radius: 14 * corners; onTap: { edit = !edit; menu = "" } }
       }
 
-      for c, ci in cats {
-        let tint = tints[ci % len(tints)]
-        let shown = c.apps.filter(k => get(byKey, k) != null)
-        Column {
-          gap: 6
-          padding: [8, 8, 8, 4]
-          frost: tileFrost
-          background: glass
-          border: 1
-          borderColor: alpha(tint, 0.25)
-          radius: 14 * corners
-
-          // Category heading
-          if edit {
-            Row {
-              align: center
-              gap: 6
-              Box { size: 10; radius: 5; background: tint }
-              Input { text: c.name; placeholder: str.name; weight: 1; onChange: cats = set(cats, ci, merge(cats[ci], {name: value})) }
-              if ci > 0 {
-                Text { text: "↑"; fontSize: 20; padding: [10, 4]; onTap: cats = set(set(cats, ci - 1, cats[ci]), ci, cats[ci - 1]) }
-              }
-              if ci < len(cats) - 1 {
-                Text { text: "↓"; fontSize: 20; padding: [10, 4]; onTap: cats = set(set(cats, ci + 1, cats[ci]), ci, cats[ci + 1]) }
-              }
-              Text { text: "✕"; fontSize: 18; color: red; padding: [10, 4]; onTap: cats = remove(cats, ci) }
-            }
-          } else {
-            Row {
-              align: center
+      if colN == 1 {
+        for c, ci in cats { Category { c: c; ci: ci } }
+      } else {
+        Row {
+          align: top
+          gap: 8
+          for side in [0, 1] {
+            Column {
+              weight: 1
               gap: 8
-              Box { size: 4; height: 14; radius: 2; background: tint }
-              Text { text: c.name; font: sans; fontSize: 14; fontWeight: 600; color: mix(tint, foreground, 0.35); weight: 1; maxLines: 1 }
-              Text { text: "${len(shown)}"; font: sans; fontSize: 12; color: muted; padding: [0, 0, 4, 0] }
-            }
-          }
-
-          if len(shown) == 0 && !edit {
-            Text { text: str.empty; style: small; color: muted }
-          }
-
-          Grid {
-            columns: per
-            gap: 2
-            for k in shown key k {
-              let a = get(byKey, k)[0]
-              let id = "${ci}|${k}"
-              let pos = indexOf(c.apps, k)
-              Column {
-                gap: 3
-                align: center
-                padding: [0, 4]
-                radius: 10 * corners
-                background: menu == id ? alpha(accent, 0.18) : transparent
-                onTap: { if edit { menu = id } else { open(k) } }
-                onLongPress: { haptic(); menu = id }
-                Box {
-                  size: 44
-                  align: topEnd
-                  Image { src: a.icon; size: 44; label: a.name }
-                  if edit {
-                    Box { size: 12; radius: 6; background: tint; border: 2; borderColor: background }
-                  }
-                }
-                Text { text: a.name; font: sans; fontSize: 11; color: alpha(foreground, 0.9); align: center; maxLines: 1 }
-
-                Popup {
-                  visible: menu == id
-                  onDismiss: menu = ""
-                  width: 240
-                  gap: 0
-                  Text { text: a.name; style: label; color: muted; padding: [16, 10, 16, 4]; maxLines: 1 }
-                  Box { fill: width; onTap: { menu = ""; open(k) }; Item { label: str.open } }
-                  if pos > 0 {
-                    Box {
-                      fill: width
-                      onTap: { cats = set(cats, ci, merge(c, {apps: set(set(c.apps, pos - 1, k), pos, c.apps[pos - 1])})); menu = "" }
-                      Item { label: str.forward }
-                    }
-                  }
-                  if pos < len(c.apps) - 1 {
-                    Box {
-                      fill: width
-                      onTap: { cats = set(cats, ci, merge(c, {apps: set(set(c.apps, pos + 1, k), pos, c.apps[pos + 1])})); menu = "" }
-                      Item { label: str.backward }
-                    }
-                  }
-                  if pos > 0 {
-                    Box {
-                      fill: width
-                      onTap: { cats = set(cats, ci, merge(c, {apps: flatten([[k], c.apps.filter(z => z != k)])})); menu = "" }
-                      Item { label: str.toStart }
-                    }
-                  }
-                  if len(cats) > 1 {
-                    Text { text: str.moveTo; style: label; color: muted; padding: [16, 10, 16, 4] }
-                    for o, oi in cats {
-                      if oi != ci {
-                        Box {
-                          fill: width
-                          onTap: {
-                            cats = cats.map(x => merge(x, {apps: x.apps.filter(z => z != k)}))
-                            cats = set(cats, oi, merge(cats[oi], {apps: flatten([cats[oi].apps, [k]])}))
-                            menu = ""
-                          }
-                          Item { label: "  ${o.name}"; tint: tints[oi % len(tints)] }
-                        }
-                      }
-                    }
-                  }
-                  Box {
-                    fill: width
-                    onTap: { cats = set(cats, ci, merge(c, {apps: c.apps.filter(z => z != k)})); menu = "" }
-                    Item { label: str.remove; tint: red }
-                  }
-                }
-              }
-            }
-          }
-
-          if edit {
-            Text {
-              text: str.addApps
-              style: small
-              color: tint
-              align: center
-              fill: width
-              padding: [0, 10]
-              border: 1
-              borderColor: alpha(tint, 0.4)
-              radius: 12 * corners
-              onTap: { query = ""; picking = ci }
+              for c, ci in cats { if ci % 2 == side { Category { c: c; ci: ci } } }
             }
           }
         }

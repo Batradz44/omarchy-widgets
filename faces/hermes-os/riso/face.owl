@@ -17,7 +17,7 @@ face "riso" {
   meta {
     owl: 24
     description: "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
-    version: "1.1.2"
+    version: "1.1.3"
     license: "MIT"
     category: "productivity"
   }
@@ -899,6 +899,11 @@ if __name__ == '__main__':
   let W = tileWidth ?? 432
   // Sideways the cover's cards stand in two columns: the day at the left, the reading at the right.
   let wide = W > H
+  // The print's size: larger on a tablet, the big day smaller where its column is narrow.
+  let z = W >= 760 && H >= 700 ? 1.35 : 1
+  let dz = (wide ? (W - 50) / 2 : W - 32) < 316 ? 0.7 : z
+  // A cover too low for all its cards scrolls them; the other sections keep to a column that reads well.
+  let low = !wide && H - topInset - navInset < 740
   let DRAGW = W * 0.62
   let secIds = ["cover", "think", "news", "desk"]
   let secName = {cover: "Cover", think: "Think", news: "News", desk: "Desk"}
@@ -911,6 +916,7 @@ if __name__ == '__main__':
   let prog = di < 0 || mode == 0 ? 0 : mode == 1 ? clamp(pA + abs(fx) / DRAGW, 0, 1) : time < t0 - 2 ? pB : lerp(pA, pB, clamp((time - t0) / tDur, 0, 1))
   let flipped = di >= 0 && prog >= 0.42
   let shown = flipped ? dest : sec
+  let sideRoom = shown == "cover" ? 0 : max(0, (W - max(16, screenLeft) - max(16, screenRight) - 760) / 2)
   let outP = clamp(prog / 0.4, 0, 1)
   let outE = outP * outP * (3 - 2 * outP)
   let inS = range(7).map(j => clamp((prog - 0.44 - j * 0.045) / 0.32, 0, 1)).map(v => v * v * (3 - 2 * v))
@@ -1013,7 +1019,7 @@ if __name__ == '__main__':
   let dockBc = bcOn || any(dockAll, s => s.id == "bc" && s.app != null)
   let dock = dockAll.filter(s => s.id == "bc" ? dockBc : s.id == "cal" ? !dockBc : true)
   // How many headlines the cover has room for.
-  let hlN = (H - topInset - navInset > 840 ? 3 : 2) + (bcOn ? 0 : 1)
+  let hlN = (z > 1 ? 6 : H - topInset - navInset > 840 ? 3 : 2) + (bcOn ? 0 : 1)
 
   // ══ Think: a philosophical question a day ══════════════════════════════════════════════════════════════════════
   // a (area), w (who asked it), q, i (the idea), y (the case for), n (the case against), s (to sit with).
@@ -1120,7 +1126,7 @@ if __name__ == '__main__':
   // second passes they're printed over take turns by story.
   let nwPics = "~/.local/share/riso/news-pics/"
   let nwInks = [pink, sea, sun]
-  let nwLeadH = floor((W - 61) * 0.56)
+  let nwLeadH = floor(min((min(W - 32, 760) - 29) * 0.56, wide ? H * 0.5 : H))
   let headlines = nwAll.take(hlN).map(s => merge(s, {tag: s.cat == "med" ? s.sub : s.cat}))
 
   // ══ Desk: Basecamp ═════════════════════════════════════════════════════════════════════════════════════════════
@@ -1153,23 +1159,23 @@ if __name__ == '__main__':
   // ══ parts ═══════════════════════════════════════════════════════════════════════════════════════════════════════
   // Text in the zine's four faces: T the grotesque, S the serif, I its italic, M the typewriter for labels.
   component T(s, sz = 14, w = 500, col = ink, lines = 1, al = "start", ls = 0) {
-    Text { text: s; font: brico; fontSize: sz; fontWeight: w; color: col; maxLines: lines; align: al; letterSpacing: ls }
+    Text { text: s; font: brico; fontSize: sz * z; fontWeight: w; color: col; maxLines: lines; align: al; letterSpacing: ls }
   }
   component S(s, sz = 15, w = 400, col = ink, lines = 30, al = "start") {
-    Text { text: s; font: frau; fontSize: sz; fontWeight: w; color: col; maxLines: lines; align: al }
+    Text { text: s; font: frau; fontSize: sz * z; fontWeight: w; color: col; maxLines: lines; align: al }
   }
   component I(s, sz = 22, w = 400, col = ink, lines = 8, al = "start") {
-    Text { text: s; font: frauI; fontSize: sz; fontWeight: w; color: col; maxLines: lines; align: al }
+    Text { text: s; font: frauI; fontSize: sz * z; fontWeight: w; color: col; maxLines: lines; align: al }
   }
   component M(s, sz = 10.5, col = ink, ls = 1.1, lines = 1, al = "start") {
-    Text { text: s; font: mono; fontSize: sz; color: col; letterSpacing: ls; maxLines: lines; align: al }
+    Text { text: s; font: mono; fontSize: sz * z; color: col; letterSpacing: ls; maxLines: lines; align: al }
   }
 
   // A heading printed twice: the second drum's pass (pink unless said) a little out of register, under the ink.
   component Head(s, sz = 46, ghost = pink, off = 0) {
     Box {
-      Text { text: s; font: brico; fontSize: sz; fontWeight: 800; letterSpacing: -1.4; color: alpha(ghost, 0.92); maxLines: 1; offset: [3 + 26 * off, 3 - 6 * off] }
-      Text { text: s; font: brico; fontSize: sz; fontWeight: 800; letterSpacing: -1.4; color: ink; maxLines: 1 }
+      Text { text: s; font: brico; fontSize: sz * z; fontWeight: 800; letterSpacing: -1.4; color: alpha(ghost, 0.92); maxLines: 1; offset: [3 + 26 * off, 3 - 6 * off] }
+      Text { text: s; font: brico; fontSize: sz * z; fontWeight: 800; letterSpacing: -1.4; color: ink; maxLines: 1 }
     }
   }
 
@@ -1555,14 +1561,14 @@ if __name__ == '__main__':
       Row {
         opacity: bA[1]
         offset: [bX[1], 0]
-        height: 116
+        height: 116 * z
         gap: 10
         align: center
         Box {
-          width: len(fmtTime(now, "d")) > 1 ? 174 : 140
-          height: 116
-          Text { text: fmtTime(now, "d"); font: brico; fontSize: 112; fontWeight: 800; letterSpacing: -6; color: alpha(sea, 0.9); offset: [6 + 30 * regE, -16]; maxLines: 1 }
-          Text { text: fmtTime(now, "d"); font: brico; fontSize: 112; fontWeight: 800; letterSpacing: -6; color: ink; offset: [0, -20]; maxLines: 1 }
+          width: len(fmtTime(now, "d")) > 1 ? 174 * dz : 140 * dz
+          height: 116 * dz
+          Text { text: fmtTime(now, "d"); font: brico; fontSize: 112 * dz; fontWeight: 800; letterSpacing: -6 * dz; color: alpha(sea, 0.9); offset: [6 + 30 * regE, -16 * dz]; maxLines: 1 }
+          Text { text: fmtTime(now, "d"); font: brico; fontSize: 112 * dz; fontWeight: 800; letterSpacing: -6 * dz; color: ink; offset: [0, -20 * dz]; maxLines: 1 }
         }
         Column {
           weight: 1
@@ -1582,14 +1588,14 @@ if __name__ == '__main__':
               borderColor: ink
               // Until the place is allowed the weather goes by the network's; a tap asks for it.
               onTap: { if here.granted == false { haptic("light"); location("request") } }
-              I { s: fmtTime(now, "EEEE"); sz: 26; w: 500; lines: 1 }
+              I { s: fmtTime(now, "EEEE"); sz: dz < 1 ? 19 : 26; w: 500; lines: 1 }
               M { s: upper(fmtTime(now, "MMMM yyyy")); sz: 10 }
               Box { fill: width; height: 1.5; background: rule }
               if wxCur != null {
                 Row {
                   gap: 8
                   align: center
-                  Text { text: weatherIcon(wxCur.weatherCode, night); font: icon; fontSize: 22; color: sea }
+                  Text { text: weatherIcon(wxCur.weatherCode, night); font: icon; fontSize: 22 * z; color: sea }
                   T { s: "${wxNow}°"; sz: 22; w: 800; ls: -0.5 }
                   Column {
                     weight: 1
@@ -1784,14 +1790,14 @@ if __name__ == '__main__':
         for s in dock key s.id {
           Box {
             weight: 1
-            height: 44
+            height: 44 * z
             align: center
             background: paper
             border: 2
             borderColor: ink
             radius: R
             onTap: { haptic("light"); if s.app != null { androidApp(s.app.key) } else if s.id == "cal" { calendar("open") } else if s.alt != "" { url(s.alt) } }
-            if s.app != null && mono { Image { src: "mask:a:" + s.app.key; size: 26; tint: ink; label: s.label } } else if s.app != null { Image { src: s.app.icon; size: 26; label: s.label } } else { T { s: sub(s.label, 0, 1); sz: 20; w: 800; col: pink; al: "center" } }
+            if s.app != null && mono { Image { src: "mask:a:" + s.app.key; size: 26 * z; tint: ink; label: s.label } } else if s.app != null { Image { src: s.app.icon; size: 26 * z; label: s.label } } else { T { s: sub(s.label, 0, 1); sz: 20; w: 800; col: pink; al: "center" } }
           }
         }
       }
@@ -1878,7 +1884,7 @@ if __name__ == '__main__':
       Column {
         weight: 1
         gap: 10
-        padding: [0, 6, 0, 10]
+        padding: [sideRoom, 6, sideRoom, 10]
         offset: [rub, 0]
         animate offset: spring(0.8, 320)
 
@@ -1912,11 +1918,23 @@ if __name__ == '__main__':
               }
             }
           } else {
-            CoverDay { }
-            CoverToday { }
-            CoverQuestion { }
-            CoverNews { }
-            Spacer { weight: 1 }
+            if low {
+              Column {
+                weight: 1
+                scroll: true
+                gap: 10
+                CoverDay { }
+                CoverToday { }
+                CoverQuestion { }
+                CoverNews { }
+              }
+            } else {
+              CoverDay { }
+              CoverToday { }
+              CoverQuestion { }
+              CoverNews { }
+              Spacer { weight: 1 }
+            }
             if bcOn { CoverCounts { } }
             CoverApps { }
           }

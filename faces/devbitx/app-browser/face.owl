@@ -1,6 +1,6 @@
 face "app browser" {
   // The empty page left of home: a clean browser for the phone's apps, with categories and folders.
-  meta { owl: 21; description: "A clean app browser: search, categories by kind, folders that group your apps, and a favorites folder you build by long-pressing an app"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 21; description: "A clean app browser: search, categories by kind, folders that group your apps, and a favorites folder you build by long-pressing an app"; version: "1.0.1"; license: "MIT"; category: "productivity" }
   page: 0
 
   source d = android.drawer
@@ -44,12 +44,16 @@ face "app browser" {
   // `wide` makes the rail two columns and gives the grid the rest of the width.
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
   let dense = density == "compact"
-  let iconSize = dense ? 52 : 76
+  // A small phone gets a slimmer rail and smaller icons.
+  let slim = (tileWidth ?? 400) < 360
+  // The two-column rail needs the room of a big phone or a tablet.
+  let railTwo = wide && (tileWidth ?? 0) >= 800
+  let iconSize = dense ? 52 : slim ? 56 : 76
   let iconRadius = (dense ? 12 : 20) * corners
   let cellWidth = dense ? 84 : 108
-  let railWidth = searching ? 0 : (railOpen ? (wide ? 200 : 150) : 44)
+  let railWidth = searching ? 0 : (railOpen ? (railTwo ? 270 : slim ? 116 : 150) : 44)
   let railGap = searching ? 0 : (wide ? 14 : 10)
-  let contentWidth = max(240, (tileWidth ?? 600) - 36 - railWidth - railGap)
+  let contentWidth = max(150, (tileWidth ?? 600) - 36 - railWidth - railGap)
   let columns = max(2, floor((contentWidth - 12) / cellWidth))
 
   // Categories come from what the drawer knows about each app: its kind, profile and how recently it opened.
@@ -97,7 +101,7 @@ face "app browser" {
   // Favorites first, then the most recently opened apps: a strip for one-tap launching.
   let recent = all.filter(a => a.last != null).sortBy(a => -a.last)
   let favs = favorites.map(k => all.find(a => a.key == k)).filter(a => a != null)
-  let stripCount = max(3, min(10, floor((contentWidth - 8) / 76)))
+  let stripCount = max(slim ? 2 : 3, min(10, floor((contentWidth - 8) / 76)))
   let strip = (favs + recent.filter(a => !contains(favorites, a.key))).take(stripCount)
 
   background: linear(0, 0, 0, 1, [alpha(background, 0.9), alpha(background, 0.68), alpha(background, 0.72), alpha(background, 0.92)])
@@ -258,6 +262,7 @@ face "app browser" {
 
     Row {
       gap: railGap
+      align: wide ? "top" : "center"
 
       if !searching {
         Column {
@@ -281,7 +286,7 @@ face "app browser" {
             onTap: { pressed = ""; railOpen = !railOpen }
           }
           if railOpen {
-            if wide {
+            if railTwo {
               Row {
                 gap: 10
                 Column {
@@ -310,7 +315,7 @@ face "app browser" {
           Text { text: "apps"; style: title }
           Spacer { weight: 1 }
           Text {
-            text: dense ? "icons: small" : "icons: large"
+            text: slim ? (dense ? "small" : "large") : dense ? "icons: small" : "icons: large"
             color: muted
             background: pressed == "density" ? alpha(accent, 0.6) : alpha(surface, 0.5)
             padding: [10, 12]
@@ -324,7 +329,7 @@ face "app browser" {
             onRelease: pressed = ""
             onTap: { pressed = ""; density = dense ? "comfortable" : "compact"; haptic() }
           }
-          Text { text: "${len(all)} installed"; style: small; color: muted; padding: [0, 8] }
+          if contentWidth >= 300 { Text { text: "${len(all)} installed"; style: small; color: muted; maxLines: 1; padding: [0, 8] } }
         }
 
         Spacer { height: 12 }
@@ -335,7 +340,8 @@ face "app browser" {
           Text { text: "${len(found)}"; style: small; color: muted }
         }
 
-        if q == "" && len(strip) > 0 {
+        if (tileHeight ?? 900) < 480 { Spacer { height: 6 } }
+        if q == "" && len(strip) > 0 && (tileHeight ?? 900) >= 480 {
           Column {
             opacity: fade
             gap: 6
@@ -483,7 +489,7 @@ face "app browser" {
           }
         }
 
-        Text { text: "swipe up for all apps  ·  long press for options"; style: label; color: muted; align: center; fill: width; padding: [4, 8] }
+        if (tileHeight ?? 900) >= 480 { Text { text: "swipe up for all apps  ·  long press for options"; style: label; color: muted; align: center; fill: width; padding: [4, 8] } }
         Spacer { height: screenInset }
       }
     }

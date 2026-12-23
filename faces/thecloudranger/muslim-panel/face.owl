@@ -5,7 +5,7 @@ face "muslim-panel" {
   meta {
     owl: 13
     description: "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "productivity"
   }
@@ -434,6 +434,15 @@ face "muslim-panel" {
 
   // ── Layout ──
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // On a foldable or a tablet it's drawn larger, z times: laid out in W by H and scaled up
+  let z = clamp(min((tileWidth ?? 411) / (wide ? 1000 : 480), (tileHeight ?? 900) / (wide ? 800 : 860)), 1, 1.5)
+  let W = (tileWidth ?? 411) / z
+  let H = z > 1 ? ((tileHeight ?? 900) - 40) / z : tileHeight ?? 900
+  // Sideways on a phone the left side scrolls and the notices stand at its end
+  let short = wide && H < 560
+  let leftW = max(W * 0.4, W < 760 ? 290 : 340)
+  let small = short || H < 700
+  let slim = (wide ? W - leftW - 78 : W - 36) < 370
   let kbOpen = (screenInset ?? 0) > 100
 
   // The city field exists only while searching, so closing it takes the keyboard with it;
@@ -518,7 +527,7 @@ face "muslim-panel" {
   // ── Left: the arch, the clock and the day's prayers ──
   component ClockBlock() {
     Row {
-      gap: 18
+      gap: slim ? 12 : 18
       align: center
       Box {
         width: 108
@@ -546,12 +555,12 @@ face "muslim-panel" {
         Text {
           spans: use24h ? [clockH, {text: ":", color: acc}, clockM] : [clockH, {text: ":", color: acc}, clockM, {text: " ${ampm}", fontSize: 18, color: dim}]
           font: kufi
-          fontSize: 64
+          fontSize: slim ? 54 : 64
           fontWeight: 500
           color: ink
           maxLines: 1
         }
-        Text { text: gregStr; font: sans; fontSize: 14; fontWeight: 500; color: ink; maxLines: 1 }
+        Text { text: gregStr; font: sans; fontSize: slim ? 12 : 14; fontWeight: 500; color: ink; maxLines: 1 }
         Text { text: hijriEn; font: news; fontSize: 15; color: dim; maxLines: 1 }
         Row {
           gap: 10
@@ -706,7 +715,7 @@ face "muslim-panel" {
             haptic()
             pinnedApps = contains(pinnedApps, a.key) ? pinnedApps.filter(k => k != a.key) : flatten([pinnedApps, [a.key]])
           }
-          Image { src: a.icon; size: 36 }
+          Image { src: a.icon; size: slim ? 27 : 36 }
         }
       }
       Text {
@@ -728,7 +737,7 @@ face "muslim-panel" {
     Row {
       gap: 8
       align: center
-      padding: [12, 8]
+      padding: [slim || (tileWidth ?? 411) < 430 ? 9 : 12, 8]
       radius: 999
       background: activeTab == id ? acc : alpha(bg, 0)
       onTap: { haptic(); activeTab = id; showConfig = false; showPinModal = false }
@@ -739,8 +748,8 @@ face "muslim-panel" {
       } else {
         ScrollIcon { s: 17; tint: activeTab == id ? onAcc : acc }
       }
-      Text { text: label; font: sans; fontSize: 14; fontWeight: 600; color: activeTab == id ? onAcc : ink; maxLines: 1 }
-      if activeTab == id && wide {
+      Text { visible: !slim || activeTab == id; text: label; font: sans; fontSize: 14; fontWeight: 600; color: activeTab == id ? onAcc : ink; maxLines: 1 }
+      if activeTab == id && wide && !slim {
         Text { text: ar; font: amiri; fontSize: 14; color: activeTab == id ? alpha(onAcc, 0.8) : dim; maxLines: 1 }
       }
     }
@@ -761,8 +770,46 @@ face "muslim-panel" {
         color: showConfig ? onAcc : dim
         background: showConfig ? acc : alpha(bg, 0)
         radius: 999
-        padding: [10, 4]
+        padding: [(tileWidth ?? 411) < 430 ? 6 : 10, 4]
         onTap: { haptic(); showConfig = !showConfig; showPinModal = false }
+      }
+    }
+  }
+
+  component Suggested() {
+    if trim(hisnQuery) == "" && suggestCh != null && !kbOpen {
+      Row {
+        gap: 12
+        align: center
+        padding: [16, 12]
+        background: alpha(acc, 0.08)
+        border: 1
+        borderColor: alpha(acc, 0.3)
+        radius: 16
+        onTap: { haptic(); openCh = suggestCh.id }
+        FortIcon { s: 26; tint: acc; hole: themed ? alpha(background, 0.9) : mix(surf, acc, 0.08) }
+        Column {
+          gap: 0
+          weight: 1
+          Text { text: upper(suggestWhy); font: sans; fontSize: 10; fontWeight: 600; letterSpacing: 2; color: acc; maxLines: 1 }
+          Text { text: suggestCh.name; font: news; fontSize: 18; color: ink; maxLines: 1 }
+        }
+        Text { visible: !slim; text: suggestCh.alias; font: amiri; fontSize: 18; color: ink; maxLines: 1 }
+        Text { text: "›"; fontSize: 22; color: acc }
+      }
+    }
+  }
+
+  component Cats() {
+    if trim(hisnQuery) == "" {
+      Flow {
+        gap: 6
+        for c in cats key c.id {
+          Row {
+            onTap: { haptic(); hisnCat = c.id }
+            Chip { label: c.name; on: hisnCat == c.id }
+          }
+        }
       }
     }
   }
@@ -793,38 +840,8 @@ face "muslim-panel" {
           Text { text: "✕"; fontSize: 14; color: dim; padding: [6, 6]; onTap: hisnQuery = "" }
         }
       }
-      if trim(hisnQuery) == "" && suggestCh != null && !kbOpen {
-        Row {
-          gap: 12
-          align: center
-          padding: [16, 12]
-          background: alpha(acc, 0.08)
-          border: 1
-          borderColor: alpha(acc, 0.3)
-          radius: 16
-          onTap: { haptic(); openCh = suggestCh.id }
-          FortIcon { s: 26; tint: acc; hole: themed ? alpha(background, 0.9) : mix(surf, acc, 0.08) }
-          Column {
-            gap: 0
-            weight: 1
-            Text { text: upper(suggestWhy); font: sans; fontSize: 10; fontWeight: 600; letterSpacing: 2; color: acc; maxLines: 1 }
-            Text { text: suggestCh.name; font: news; fontSize: 18; color: ink; maxLines: 1 }
-          }
-          Text { text: suggestCh.alias; font: amiri; fontSize: 18; color: ink; maxLines: 1 }
-          Text { text: "›"; fontSize: 22; color: acc }
-        }
-      }
-      if trim(hisnQuery) == "" {
-        Flow {
-          gap: 6
-          for c in cats key c.id {
-            Row {
-              onTap: { haptic(); hisnCat = c.id }
-              Chip { label: c.name; on: hisnCat == c.id }
-            }
-          }
-        }
-      }
+      if !small { Suggested { } }
+      if !small { Cats { } }
       if len(shownCh) == 0 {
         Text { text: hisnCat == "saved" ? "Long-press a chapter to save it here." : "Nothing matches."; font: news; fontSize: 16; color: dim; align: center; padding: 24 }
       }
@@ -832,6 +849,12 @@ face "muslim-panel" {
         lazy: true
         weight: 1
         gap: 0
+        // Little height: these scroll away with the list
+        if small {
+          Suggested { }
+          Spacer { height: 10 }
+          Cats { }
+        }
         for c in shownCh key c.id {
           let saved = contains(savedCh, c.id)
           Row {
@@ -1249,69 +1272,91 @@ face "muslim-panel" {
     }
     Box { fill: true; visible: look == "parchment"; background: radial(0.5, -0.1, 0.8, [alpha(#ffffff, 0.55), alpha(#ffffff, 0)]) }
 
-    if wide {
-      Row {
-        gap: 22
-        fill: true
-        padding: [28, 22, 28, 12]
-        if !kbOpen {
-          Column {
-            gap: 14
-            width: max((tileWidth ?? 900) * 0.4, 340)
-            fill: height
-            // Over the wallpaper, the left side gets glass too so the times stay readable
-            padding: themed ? [16, 14] : 0
-            background: themed ? panelBg : alpha(bg, 0)
-            frost: glass
-            border: themed ? 1 : 0
-            borderColor: line
-            radius: 22
-            ClockBlock { }
-            NextPrayer { }
-            PrayerHeader { }
-            PrayerList { }
-            Spacer { weight: 1 }
-            Dock { }
-            Spacer { height: screenInset }
+    Box {
+      fill: true
+      align: center
+      Box {
+        width: W
+        height: H
+        scale: z
+        if wide {
+          Row {
+            gap: 22
+            fill: true
+            padding: [28, 22, 28, 12]
+            if !kbOpen {
+              Column {
+                gap: 14
+                width: leftW
+                fill: height
+                // Over the wallpaper, the left side gets glass too so the times stay readable
+                padding: themed ? [16, 14] : 0
+                background: themed ? panelBg : alpha(bg, 0)
+                frost: glass
+                border: themed ? 1 : 0
+                borderColor: line
+                radius: 22
+                if short {
+                  Column {
+                    gap: 14
+                    weight: 1
+                    scroll: true
+                    ClockBlock { }
+                    NextPrayer { }
+                    PrayerHeader { }
+                    PrayerList { }
+                    Notes { }
+                  }
+                } else {
+                  ClockBlock { }
+                  NextPrayer { }
+                  PrayerHeader { }
+                  PrayerList { }
+                  Spacer { weight: 1 }
+                }
+                Dock { }
+                Spacer { height: screenInset / z }
+              }
+            }
+            Column {
+              gap: 12
+              weight: 1
+              fill: height
+              RightPanel { weight: 1 }
+              if !short { Notes { } }
+              Spacer { height: screenInset / z }
+            }
           }
-        }
-        Column {
-          gap: 12
-          weight: 1
-          fill: height
-          RightPanel { weight: 1 }
-          Notes { }
-          Spacer { height: screenInset }
-        }
-      }
-    } else {
-      Column {
-        gap: 12
-        fill: true
-        padding: [18, 16, 18, 10]
-        if !kbOpen {
+        } else {
           Column {
             gap: 12
-            padding: themed ? [14, 12] : 0
-            background: themed ? panelBg : alpha(bg, 0)
-            frost: glass
-            radius: 22
-            ClockBlock { }
-            Column {
-              onTap: { haptic(); showPrayers = !showPrayers }
-              NextPrayer { }
+            fill: true
+            padding: [18, 16, 18, 10]
+            if !kbOpen {
+              Column {
+                gap: 12
+                padding: themed ? [14, 12] : 0
+                background: themed ? panelBg : alpha(bg, 0)
+                frost: glass
+                radius: 22
+                ClockBlock { }
+                Column {
+                  onTap: { haptic(); showPrayers = !showPrayers }
+                  NextPrayer { }
+                }
+                if showPrayers {
+                  PrayerHeader { }
+                  PrayerList { }
+                }
+              }
             }
-            if showPrayers {
-              PrayerHeader { }
-              PrayerList { }
+            RightPanel { weight: 1 }
+            if !kbOpen {
+              Dock { }
             }
+            Spacer { height: screenInset / z }
           }
         }
-        RightPanel { weight: 1 }
-        if !kbOpen {
-          Dock { }
-        }
-        Spacer { height: screenInset }
       }
     }
   }

@@ -4,7 +4,7 @@
 // Where GitHub's calendar leaves private work out (a token without read:user), the map adds the
 // account's own commits on the default branches of its 30 most recently pushed private repositories.
 face "gh terminal" {
-  meta { owl: 17; description: "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"; version: "1.0.1"; license: "MIT"; category: "dev" }
+  meta { owl: 17; description: "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"; version: "1.0.2"; license: "MIT"; category: "dev" }
   strings {
     en { you: "you"; fetching: "fetching…"; nodata: "gh: no data — offline, or run: gh auth login"; followers: "followers"; less: "less"; more: "more"; week: "this week"; year: "this year"; nocommits: "(no recent commits)"; norepos: "(no repositories)"; stale: "stale"; hint: "row: open · top: reload"; retry: "tap the top to try again" }
     pt { you: "voce"; fetching: "buscando…"; nodata: "gh: sem dados — sem rede, ou rode: gh auth login"; followers: "seguidores"; less: "menos"; more: "mais"; week: "esta semana"; year: "no ano"; nocommits: "(nenhum commit recente)"; norepos: "(nenhum repositório)"; stale: "antigo"; hint: "linha: abrir · topo: recarregar"; retry: "toque no topo para tentar de novo" }
@@ -54,7 +54,10 @@ face "gh terminal" {
   let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
   let sp = "                                        "
   let W = tileWidth ?? 412
-  let fs = clamp((W - 28) / 25.6, 9, 16)      // 48 colunas de 0.6 em cabem na largura
+  // Deitado, as contribuições à esquerda e as listas à direita; em tela grande a letra cresce até onde a altura deixa.
+  let two = W >= 600 && W > (tileHeight ?? 900)
+  let fsMax = W < 600 ? 16 : clamp((tileHeight ?? 900) / (two ? 30 : 58), 16, 22)
+  let fs = clamp((two ? (W - 52) / 2 : W - 28) / 25.6, 9, fsMax)      // 48 colunas de 0.6 em cabem na largura
   let ok = gh != null && gh.login != null
   let loading = gh == null
   let days = range(7).map(j => lower(take(fmtTime(parseTime("2026-08-23") + j * 86400 + 43200, "EEE"), 3)))
@@ -72,77 +75,86 @@ face "gh terminal" {
     padding: [14, 10]
     onPull: bump = run("rm -f ~/.cache/owl-github.json; date +%s%N")
 
-    // $ whoami — tocar recarrega
-    Column {
-      gap: 0
-      onTap: bump = run("rm -f ~/.cache/owl-github.json; date +%s%N")
-      for l in art {
-        Text { spans: [{text: l, color: green}]; font: mono; fontSize: fs; maxLines: 1 }
-      }
-      Spacer { height: 10 }
-      Text { spans: [{text: "${gh.login ?? str.you}@github", color: green, bold: true}, {text: ":~", color: blue}, {text: "$ ", color: accent, bold: true}, {text: "whoami", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
-      if ok {
-        Text { spans: [gh.name || gh.login, {text: " (${gh.login})", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
-        Text { spans: [{text: "${gh.total}", color: yellow}, {text: " repos · ", color: muted}, {text: "${gh.stars}", color: yellow}, {text: " stars · ", color: muted}, {text: "${gh.followers}", color: yellow}, {text: " ${str.followers}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
-      } else if loading {
-        Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-      } else {
-        Text { text: str.nodata; color: red; font: mono; fontSize: fs; maxLines: 2 }
-      }
-    }
+    Grid {
+      columns: two ? 2 : 1
+      gap: two ? 24 : 0
+      Column {
+        gap: 0
+        // $ whoami — tocar recarrega
+        Column {
+          gap: 0
+          onTap: bump = run("rm -f ~/.cache/owl-github.json; date +%s%N")
+          for l in art {
+            Text { spans: [{text: l, color: green}]; font: mono; fontSize: fs; maxLines: 1 }
+          }
+          Spacer { height: 10 }
+          Text { spans: [{text: "${gh.login ?? str.you}@github", color: green, bold: true}, {text: ":~", color: blue}, {text: "$ ", color: accent, bold: true}, {text: "whoami", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+          if ok {
+            Text { spans: [gh.name || gh.login, {text: " (${gh.login})", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+            Text { spans: [{text: "${gh.total}", color: yellow}, {text: " repos · ", color: muted}, {text: "${gh.stars}", color: yellow}, {text: " stars · ", color: muted}, {text: "${gh.followers}", color: yellow}, {text: " ${str.followers}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+          } else if loading {
+            Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+          } else {
+            Text { text: str.nodata; color: red; font: mono; fontSize: fs; maxLines: 2 }
+          }
+        }
 
-    Spacer { height: 14 }
-    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh contrib --weeks 16", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
-    Text { text: ok ? months : " "; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-    for row, j in heat {
-      Text {
-        spans: flatten([[{text: j % 2 == 1 ? "${days[j]} " : "    ", color: muted}], row.map(l => {text: l < 0 ? "  " : "${sub(glyphs, l, l + 1)} ", color: l <= 0 ? alpha(muted, 0.5) : alpha(green, 0.4 + l * 0.15), bold: l > 2})], 1)
-        font: mono; fontSize: fs; maxLines: 1
+        Spacer { height: 14 }
+        Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh contrib --weeks 16", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+        Text { text: ok ? months : " "; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+        for row, j in heat {
+          Text {
+            spans: flatten([[{text: j % 2 == 1 ? "${days[j]} " : "    ", color: muted}], row.map(l => {text: l < 0 ? "  " : "${sub(glyphs, l, l + 1)} ", color: l <= 0 ? alpha(muted, 0.5) : alpha(green, 0.4 + l * 0.15), bold: l > 2})], 1)
+            font: mono; fontSize: fs; maxLines: 1
+          }
+        }
+        Text { spans: [{text: "    ${str.less} ", color: muted}, {text: "· ", color: alpha(muted, 0.5)}, {text: ": ", color: alpha(green, 0.55)}, {text: "= ", color: alpha(green, 0.7)}, {text: "# ", color: alpha(green, 0.85), bold: true}, {text: "@ ", color: green, bold: true}, {text: str.more, color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+        if ok {
+          Text { spans: [{text: "    "}, "${gh.week}", {text: " ${str.week} · ", color: muted}, "${fmtNum(gh.year)}", {text: " ${str.year}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+        }
       }
-    }
-    Text { spans: [{text: "    ${str.less} ", color: muted}, {text: "· ", color: alpha(muted, 0.5)}, {text: ": ", color: alpha(green, 0.55)}, {text: "= ", color: alpha(green, 0.7)}, {text: "# ", color: alpha(green, 0.85), bold: true}, {text: "@ ", color: green, bold: true}, {text: str.more, color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
-    if ok {
-      Text { spans: [{text: "    "}, "${gh.week}", {text: " ${str.week} · ", color: muted}, "${fmtNum(gh.year)}", {text: " ${str.year}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
-    }
+      Column {
+        gap: 0
+        if !two { Spacer { height: 14 } }
+        Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "git log --oneline -12", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+        if ok && len(gh.commits ?? []) == 0 {
+          Text { text: str.nocommits; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+        }
+        if loading {
+          Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+        }
+        for c in gh.commits ?? [] {
+          Text {
+            spans: [{text: "${c.sha} ", color: accent}, {text: trim(c.repo), color: cyan}, {text: sub(sp, 0, 13 - len(trim(c.repo)))}, trim(c.msg), {text: sub(sp, 0, 23 - len(trim(c.msg)))}, {text: pad(fmtAgo(parseTime(c.at), now), 4, " "), color: muted}]
+            font: mono; fontSize: fs; maxLines: 1
+            padding: [0, 3]
+            onTap: url(c.url)
+          }
+        }
 
-    Spacer { height: 14 }
-    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "git log --oneline -12", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
-    if ok && len(gh.commits ?? []) == 0 {
-      Text { text: str.nocommits; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-    }
-    if loading {
-      Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-    }
-    for c in gh.commits ?? [] {
-      Text {
-        spans: [{text: "${c.sha} ", color: accent}, {text: trim(c.repo), color: cyan}, {text: sub(sp, 0, 13 - len(trim(c.repo)))}, trim(c.msg), {text: sub(sp, 0, 23 - len(trim(c.msg)))}, {text: pad(fmtAgo(parseTime(c.at), now), 4, " "), color: muted}]
-        font: mono; fontSize: fs; maxLines: 1
-        padding: [0, 3]
-        onTap: url(c.url)
+        Spacer { height: 14 }
+        Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh repo list --limit 8", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+        if ok && len(gh.repos ?? []) == 0 {
+          Text { text: str.norepos; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+        }
+        if loading {
+          Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+        }
+        for r in gh.repos ?? [] {
+          Text {
+            spans: [{text: r.private ? "prv " : "pub ", color: r.private ? yellow : muted}, {text: trim(r.name), bold: true}, {text: sub(sp, 0, 23 - len(trim(r.name)))}, {text: trim(r.lang), color: magenta}, {text: sub(sp, 0, 11 - len(trim(r.lang)))}, {text: "*", color: yellow}, {text: "${r.stars} ", color: r.nostars ? muted : foreground}, {text: pad(fmtAgo(parseTime(r.at), now), 4, " "), color: muted}]
+            font: mono; fontSize: fs; maxLines: 1
+            padding: [0, 3]
+            onTap: url(r.url)
+          }
+        }
+
+        Spacer { height: 14 }
+        Text {
+          spans: [{text: "# ", color: alpha(muted, 0.6)}, stale ? {text: "${str.stale} · ", color: yellow} : "", {text: ok ? "${fmtTime(gh.updated, "HH:mm")} · ${str.hint}" : str.retry, color: muted}]
+          font: mono; fontSize: fs; maxLines: 1
+        }
       }
-    }
-
-    Spacer { height: 14 }
-    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh repo list --limit 8", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
-    if ok && len(gh.repos ?? []) == 0 {
-      Text { text: str.norepos; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-    }
-    if loading {
-      Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
-    }
-    for r in gh.repos ?? [] {
-      Text {
-        spans: [{text: r.private ? "prv " : "pub ", color: r.private ? yellow : muted}, {text: trim(r.name), bold: true}, {text: sub(sp, 0, 23 - len(trim(r.name)))}, {text: trim(r.lang), color: magenta}, {text: sub(sp, 0, 11 - len(trim(r.lang)))}, {text: "*", color: yellow}, {text: "${r.stars} ", color: r.nostars ? muted : foreground}, {text: pad(fmtAgo(parseTime(r.at), now), 4, " "), color: muted}]
-        font: mono; fontSize: fs; maxLines: 1
-        padding: [0, 3]
-        onTap: url(r.url)
-      }
-    }
-
-    Spacer { height: 14 }
-    Text {
-      spans: [{text: "# ", color: alpha(muted, 0.6)}, stale ? {text: "${str.stale} · ", color: yellow} : "", {text: ok ? "${fmtTime(gh.updated, "HH:mm")} · ${str.hint}" : str.retry, color: muted}]
-      font: mono; fontSize: fs; maxLines: 1
     }
     Spacer { height: screenInset }
   }

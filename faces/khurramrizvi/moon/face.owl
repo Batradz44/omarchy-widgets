@@ -1,7 +1,7 @@
 face "moon" {
   // Full-screen minimal ASCII animated moon phase.
 
-  meta { owl: 19; description: "Full-screen minimal ASCII animated moon phase with live lunar telemetry and cycle preview"; version: "1.0"; license: "MIT"; category: "fun" }
+  meta { owl: 19; description: "Full-screen minimal ASCII animated moon phase with live lunar telemetry and cycle preview"; version: "1.0.1"; license: "MIT"; category: "fun" }
 
   statusBar: false
   edge: true
@@ -23,6 +23,9 @@ face "moon" {
   let refNewMoon = 1738154160
 
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // A short phone tightens up; a tablet gets bigger type.
+  let short = !wide && (tileHeight ?? 900) < 720
+  let ts = min(tileWidth ?? 400, tileHeight ?? 900) >= 700 ? 1.4 : 1
   let baseTs = (now ?? refNewMoon) + offsetDays * 86400
   let basePhase = ((baseTs - refNewMoon) % synodicSec) / synodicSec
 
@@ -98,11 +101,11 @@ face "moon" {
         : p < 0.78125 ? "LAST QUARTER"
         : "WANING CRESCENT"
 
-      let cx = wide ? width * 0.34 : width / 2
-      let cy = wide ? height * 0.5 : height * 0.46
+      let cx = wide ? width * (width < 760 ? 0.3 : 0.34) : width / 2
+      let cy = wide ? height * 0.5 : height * (short ? 0.42 : 0.46)
 
-      let avail = wide ? min(width * 0.56, height - 96) : min(width - 44, height * 0.48)
-      let cellW = clamp(avail / (maxC * 2 + 2), 4.8, 9.2)
+      let avail = wide ? min(width * 0.5, height - 64) : min(width - 44, height * (short ? 0.4 : 0.48))
+      let cellW = clamp(avail / (maxC * 2 + 2), 4.8, ts > 1 ? 18 : 9.2)
       let cellH = cellW / aspect
       let glyphSize = cellH * 0.86
       let moonPxR = moonR * cellH
@@ -117,7 +120,7 @@ face "moon" {
 
       // Twinkling ASCII starfield, occulted behind the moon and clear of text zones.
       let infoX = wide ? width * 0.72 : width / 2
-      let infoY = wide ? height * 0.44 : cy + moonPxR + 54
+      let infoY = wide ? height * 0.44 : cy + moonPxR + (short ? 38 : 54)
       let starCol = synced ? mix(mutCol, accent, 0.35) : mutCol
 
       for s in stars {
@@ -164,17 +167,17 @@ face "moon" {
 
       // Live lunar telemetry & ASCII cycle track.
 
-      text(phaseName, infoX, infoY, size: 13, align: center, font: mono, fontWeight: 600, letterSpacing: 4, color: fgCol)
-      text("${round(illum * 100)}% ILLUM  ·  DAY ${fixed(ageDays, 1)} / 29.5", infoX, infoY + 26, size: 11, align: center, font: mono, letterSpacing: 1.5, color: mutCol)
+      text(phaseName, infoX, infoY, size: 13 * ts, align: center, font: mono, fontWeight: 600, letterSpacing: 4, color: fgCol)
+      text("${round(illum * 100)}% ILLUM  ·  DAY ${fixed(ageDays, 1)} / 29.5", infoX, infoY + 26 * ts, size: 11 * ts, align: center, font: mono, letterSpacing: 1.5, color: mutCol)
 
       let nextStr = toFull < toNew ? "FULL IN ${fixed(toFull, 1)}D" : "NEW IN ${fixed(toNew, 1)}D"
-      text(nextStr, infoX, infoY + 46, size: 10, align: center, font: mono, letterSpacing: 2, color: alpha(mutCol, 0.78))
+      text(nextStr, infoX, infoY + 46 * ts, size: 10 * ts, align: center, font: mono, letterSpacing: 2, color: alpha(mutCol, 0.78))
 
       // Minimal ASCII synodic progress bar: 24 slots.
       let slots = 24
       let pos = clamp(floor(p * slots), 0, slots - 1)
       let track = "[${join(range(slots).map(i => i == pos ? "o" : i == 0 || i == 12 ? "|" : "-"), "")}]"
-      text(track, infoX, infoY + 76, size: 11, align: center, font: mono, letterSpacing: 1.2, color: alpha(mutCol, 0.75))
+      text(track, infoX, infoY + (short ? 70 : 76) * ts, size: 11 * ts, align: center, font: mono, letterSpacing: 1.2, color: alpha(mutCol, 0.75))
     }
 
     // Minimal overlay: quiet clock at top, tappable moon hit area, and subtle phase steppers at bottom.
@@ -191,7 +194,7 @@ face "moon" {
         Text {
           text: fmtTime(now, "HH:mm")
           font: mono
-          fontSize: 32
+          fontSize: 32 * ts
           fontWeight: 200
           letterSpacing: 4
           color: alpha(fgCol, 0.9)
@@ -222,13 +225,14 @@ face "moon" {
         fill: width
         align: center
         gap: 2
-        padding: [0, 8]
+        // On its side: under the words, clear of the moon.
+        padding: wide ? [(tileWidth ?? 800) * 0.44 - 24, 8, 0, 8] : [0, 8]
 
         Row {
           fill: width
           justify: center
           align: center
-          gap: 24
+          gap: (tileWidth ?? 400) < 360 ? 4 : 24
 
           Text {
             text: "[ -1D ]"
@@ -237,6 +241,7 @@ face "moon" {
             letterSpacing: 1.5
             color: alpha(mutCol, 0.8)
             padding: [10, 8]
+            maxLines: 1
             onTap: { orbit = false; offsetDays = offsetDays - 1 }
           }
 
@@ -248,6 +253,7 @@ face "moon" {
             letterSpacing: 2
             color: orbit || offsetDays != 0 ? accCol : alpha(fgCol, 0.88)
             padding: [10, 8]
+            maxLines: 1
             onTap: {
               if orbit {
                 orbit = false
@@ -266,6 +272,7 @@ face "moon" {
             letterSpacing: 1.5
             color: alpha(mutCol, 0.8)
             padding: [10, 8]
+            maxLines: 1
             onTap: { orbit = false; offsetDays = offsetDays + 1 }
           }
         }

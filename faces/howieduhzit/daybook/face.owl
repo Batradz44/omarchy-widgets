@@ -5,7 +5,7 @@ face "Daybook" {
   meta {
     owl: 16
     description: "Daybook: a planner with launcher theme colors, ruled lists, quick capture and reminders"
-    version: "3.0"
+    version: "3.0.1"
     license: "MIT"
     category: "productivity"
   }
@@ -152,6 +152,12 @@ face "Daybook" {
   let reminderError = !hasReminder ? "" : draftAt == null || fmtTime(draftAt, "yyyy-MM-dd") != draftDate ? str.invalidDate : draftAt <= now && (draftAt != editing.remindAt || draftRepeat != (editing.repeat ?? "once")) ? str.pastTime : ""
   on draftAt { editorError = "" }
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  // On a foldable or a tablet it's drawn larger, z times: laid out in W by H and scaled up
+  let z = clamp(min((tileWidth ?? 411) / (wide ? 900 : 480), (tileHeight ?? 900) / (wide ? 560 : 760)), 1, 1.45)
+  let W = (tileWidth ?? 411) / z
+  let H = z > 1 ? ((tileHeight ?? 900) - 40) / z : tileHeight ?? 900
+  // Sideways on a phone the line for a new task stands under the list, where there's room
+  let addRight = wide && H < 480
 
   // Semantic colors follow the active launcher theme in the face and editor.
   let paper = background
@@ -603,57 +609,72 @@ face "Daybook" {
 
   Box {
     fill: true
-    padding: [12, 8]
+    align: center
+    Box {
+      width: W
+      height: H
+      scale: z
+      Box {
+        fill: true
+        padding: [12, 8]
 
-    Column {
-      fill: true
-      gap: 0
-      padding: [16, 20, 16, 10]
-      background: paper
-      border: 1
-      borderColor: rule
-      radius: 8
-
-      if wide {
-        Row {
-          fill: true
-          gap: 24
-          Column {
-            width: clamp((tileWidth ?? 800) * 0.32, 240, 380)
-            fill: height
-            gap: 0
-            Masthead { }
-            DateLine { }
-            ProgressLine { }
-            Tabs { }
-            Spacer { weight: 1 }
-            UndoRow { }
-            QuickAdd { }
-            Spacer { height: screenInset }
-          }
-          Column {
-            weight: 1
-            fill: height
-            gap: 0
-            TaskList { }
-            Spacer { height: screenInset }
-          }
-        }
-      } else {
         Column {
           fill: true
           gap: 0
-          if screenInset < 120 {
-            Masthead { }
-            DateLine { }
-            ProgressLine { }
+          padding: [16, 20, 16, 10]
+          background: paper
+          border: 1
+          borderColor: rule
+          radius: 8
+
+          if wide {
+            Row {
+              fill: true
+              gap: 24
+              Column {
+                width: clamp(W * 0.32, 240, 380)
+                fill: height
+                gap: 0
+                Masthead { }
+                DateLine { }
+                ProgressLine { }
+                Tabs { }
+                Spacer { weight: 1 }
+                if !addRight {
+                  UndoRow { }
+                  QuickAdd { }
+                }
+                Spacer { height: screenInset / z }
+              }
+              Column {
+                weight: 1
+                fill: height
+                gap: 0
+                TaskList { }
+                if addRight {
+                  UndoRow { }
+                  QuickAdd { }
+                }
+                Spacer { height: screenInset / z }
+              }
+            }
+          } else {
+            Column {
+              fill: true
+              gap: 0
+              if screenInset < 120 {
+                Masthead { }
+                DateLine { }
+                ProgressLine { }
+              }
+              Tabs { }
+              Spacer { height: 10 }
+              TaskList { }
+              UndoRow { }
+              QuickAdd { }
+              Spacer { height: screenInset / z }
+            }
           }
-          Tabs { }
-          Spacer { height: 10 }
-          TaskList { }
-          UndoRow { }
-          QuickAdd { }
-          Spacer { height: screenInset }
         }
       }
     }

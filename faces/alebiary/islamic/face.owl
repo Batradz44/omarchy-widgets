@@ -4,7 +4,7 @@ face "islamic" {
   meta {
     owl: 13
     description: "Islamic home screen face with multi-tab prayer times, prayer habit tracker, verse of the day, hadith of the day, weather, notifications, pinnable apps, and full localization"
-    version: "1.5"
+    version: "1.5.1"
     license: "MIT"
     category: "productivity"
   }
@@ -1030,6 +1030,11 @@ face "islamic" {
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
   let short = (tileHeight ?? 900) < 600
   let kbOpen = (screenInset ?? 0) > 100
+  // The width of a column of cards; a narrow one gets smaller type and fewer hours of weather.
+  let narrow = (wide ? ((tileWidth ?? 800) - 60) / 2 : (tileWidth ?? 400) - 32) < 330
+  // On a small phone the hub needs the room of the volume and the notifications.
+  let cramped = !wide && (tileHeight ?? 900) < 700
+  let notifRows = wide ? clamp(floor(((tileHeight ?? 400) - 460) / 48), 2, 8) : 2
   let hubExpands = activeTab != "prayers" || show7Day
   let glass = linear(0, 0, 1, 1, [alpha(background, 0.65), alpha(background, 0.45)])
 
@@ -1162,7 +1167,7 @@ face "islamic" {
           spans: use24h
             ? [clockHourStr, {text: ":", color: accent}, clockMinStr]
             : [clockHourStr, {text: ":", color: accent}, clockMinStr, {text: " ${clockAmPm}", fontSize: 22, fontWeight: 500, color: accent}]
-          fontSize: short ? 52 : 66
+          fontSize: narrow ? 42 : short ? 52 : 66
           fontWeight: 200
           letterSpacing: -2
           weight: 1
@@ -1291,7 +1296,7 @@ face "islamic" {
               maxLines: 1
             }
           }
-          for s in wxSteps key s.hr {
+          for s in wxSteps.take(narrow ? 2 : len(wxSteps)) key s.hr {
             Column {
               gap: 1
               width: 42
@@ -1348,8 +1353,8 @@ face "islamic" {
           {id: "hadith", icon: "📜", label: tr.tabHadith}
         ] key t.id {
           Text {
-            text: "${t.icon} ${t.label}"
-            fontSize: 11
+            text: narrow ? t.label : "${t.icon} ${t.label}"
+            fontSize: narrow ? 9 : 11
             bold: activeTab == t.id
             color: activeTab == t.id ? background : foreground
             align: center
@@ -2909,7 +2914,7 @@ face "islamic" {
           gap: 6
 
           // Media volume: appears while music is playing; icon mutes/unmutes
-          if m.playing == true {
+          if m.playing == true && !cramped {
             Row {
               gap: 10
               align: center
@@ -2987,7 +2992,7 @@ face "islamic" {
       }
 
       // Scrollable Notifications Card (2 rows max, hidden when there are no notifications or disabled in Settings)
-      if showNotif && notif != null && notif.available && len(visibleNotifItems) > 0 {
+      if !cramped && showNotif && notif != null && notif.available && len(visibleNotifItems) > 0 {
         Column {
           gap: 5
           padding: [12, 8]
@@ -3037,7 +3042,7 @@ face "islamic" {
           // Scrollable list sized to display 2 notification rows
           Column {
             scroll: true
-            height: len(visibleNotifItems) == 1 ? 44 : 92
+            height: min(len(visibleNotifItems), notifRows) * 48 - 4
             gap: 5
             fill: width
             for item in visibleNotifItems key item.key {
@@ -3113,7 +3118,7 @@ face "islamic" {
                 }
               }
               Box {
-                size: 38
+                size: narrow ? 32 : 38
                 padding: isPinned ? 2 : 0
                 background: isPinned ? accent : alpha(background, 0)
                 radius: 10 * corners
@@ -3990,6 +3995,7 @@ face "islamic" {
             gap: 12
             weight: 1
             fill: height
+            scroll: short
             ClockHeader { }
             WeatherCard { }
             Spacer { weight: 1 }

@@ -1,7 +1,7 @@
 face "klipper" {
   // Klipper / Moonraker printer monitor, a port of the "3D PrinterMon minimal" Plasma plasmoid.
   // Data comes from the bridge below, a small Python script run in Linux (Moonraker is plain ws:// and http:// on the LAN).
-  meta { owl: 23; description: "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"; version: "1.3"; license: "MIT"; category: "home" }
+  meta { owl: 23; description: "Klipper 3D printer monitor over Moonraker: temperatures, print status, fans, MCU load, sensors, output pins and macros"; version: "1.3.1"; license: "MIT"; category: "home" }
   requires { pacman: ["python", "python-websockets"] }
 
   state ip = "" persist
@@ -343,7 +343,11 @@ if __name__ == "__main__":
   let cardBorder = full ? 0 : borderWidth
 
   // Density: compact scales text by z and tightens the sections
-  let z = compact ? 0.85 : 1
+  // Type also grows on a big screen; the cards stand in two columns when there's width for them
+  let W = tileWidth ?? 411
+  let H = tileHeight ?? 900
+  let two = W >= 600
+  let z = (compact ? 0.85 : 1) * (W < 360 ? 0.92 : clamp(min(W / (two ? 640 : 411), H / 700), 1, 1.35))
   let secPad = compact ? [10, 6] : [12, 10]
   let graphH = compact ? 46 : 70
 
@@ -480,6 +484,216 @@ if __name__ == "__main__":
       }
       text(fixed(hi, 0), width - 6, 10, size: 8, align: end, color: muted)
       text(fixed(lo, 0), width - 6, height - 10, size: 8, align: end, color: muted)
+    }
+  }
+
+  component Temperatures() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      Column {
+        gap: 4
+        padding: secPad
+        background: cardBg
+        frost: cardFrost
+        border: cardBorder
+        borderColor: border
+        radius: 8 * corners
+        Head { label: "TEMPERATURES" }
+        Heater { label: "extruder"; h: k.extruder; warm: 150; hot: 300 }
+        Heater { label: "bed"; h: k.bed; warm: 57; hot: 120 }
+        Heater { label: "chamber"; h: k.chamber; warm: 57; hot: 70 }
+      }
+    }
+  }
+
+  component Print() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      Column {
+        gap: 4
+        padding: secPad
+        background: cardBg
+        frost: cardFrost
+        border: cardBorder
+        borderColor: border
+        radius: 8 * corners
+        Head { label: "PRINT STATUS"; note: k.layers ? "layer ${k.layer}/${k.layers}" : "" }
+        Row {
+          gap: 8
+          align: center
+          Stat {
+            label: "state"
+            value: upper(k.state ?? "unknown")
+            tint: st == "printing" ? green : st == "paused" ? yellow : st == "error" || st == "cancelled" ? red : foreground
+          }
+          if done {
+            Text {
+              text: "[ hold to clear ]"; font: mono; fontSize: 11 * z; color: magenta; padding: [6, 3]
+              onLongPress: { sent = null; sentName = "SDCARD_RESET_FILE"; sentAt = now; sent = run("python3 -c ${sh(bridge)} --gcode ${sh(ip)} ${int(port)} SDCARD_RESET_FILE") }
+            }
+          }
+        }
+        Stat { label: "file"; value: k.file == "" ? "N/A" : (len(k.file) > 28 ? "${sub(k.file, 0, 25)}..." : k.file) }
+        Row {
+          gap: 7
+          align: center
+          let cells = 18
+          let full = int(clamp(pct / 100 * cells, 0, cells))
+          Text { text: "●"; font: mono; color: blue; fontSize: 8 * z }
+          Text { text: "progress"; font: mono; color: muted; fontSize: 12 * z; width: 76 * z }
+          Text {
+            font: mono; fontSize: 12 * z; maxLines: 1
+            spans: [
+              {text: "[", color: muted},
+              {text: pad("", full, "█"), color: pct >= 100 ? green : blue},
+              {text: pad("", cells - full, "░"), color: alpha(foreground, 0.2)},
+              {text: "] ", color: muted},
+              {text: "${fixed(pct, 1)}%", color: foreground}
+            ]
+          }
+        }
+        Stat { label: "eta"; value: k.eta == null ? "N/A" : fmtDuration(k.eta) }
+        Stat { label: "position"; value: k.pos[0] == null ? "X:---- Y:---- Z:----" : "X:${fixed(k.pos[0], 2)} Y:${fixed(k.pos[1], 2)} Z:${fixed(k.pos[2], 2)}" }
+        Stat { label: "velocity"; value: k.vel == null ? "---- mm/s" : "${fixed(k.vel, 1)} mm/s" }
+      }
+    }
+  }
+
+  component Fans() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      if showFans && len(k.fans ?? []) > 0 {
+        if full { Rule {} }
+        Column {
+          gap: 6
+          padding: secPad
+          background: cardBg
+          frost: cardFrost
+          border: cardBorder
+          borderColor: border
+          radius: 8 * corners
+          Head { label: "FAN SPEEDS" }
+          Flow {
+            gap: 4
+            for f, i in k.fans key f.name {
+              Pill { label: "${lower(f.name)}  ${f.v}%"; dot: fanColors[i % 5] }
+            }
+          }
+          if graphs { Graph { series: k.fanHist; colors: fanColors } }
+        }
+      }
+    }
+  }
+
+  component Load() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      if showLoad {
+        if full { Rule {} }
+        Column {
+          gap: 6
+          padding: secPad
+          background: cardBg
+          frost: cardFrost
+          border: cardBorder
+          borderColor: border
+          radius: 8 * corners
+          Head { label: "SYSTEM LOAD" }
+          Flow {
+            gap: 4
+            for m, i in k.sys ?? [] key m.name {
+              Pill { label: m.name == "host cpu" ? "host cpu  ${k.hostCpu == null ? "----" : fixed(k.hostCpu, 1)}%" : "${lower(m.name)}  ${fixed(m.v, 1)}%"; dot: sysColors[i % 4] }
+            }
+          }
+          if graphs { Graph { series: k.sysHist ?? []; colors: sysColors; lo: sysLo; hi: sysHi } }
+        }
+      }
+    }
+  }
+
+  component SysTemps() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      if showTemps && len(k.sensors ?? []) > 0 {
+        if full { Rule {} }
+        Column {
+          gap: 6
+          padding: secPad
+          background: cardBg
+          frost: cardFrost
+          border: cardBorder
+          borderColor: border
+          radius: 8 * corners
+          Head { label: "SYSTEM TEMPS" }
+          Flow {
+            gap: 4
+            for s, i in k.sensors key s.name {
+              Pill { label: "${lower(s.name)}  ${s.v}°C"; dot: senColors[i % 4] }
+            }
+          }
+          if graphs { Graph { series: k.sensorHist; colors: senColors; hi: senHi } }
+        }
+      }
+    }
+  }
+
+  component Pins() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      if showPins && len(k.pins ?? []) > 0 {
+        if full { Rule {} }
+        Column {
+          gap: 4
+          padding: secPad
+          background: cardBg
+          frost: cardFrost
+          border: cardBorder
+          borderColor: border
+          radius: 8 * corners
+          Head { label: "OUTPUT PINS" }
+          for p in k.pins key p.name {
+            Stat { label: lower(p.name); value: "${p.v}%"; dot: magenta }
+          }
+        }
+      }
+    }
+  }
+
+  component Macros() {
+    Column {
+      fill: width
+      gap: full ? 0 : 8
+      if showMacros && len(k.macros ?? []) > 0 {
+        if full { Rule {} }
+        Column {
+          gap: 4
+          padding: secPad
+          background: cardBg
+          frost: cardFrost
+          border: cardBorder
+          borderColor: border
+          radius: 8 * corners
+          Head { label: "MACROS"; note: "hold to run" }
+          for m in k.macros key m {
+            Row {
+              gap: 7
+              align: center
+              padding: compact ? [8, 4] : [8, 7]
+              background: chip
+              radius: 3 * corners
+              onLongPress: { haptic("light"); sent = null; sentName = m; sentAt = now; sent = run("python3 -c ${sh(bridge)} --gcode ${sh(ip)} ${int(port)} ${sh(m)}") }
+              Text { text: "▸"; font: mono; color: orange; fontSize: 12 * z }
+              Text { text: lower(m); font: mono; fontSize: 12 * z; weight: 1; maxLines: 1 }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -660,181 +874,23 @@ if __name__ == "__main__":
           Text { text: "_"; font: mono; color: accent; fontSize: 12 * z; opacity: 0.8 }
         }
       } else {
-        // TEMPERATURES
-        Column {
-          gap: 4
-          padding: secPad
-          background: cardBg
-          frost: cardFrost
-          border: cardBorder
-          borderColor: border
-          radius: 8 * corners
-          Head { label: "TEMPERATURES" }
-          Heater { label: "extruder"; h: k.extruder; warm: 150; hot: 300 }
-          Heater { label: "bed"; h: k.bed; warm: 57; hot: 120 }
-          Heater { label: "chamber"; h: k.chamber; warm: 57; hot: 70 }
-        }
-
-        if full { Rule {} }
-
-        // PRINT STATUS
-        Column {
-          gap: 4
-          padding: secPad
-          background: cardBg
-          frost: cardFrost
-          border: cardBorder
-          borderColor: border
-          radius: 8 * corners
-          Head { label: "PRINT STATUS"; note: k.layers ? "layer ${k.layer}/${k.layers}" : "" }
+        if two {
           Row {
+            fill: width
             gap: 8
-            align: center
-            Stat {
-              label: "state"
-              value: upper(k.state ?? "unknown")
-              tint: st == "printing" ? green : st == "paused" ? yellow : st == "error" || st == "cancelled" ? red : foreground
-            }
-            if done {
-              Text {
-                text: "[ hold to clear ]"; font: mono; fontSize: 11 * z; color: magenta; padding: [6, 3]
-                onLongPress: { sent = null; sentName = "SDCARD_RESET_FILE"; sentAt = now; sent = run("python3 -c ${sh(bridge)} --gcode ${sh(ip)} ${int(port)} SDCARD_RESET_FILE") }
-              }
-            }
+            align: top
+            Column { weight: 1; gap: full ? 0 : 8; Temperatures {} if full { Rule {} } Print {} Pins {} Macros {} }
+            Column { weight: 1; gap: full ? 0 : 8; Fans {} Load {} SysTemps {} }
           }
-          Stat { label: "file"; value: k.file == "" ? "N/A" : (len(k.file) > 28 ? "${sub(k.file, 0, 25)}..." : k.file) }
-          Row {
-            gap: 7
-            align: center
-            let cells = 18
-            let full = int(clamp(pct / 100 * cells, 0, cells))
-            Text { text: "●"; font: mono; color: blue; fontSize: 8 * z }
-            Text { text: "progress"; font: mono; color: muted; fontSize: 12 * z; width: 76 * z }
-            Text {
-              font: mono; fontSize: 12 * z; maxLines: 1
-              spans: [
-                {text: "[", color: muted},
-                {text: pad("", full, "█"), color: pct >= 100 ? green : blue},
-                {text: pad("", cells - full, "░"), color: alpha(foreground, 0.2)},
-                {text: "] ", color: muted},
-                {text: "${fixed(pct, 1)}%", color: foreground}
-              ]
-            }
-          }
-          Stat { label: "eta"; value: k.eta == null ? "N/A" : fmtDuration(k.eta) }
-          Stat { label: "position"; value: k.pos[0] == null ? "X:---- Y:---- Z:----" : "X:${fixed(k.pos[0], 2)} Y:${fixed(k.pos[1], 2)} Z:${fixed(k.pos[2], 2)}" }
-          Stat { label: "velocity"; value: k.vel == null ? "---- mm/s" : "${fixed(k.vel, 1)} mm/s" }
-        }
-
-        // FAN SPEEDS
-        if showFans && len(k.fans ?? []) > 0 {
+        } else {
+          Temperatures {}
           if full { Rule {} }
-          Column {
-            gap: 6
-            padding: secPad
-            background: cardBg
-            frost: cardFrost
-            border: cardBorder
-            borderColor: border
-            radius: 8 * corners
-            Head { label: "FAN SPEEDS" }
-            Flow {
-              gap: 4
-              for f, i in k.fans key f.name {
-                Pill { label: "${lower(f.name)}  ${f.v}%"; dot: fanColors[i % 5] }
-              }
-            }
-            if graphs { Graph { series: k.fanHist; colors: fanColors } }
-          }
-        }
-
-        // SYSTEM LOAD
-        if showLoad {
-          if full { Rule {} }
-          Column {
-            gap: 6
-            padding: secPad
-            background: cardBg
-            frost: cardFrost
-            border: cardBorder
-            borderColor: border
-            radius: 8 * corners
-            Head { label: "SYSTEM LOAD" }
-            Flow {
-              gap: 4
-              for m, i in k.sys ?? [] key m.name {
-                Pill { label: m.name == "host cpu" ? "host cpu  ${k.hostCpu == null ? "----" : fixed(k.hostCpu, 1)}%" : "${lower(m.name)}  ${fixed(m.v, 1)}%"; dot: sysColors[i % 4] }
-              }
-            }
-            if graphs { Graph { series: k.sysHist ?? []; colors: sysColors; lo: sysLo; hi: sysHi } }
-          }
-        }
-
-        // SYSTEM TEMPS
-        if showTemps && len(k.sensors ?? []) > 0 {
-          if full { Rule {} }
-          Column {
-            gap: 6
-            padding: secPad
-            background: cardBg
-            frost: cardFrost
-            border: cardBorder
-            borderColor: border
-            radius: 8 * corners
-            Head { label: "SYSTEM TEMPS" }
-            Flow {
-              gap: 4
-              for s, i in k.sensors key s.name {
-                Pill { label: "${lower(s.name)}  ${s.v}°C"; dot: senColors[i % 4] }
-              }
-            }
-            if graphs { Graph { series: k.sensorHist; colors: senColors; hi: senHi } }
-          }
-        }
-
-        // OUTPUT PINS
-        if showPins && len(k.pins ?? []) > 0 {
-          if full { Rule {} }
-          Column {
-            gap: 4
-            padding: secPad
-            background: cardBg
-            frost: cardFrost
-            border: cardBorder
-            borderColor: border
-            radius: 8 * corners
-            Head { label: "OUTPUT PINS" }
-            for p in k.pins key p.name {
-              Stat { label: lower(p.name); value: "${p.v}%"; dot: magenta }
-            }
-          }
-        }
-
-        // MACROS
-        if showMacros && len(k.macros ?? []) > 0 {
-          if full { Rule {} }
-          Column {
-            gap: 4
-            padding: secPad
-            background: cardBg
-            frost: cardFrost
-            border: cardBorder
-            borderColor: border
-            radius: 8 * corners
-            Head { label: "MACROS"; note: "hold to run" }
-            for m in k.macros key m {
-              Row {
-                gap: 7
-                align: center
-                padding: compact ? [8, 4] : [8, 7]
-                background: chip
-                radius: 3 * corners
-                onLongPress: { haptic("light"); sent = null; sentName = m; sentAt = now; sent = run("python3 -c ${sh(bridge)} --gcode ${sh(ip)} ${int(port)} ${sh(m)}") }
-                Text { text: "▸"; font: mono; color: orange; fontSize: 12 * z }
-                Text { text: lower(m); font: mono; fontSize: 12 * z; weight: 1; maxLines: 1 }
-              }
-            }
-          }
+          Print {}
+          Fans {}
+          Load {}
+          SysTemps {}
+          Pins {}
+          Macros {}
         }
       }
       Spacer { height: 2 }

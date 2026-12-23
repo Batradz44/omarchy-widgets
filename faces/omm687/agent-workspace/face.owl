@@ -6,7 +6,7 @@ face "agent-workspace" {
   // keeps it alive in the background, and Stop ends it. Sans carries the
   // structure, mono only the data.
 
-    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."; version: "1.4.6"; license: "MIT"; category: "dev" }
+    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."; version: "1.4.7"; license: "MIT"; category: "dev" }
 
 
   requires { pacman: ["opencode", "python", "findutils"] }
@@ -1575,6 +1575,9 @@ face "agent-workspace" {
   let accentSoft = alpha(accent, 0.1)
   let accentLine = alpha(accent, 0.32)
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1) * 1.15
+  // A phone held sideways: less air, and the sidebar's sections scroll. On a small one the sidebar is narrower too.
+  let lowView = wide && (tileHeight ?? 900) < 500
+  let slimView = lowView && (tileWidth ?? 900) < 760
 
   // The embedded workspace script always answers with this shape; every
   // field has a fallback so the page still draws when opencode is down.
@@ -4704,50 +4707,57 @@ face "agent-workspace" {
 
       // The sidebar: identity, sections, and the state of the service.
       Column {
-        width: 228
+        width: slimView ? 176 : 228
         fill: height
         gap: 0
-        padding: [20, 22, 16, 16]
+        padding: slimView ? [10, 12, 8, 8] : lowView ? [20, 14, 16, 10] : [20, 22, 16, 16]
         background: alpha(surface, 0.3)
         frost: panelFrost
 
         Row {
           align: center
           gap: 11
-          padding: [0, 0, 0, 24]
-          LogoMark { size: 38 }
+          padding: [0, 0, 0, lowView ? 10 : 24]
+          LogoMark { size: slimView ? 28 : 38 }
           Column {
             gap: 1
-            Text { text: "agent workspace"; font: sans; fontSize: 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
+            Text { text: "agent workspace"; font: sans; fontSize: slimView ? 13 : 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
             Text { text: "OPENCODE CONFIG"; font: mono; fontSize: 9; color: faint; letterSpacing: 1; maxLines: 1 }
           }
         }
 
-        Nav { tabName: "overview"; label: "Overview" }
-        Nav { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
-        Nav { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
-        Nav { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
-        Nav { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
-        Nav { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
-        Nav { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
-        Nav { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
-
-        Spacer { weight: 1 }
-        Box { fill: width; height: 1; background: hair }
-        Spacer { height: 12 }
-        Text {
-          spans: [{text: "●  ", fontSize: 9, color: serviceUp ? accent : red}, {text: serviceUp ? "Service running" : "Service stopped", fontSize: 11, fontWeight: 600, color: ink}]
-          font: sans
-          padding: [9, 6]
-          radius: 20 * corners
-          background: serviceUp ? accentSoft : alpha(red, 0.1)
-          border: 1
-          borderColor: serviceUp ? accentLine : alpha(red, 0.3)
-          maxLines: 1
+        Column {
+          weight: 1
+          fill: width
+          scroll: true
+          gap: 0
+          Nav { tabName: "overview"; label: "Overview" }
+          Nav { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
+          Nav { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
+          Nav { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
+          Nav { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
+          Nav { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
+          Nav { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
+          Nav { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
         }
-        Text { text: svc == "" ? "no service" : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; padding: [0, 4, 0, 0]; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
-        Text { text: "v${ver == "" ? "—" : ver} · updated ${refreshed}"; font: mono; fontSize: 9; color: faint; maxLines: 2 }
-        Spacer { height: 10 }
+        // The overview says how the service is doing too, so a low screen leaves it out here.
+        if !lowView {
+          Box { fill: width; height: 1; background: hair }
+          Spacer { height: 12 }
+          Text {
+            spans: [{text: "●  ", fontSize: 9, color: serviceUp ? accent : red}, {text: serviceUp ? "Service running" : "Service stopped", fontSize: 11, fontWeight: 600, color: ink}]
+            font: sans
+            padding: [9, 6]
+            radius: 20 * corners
+            background: serviceUp ? accentSoft : alpha(red, 0.1)
+            border: 1
+            borderColor: serviceUp ? accentLine : alpha(red, 0.3)
+            maxLines: 1
+          }
+          Text { text: svc == "" ? "no service" : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; padding: [0, 4, 0, 0]; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
+          Text { text: "v${ver == "" ? "—" : ver} · updated ${refreshed}"; font: mono; fontSize: 9; color: faint; maxLines: 2 }
+          Spacer { height: 10 }
+        }
         Text {
           text: "Customize"
           font: sans
@@ -4786,18 +4796,18 @@ face "agent-workspace" {
           fill: width
           align: center
           gap: 12
-          padding: [26, 24, 26, 18]
+          padding: lowView ? [slimView ? 14 : 26, 12, slimView ? 14 : 26, 10] : [26, 24, 26, 18]
           background: panel
           frost: panelFrost
 
           Column {
             weight: 1
             gap: 3
-            Text { text: tabTitle; font: sans; fontSize: 26; fontWeight: 700; color: ink; letterSpacing: -0.5; maxLines: 1 }
+            Text { text: tabTitle; font: sans; fontSize: slimView ? 20 : 26; fontWeight: 700; color: ink; letterSpacing: -0.5; maxLines: 1 }
             Text { text: tabNote; font: sans; fontSize: 11; color: dim; maxLines: 1 }
           }
           Text {
-            text: "Continue last"
+            text: slimView ? "Last" : "Continue last"
             font: sans
             fontSize: 11
             color: accent
@@ -4871,7 +4881,7 @@ face "agent-workspace" {
         Column {
           weight: 1
           fill: width
-          padding: [26, 24, 26, 0]
+          padding: lowView ? [slimView ? 14 : 26, 12, slimView ? 14 : 26, 0] : [26, 24, 26, 0]
           if tab == "overview" {
             Overview { }
           } else if tab == "projects" {
@@ -4910,7 +4920,7 @@ face "agent-workspace" {
         Column {
           weight: 1
           gap: 1
-          Text { text: "agent workspace"; font: sans; fontSize: 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
+          Text { text: "agent workspace"; font: sans; fontSize: (tileWidth ?? 400) < 360 ? 13 : 15; fontWeight: 700; color: ink; letterSpacing: -0.2; maxLines: 1 }
           Text {
             spans: [{text: "● ", fontSize: 7, color: serviceUp ? accent : red}, {text: "${serviceUp ? "service up" : "service down"} · v${ver == "" ? "—" : ver}", fontSize: 9, color: faint}]
             font: mono

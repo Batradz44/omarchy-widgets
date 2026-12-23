@@ -2,7 +2,7 @@ face "gita sloka" {
   page: 0
   edge: true
   statusBar: false
-  meta { owl: 14; description: "A full-screen Bhagavad Gita face with Hindi/English meaning, transliteration, cached AI reflection, favorites, daily verse, jump, and reading controls."; version: "2.3.1"; license: "MIT"; category: "home" }
+  meta { owl: 14; description: "A full-screen Bhagavad Gita face with Hindi/English meaning, transliteration, cached AI reflection, favorites, daily verse, jump, and reading controls."; version: "2.3.2"; license: "MIT"; category: "home" }
 
   requires { pacman: ["jq"] }
 
@@ -119,7 +119,11 @@ face "gita sloka" {
   let cardRadius = 28 * corners
   let titleFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf"
   let verseFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/tirodevanagarisanskrit/TiroDevanagariSanskrit-Regular.ttf"
-  let scale = textSize == "S" ? 0.92 : textSize == "L" ? 1.18 : 1
+  // Larger type on a big screen
+  let big = clamp(min((wide ? w / 2 : w) / 480, h / (wide ? 640 : 1000)), 1, 1.35)
+  // Sideways on a tablet the meaning stands under the header, left of the verse
+  let meaningLeft = wide && h >= 640 && !showSaved
+  let scale = big * (textSize == "S" ? 0.92 : textSize == "L" ? 1.18 : 1)
   // "GITA SLOKA" shares its row with three buttons: below ~560 dp it shrinks to the width left
   let titleSize = min((compact ? 28 : (short ? 36 : 44)) * scale, max(20, ((wide ? w / 2 : w) - 290) / 6))
   let narrow = w < 480
@@ -607,7 +611,7 @@ face "gita sloka" {
             scroll: true
             gap: gap
             VerseCard { }
-            MeaningCard { }
+            if !meaningLeft { MeaningCard { } }
             CommentaryCard { }
             Spacer { height: 2 }
           }
@@ -647,7 +651,11 @@ face "gita sloka" {
           fill: height
           gap: gap
           Head { }
-          Spacer { weight: 1 }
+          if meaningLeft && (verse != null || fromCache) {
+            Column { weight: 1; scroll: true; MeaningCard { } }
+          } else {
+            Spacer { weight: 1 }
+          }
           if !showSaved { Tools { } }
           Spacer { height: screenInset }
         }
