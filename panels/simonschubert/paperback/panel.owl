@@ -1,7 +1,7 @@
 panel "paperback" {
   // The app drawer as the index at the back of the book. Its pages are turned, not scrolled, as scrolling smears on e-ink:
   // swipe sideways, tap an arrow, or tap a letter.
-  meta { owl: 27; description: "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"; version: "1.0"; license: "MIT"; category: "drawer" }
+  meta { owl: 27; description: "The index at the back of a book, made for e-ink: every app by its letter in two columns, on pages you turn instead of scrolling. Black on white, and nothing moves. Matches the paperback face"; version: "1.0.1"; license: "MIT"; category: "drawer" }
 
   strings {
     en {
@@ -247,21 +247,25 @@ panel "paperback" {
     }
   }
 
-  Column {
+  Box {
     fill: true
-    background: paper
-    gap: 0
-    padding: [side, 8, side, 0]
-    Row {
-      fill: width
-      align: center
+    // The paper runs on past the panel, behind the status bar, the prompt bar and the navigation bar.
+    Canvas { fill: true; rect(-400, -400, width + 800, height + 1200, fill: paper) }
+    Column {
+      fill: true
       gap: 0
-      Text { text: str.store; font: bookIt; fontSize: 15; fontWeight: 500; color: ink; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("store:apps") }
-      Text { text: str.index; font: book; fontSize: 24; fontWeight: 600; color: ink; align: center; weight: 1; maxLines: 1 }
-      Text { text: str.settings + (num(d.updates, 0) > 0 ? " *" : ""); font: bookIt; fontSize: 15; fontWeight: 500; color: ink; align: end; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("settings") }
+      padding: [side, 8, side, 0]
+      Row {
+        fill: width
+        align: center
+        gap: 0
+        Text { text: str.store; font: bookIt; fontSize: 15; fontWeight: 500; color: ink; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("store:apps") }
+        Text { text: str.index; font: book; fontSize: 24; fontWeight: 600; color: ink; align: center; weight: 1; maxLines: 1 }
+        Text { text: str.settings + (num(d.updates, 0) > 0 ? " *" : ""); font: bookIt; fontSize: 15; fontWeight: 500; color: ink; align: end; width: 104; padding: [0, 8]; maxLines: 1; ripple: false; onTap: launcher("settings") }
+      }
+      Spacer { height: 4 }
+      Rule { }
+      if searching { Search { } } else { Index { } }
     }
-    Spacer { height: 4 }
-    Rule { }
-    if searching { Search { } } else { Index { } }
   }
 }
