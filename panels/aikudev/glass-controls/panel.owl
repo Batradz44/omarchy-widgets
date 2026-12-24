@@ -1,8 +1,10 @@
 panel "glass controls" {
-  // iOS-style Control Center using System Glass design: frosted theme-reactive glass cards with specular top sheen,
+  // Builds on the launcher's stock controls panel (controls.owl, MIT); the glass look, tint picker and several icons
+  // come from allapknoafk's glass system face (MIT).
+  // Controls and notifications in one panel: frosted theme-reactive glass cards with specular top sheen,
   // circular glass connectivity orbs, live media deck, 2x2 quick tiles with popups, vertical brightness & volume
   // glass capsules, utility pills, expandable audio streams & AirPods, next alarm, and swipeable glass notifications.
-  meta { description: "Dark frosted glass Control Center & Notifications: connectivity orbs, media deck, brightness & volume capsules, audio streams, AirPods, quick toggles, focus modes, and swipeable notifications."; version: "1.0"; license: "MIT"; category: "system"; owl: 29 }
+  meta { description: "Controls and notifications on dark frosted glass: connectivity orbs, media deck, brightness & volume capsules, audio streams, AirPods, quick toggles, focus modes, and swipeable notifications."; version: "1.0.1"; license: "MIT"; category: "system"; owl: 29 }
   requires { pacman: ["python", "python-pillow"] }
 
   // Crisp line & glyph SVG assets (tinted at render time).
@@ -91,7 +93,7 @@ if not (os.path.isfile(out) and os.path.isfile(meta)):
 else:
  info=json.loads(open(meta).read())
 print(json.dumps(info))' """
-  source bgInfo = cmd(blurPy + sh(styleCfg ?? "")) every 5m json
+  source bgInfo = cmd(blurPy + sh(styleCfg ?? "")) every 30m json
 
   // Dark backdrop on status and navigation bars; top & bottom dark shadows inside blend bgBlur seamlessly into both bars.
   opacity: 0.96

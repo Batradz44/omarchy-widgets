@@ -1,6 +1,6 @@
 # Glass Controls
 
-An iOS-style Control Center and Notifications panel for [Omalauncher](https://github.com/SimonSchubert/omalauncher) with deep dark frosted glass cards that adapt to every Omarchy theme.
+A controls and notifications panel for [Omalauncher](https://github.com/SimonSchubert/omalauncher) with deep dark frosted glass cards that adapt to every Omarchy theme.
 
 ## Features
 
@@ -28,6 +28,10 @@ swipe-down = "market-panel-aikudev-glass-controls.owl"
 - Requires `python` and `python-pillow` (for generating the blurred local wallpaper backdrop).
 - Uses atomic `.tmp` + `os.replace` writes in `~/.cache/omalauncher/controls-blur-*` so images never fail to load mid-write, cleaning entries older than 1 hour.
 - **No network requests**, no tokens, and no personal data leaves the phone.
+
+## Credits
+
+Builds on the launcher's stock controls panel (MIT). The glass look, tint picker and several icons come from [glass system](../../../faces/allapknoafk/glass-system) by allapknoafk (MIT).
 
 ## License
 
