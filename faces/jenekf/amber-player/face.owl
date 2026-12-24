@@ -1,18 +1,18 @@
-face "Yandex Music" {
-  // Полноэкранный плеер, повторяющий экран «Сейчас играет» Яндекс Музыки:
+face "amber player" {
+  // Полноэкранный плеер для Яндекс Музыки:
   // обложка, трек и исполнитель, лайк, перемотка, управление, текст песни, вывод звука и очередь.
 
   meta {
     owl: 23
-    description: "A full-screen Yandex Music player: cover, track, like, seek bar, playback controls, lyrics, output device and queue, with a dedicated empty state."
-    version: "1.0"
+    description: "A full-screen player for the Yandex Music app: cover, track, like, seek bar, playback controls, lyrics, output device and queue, with a dedicated empty state."
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
 
   strings {
     en {
-      app: "Yandex Music"
+      app: "Player"
       nowPlaying: "Now playing"
       paused: "Paused"
       loading: "Loading…"
@@ -55,7 +55,7 @@ face "Yandex Music" {
       cover: "Album cover"
     }
     ru {
-      app: "Яндекс Музыка"
+      app: "Плеер"
       nowPlaying: "Сейчас играет"
       paused: "На паузе"
       loading: "Загрузка…"
@@ -531,25 +531,23 @@ face "Yandex Music" {
 
   component SideButton(kind) {
     let isRep = kind == "repeat"
-    let on = isRep ? repeatMode > 0 : shuffleOn
+    let act = isRep ? repAct : shufAct
+    let on = act != null && (isRep ? repeatMode > 0 : shuffleOn)
     Box {
       size: 46
       radius: 23
       align: center
       onTap: {
-        haptic("light")
-        if isRep {
-          repeatMode = (repeatMode + 1) % 3
-          if repAct != null { media("action", repAct.id) }
-        } else {
-          shuffleOn = !shuffleOn
-          if shufAct != null { media("action", shufAct.id) }
+        if act != null {
+          haptic("light")
+          if isRep { repeatMode = (repeatMode + 1) % 3 } else { shuffleOn = !shuffleOn }
+          media("action", act.id)
         }
       }
       Image {
         src: isRep ? (repeatMode == 2 ? icRepeatOne : icRepeat) : icShuffle
         size: 24
-        tint: on ? cYm : alpha(cInk, 0.76)
+        tint: on ? cYm : alpha(cInk, act != null ? 0.76 : 0.28)
         label: isRep ? (repeatMode == 2 ? str.repeatOne : str.repeat) : str.shuffle
       }
     }
