@@ -14,5 +14,7 @@ The mat is straw by day and dark blue from seven in the evening, whatever the th
 
 ## Credits
 
-All cards are drawn for this panel by a script; none is taken from a maker's deck. Claude helped write it. Fonts: Dela Gothic
+All cards are drawn for this panel by a script. They follow the standard hanafuda pattern, studied from the
+[set by Louie Mantia and すけじょ](https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border))
+on Wikimedia Commons (CC BY-SA 4.0); none of its files are used here. Claude helped write it. Fonts: Dela Gothic
 One (artakana) and Zen Kaku Gothic New (Yoshimichi Ohira), under the SIL Open Font License.
