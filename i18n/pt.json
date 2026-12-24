@@ -2472,6 +2472,14 @@
         "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
+    "nickdc8/pocket-grandad": {
+      "name": "vovô de bolso",
+      "description": "Um vovozinho que mora na sua tela inicial. Mantenha-o alimentado, feliz e entretido, ouça suas histórias e piadas e criem memórias juntos. E não esqueça o chá dele!",
+      "source": {
+        "name": "Pocket Grandad",
+        "description": "A little Grandad who lives on your home screen. Keep him fed, happy and entertained, listen to his stories and jokes, and make memories together. Don't forget his cuppa!"
+      }
+    },
     "nicomaure/chrome": {
       "name": "chrome",
       "description": "Barra de busca Google para o Chrome: pesquise, abra URLs, Lens e Modo IA. Atalhos como \"yt gatos\"; digite ? para a lista.",
@@ -6024,7 +6032,7 @@
       "name": "corner street",
       "description": "Uma esquina isométrica que vive com o celular: a luz segue o sol e, embaixo da rua, uma estação mostra seus eventos, uma sala de correio suas mensagens e um porão sua música",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
       }
     },
@@ -6088,7 +6096,7 @@
       "name": "object chamber",
       "description": "Um caleidoscópio cheio do seu dia: eventos são bastões de vidro, mensagens são contas, a bateria é ouro e o clima é o óleo. Gire, incline ou toque, e as peças rolam",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
       }
     },
@@ -6310,6 +6318,14 @@
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
       }
     },
+    "kgnt7/emberdeck": {
+      "name": "emberdeck",
+      "description": "Uma gaveta de apps em forma de console de bolso: as setas percorrem seus apps, GO os abre e um dragãozinho de pixels faz companhia. Seis carcaças",
+      "source": {
+        "name": "emberdeck",
+        "description": "An app drawer as a pocket console: arrow keys run through your apps, GO opens them, and a little pixel dragon keeps you company. Six shells"
+      }
+    },
     "ombhortake/app-drawer-plus": {
       "name": "gaveta de apps plus",
       "description": "Gaveta de apps com busca universal: 3 layouts, conversor de moedas e unidades ao vivo, categorias automáticas, apps ocultos com PIN, ajustes de grade e tamanho",
@@ -6362,7 +6378,7 @@
       "name": "corner street",
       "description": "A gaveta de apps como uma cidade isométrica: cada app tem sua casinha com o ícone na placa, rua após rua de A a Z, iluminada à noite. Combina com a face corner-street",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
@@ -6442,7 +6458,7 @@
       "name": "object chamber",
       "description": "A gaveta de apps como a bandeja de um fabricante de caleidoscópios: cada app sob seu vidro, por letra. A busca põe o resultado entre os espelhos. Combina com a face object-chamber",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },

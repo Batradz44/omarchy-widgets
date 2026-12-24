@@ -2472,6 +2472,14 @@
         "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
+    "nickdc8/pocket-grandad": {
+      "name": "口袋爷爷",
+      "description": "住在主屏幕上的小爷爷。让他吃饱、开心、不无聊，听他讲故事和笑话，一起留下回忆。别忘了给他泡杯茶！",
+      "source": {
+        "name": "Pocket Grandad",
+        "description": "A little Grandad who lives on your home screen. Keep him fed, happy and entertained, listen to his stories and jokes, and make memories together. Don't forget his cuppa!"
+      }
+    },
     "nicomaure/chrome": {
       "name": "chrome",
       "description": "Chrome 的 Google 搜索栏：搜索、打开网址、Lens 和 AI 模式。支持「yt cats」这样的快捷方式；输入 ? 查看列表。",
@@ -6024,7 +6032,7 @@
       "name": "corner street",
       "description": "一个随手机作息的等距小街角：光线跟着太阳走；街道下面，车站显示日程，邮件室放着消息，地下室播放音乐",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
       }
     },
@@ -6088,7 +6096,7 @@
       "name": "object chamber",
       "description": "装着你一天的万花筒：日程是玻璃棒，消息是珠子，电量是金粒，天气是浸着它们的油。转一转、斜一斜、点一点，碎片就会翻滚",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
       }
     },
@@ -6310,6 +6318,14 @@
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
       }
     },
+    "kgnt7/emberdeck": {
+      "name": "emberdeck",
+      "description": "掌上游戏机样式的应用抽屉：方向键浏览应用，GO 打开应用，还有一只像素小龙陪着你。六种外壳",
+      "source": {
+        "name": "emberdeck",
+        "description": "An app drawer as a pocket console: arrow keys run through your apps, GO opens them, and a little pixel dragon keeps you company. Six shells"
+      }
+    },
     "ombhortake/app-drawer-plus": {
       "name": "应用抽屉 plus",
       "description": "通用搜索应用抽屉：3 种布局、实时货币和单位换算、自动分类、PIN 保护的隐藏应用、网格和大小调节",
@@ -6362,7 +6378,7 @@
       "name": "corner street",
       "description": "把应用抽屉变成等距小镇：每个应用都有自己的小房子，招牌上是它的图标，一条街接一条街从 A 到 Z，夜里亮灯。与 corner-street 表盘相配",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
@@ -6442,7 +6458,7 @@
       "name": "object chamber",
       "description": "把应用抽屉做成万花筒匠人的托盘：每个应用都在自己的玻璃下，按字母排列。搜索会把结果放到镜子之间。与 object-chamber 表盘相配",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },

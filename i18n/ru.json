@@ -2472,6 +2472,14 @@
         "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
+    "nickdc8/pocket-grandad": {
+      "name": "карманный дедушка",
+      "description": "Маленький дедушка, который живёт на главном экране. Кормите его, радуйте и развлекайте, слушайте его истории и шутки и копите общие воспоминания. И не забудьте про чай!",
+      "source": {
+        "name": "Pocket Grandad",
+        "description": "A little Grandad who lives on your home screen. Keep him fed, happy and entertained, listen to his stories and jokes, and make memories together. Don't forget his cuppa!"
+      }
+    },
     "nicomaure/chrome": {
       "name": "chrome",
       "description": "Строка поиска Google для Chrome: поиск, открытие URL, Lens и AI Mode. Сокращения вроде \"yt cats\"; введите ?, чтобы увидеть список.",
@@ -6024,7 +6032,7 @@
       "name": "corner street",
       "description": "Изометрический уголок города живёт вместе с телефоном: свет идёт за солнцем, а под улицей — станция с событиями, почта с сообщениями и подвал с музыкой",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
       }
     },
@@ -6088,7 +6096,7 @@
       "name": "object chamber",
       "description": "Калейдоскоп из вашего дня: события — стеклянные палочки, сообщения — бусины, заряд — золото, погода — масло вокруг. Поверните, наклоните или коснитесь, и стёкла посыплются",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
       }
     },
@@ -6310,6 +6318,14 @@
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
       }
     },
+    "kgnt7/emberdeck": {
+      "name": "emberdeck",
+      "description": "Список приложений в виде карманной консоли: стрелки листают приложения, GO открывает их, а маленький пиксельный дракон составляет компанию. Шесть корпусов",
+      "source": {
+        "name": "emberdeck",
+        "description": "An app drawer as a pocket console: arrow keys run through your apps, GO opens them, and a little pixel dragon keeps you company. Six shells"
+      }
+    },
     "ombhortake/app-drawer-plus": {
       "name": "меню приложений плюс",
       "description": "Меню приложений с универсальным поиском: 3 раскладки, живой конвертер валют и единиц, автокатегории, скрытые приложения под PIN-кодом, настройка сетки и размеров",
@@ -6362,7 +6378,7 @@
       "name": "corner street",
       "description": "Список приложений как изометрический город: у каждого приложения свой домик со значком на вывеске, улица за улицей от А до Я, ночью горит свет. Подходит к экрану corner-street",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
@@ -6442,7 +6458,7 @@
       "name": "object chamber",
       "description": "Список приложений как лоток мастера калейдоскопов: каждое под своим стеклом, по буквам. Поиск ставит находку между зеркалами. Подходит к экрану object-chamber",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },

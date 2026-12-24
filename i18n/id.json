@@ -2472,6 +2472,14 @@
         "description": "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."
       }
     },
+    "nickdc8/pocket-grandad": {
+      "name": "kakek saku",
+      "description": "Kakek kecil yang tinggal di layar utamamu. Jaga agar ia kenyang, senang, dan terhibur, dengarkan cerita dan leluconnya, dan buat kenangan bersama. Jangan lupa tehnya!",
+      "source": {
+        "name": "Pocket Grandad",
+        "description": "A little Grandad who lives on your home screen. Keep him fed, happy and entertained, listen to his stories and jokes, and make memories together. Don't forget his cuppa!"
+      }
+    },
     "nicomaure/chrome": {
       "name": "chrome",
       "description": "Bilah pencarian Google untuk Chrome: cari, buka URL, Lens, dan AI Mode. Pintasan seperti \"yt cats\"; ketik ? untuk daftarnya.",
@@ -6024,7 +6032,7 @@
       "name": "corner street",
       "description": "Sudut jalan isometrik mungil yang hidup bersama ponselmu: cahaya mengikuti matahari, dan di bawah jalan ada stasiun untuk acaramu, ruang surat untuk pesan, dan ruang bawah tanah untuk musik",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "A tiny isometric street corner that lives with your phone: the light follows the sun, and under the street a station shows your events, a mail room your messages and a cellar your music"
       }
     },
@@ -6088,7 +6096,7 @@
       "name": "object chamber",
       "description": "Kaleidoskop berisi harimu: acara jadi batang kaca, pesan jadi manik, baterai jadi emas, cuaca jadi minyaknya. Putar, miringkan, atau ketuk, dan kepingnya berjatuhan",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "A kaleidoscope filled with your day: events are glass canes, messages beads, the battery gold, the weather the oil they drift in. Turn it, tilt it or tap it, and the pieces tumble"
       }
     },
@@ -6310,6 +6318,14 @@
         "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
       }
     },
+    "kgnt7/emberdeck": {
+      "name": "emberdeck",
+      "description": "Laci aplikasi berbentuk konsol saku: tombol panah menelusuri aplikasimu, GO membukanya, dan naga piksel kecil menemanimu. Enam casing",
+      "source": {
+        "name": "emberdeck",
+        "description": "An app drawer as a pocket console: arrow keys run through your apps, GO opens them, and a little pixel dragon keeps you company. Six shells"
+      }
+    },
     "ombhortake/app-drawer-plus": {
       "name": "laci aplikasi plus",
       "description": "Laci aplikasi dengan pencarian universal: 3 tata letak, konverter mata uang & satuan langsung, kategori otomatis, aplikasi tersembunyi dengan PIN, pengaturan grid & ukuran",
@@ -6362,7 +6378,7 @@
       "name": "corner street",
       "description": "Laci aplikasi sebagai kota isometrik: tiap aplikasi punya rumah kecil dengan ikon di papan namanya, jalan demi jalan dari A sampai Z, menyala di malam hari. Cocok dengan face corner-street",
       "source": {
-        "name": "corner street",
+        "name": "corner-street",
         "description": "The app drawer as an isometric town: every app has its own little house with its icon on the sign, street after street from A to Z, lit up at night. Matches the corner-street face"
       }
     },
@@ -6442,7 +6458,7 @@
       "name": "object chamber",
       "description": "Laci aplikasi sebagai baki pembuat kaleidoskop: tiap aplikasi di bawah kacanya, urut huruf. Pencarian menaruh hasilnya di antara cermin. Cocok dengan face object-chamber",
       "source": {
-        "name": "object chamber",
+        "name": "object-chamber",
         "description": "The app drawer as a kaleidoscope maker's tray: every app in its own brass ring, sorted by letter. Search puts the best match between the mirrors. Matches the object-chamber face"
       }
     },
