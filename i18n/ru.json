@@ -664,6 +664,14 @@
         "description": "A little clicker game: tap the dial for points, buy more per tap and bots, and rebirth for a permanent +1x multiplier each time."
       }
     },
+    "d33pjobs/battery-bar": {
+      "name": "шкала заряда",
+      "description": "Заряд батареи в виде шкалы из 100 делений, по одному на процент: красная при низком заряде, жёлтая в середине, зелёная от 70%",
+      "source": {
+        "name": "battery bar",
+        "description": "Your battery level as a bar of 100 segments, one per percent: red when low, amber in the middle, green from 70%"
+      }
+    },
     "dadof0/thirsty-plants": {
       "name": "жаждущие растения",
       "description": "Твои растения из Plant Bud, которым сегодня нужен полив, и монстера, которая вянет, когда они хотят пить. Коснись растения, чтобы отметить полив.",

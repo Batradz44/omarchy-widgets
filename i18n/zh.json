@@ -664,6 +664,14 @@
         "description": "A little clicker game: tap the dial for points, buy more per tap and bots, and rebirth for a permanent +1x multiplier each time."
       }
     },
+    "d33pjobs/battery-bar": {
+      "name": "电量条",
+      "description": "用 100 格的长条显示电池电量，每格代表 1%：电量低时为红色，中段为琥珀色，70% 起为绿色",
+      "source": {
+        "name": "battery bar",
+        "description": "Your battery level as a bar of 100 segments, one per percent: red when low, amber in the middle, green from 70%"
+      }
+    },
     "dadof0/thirsty-plants": {
       "name": "口渴的植物",
       "description": "Plant Bud 中今天需要浇水的植物，还有一株缺水时会打蔫的龟背竹。轻点植物即可记录浇水。",

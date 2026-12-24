@@ -664,6 +664,14 @@
         "description": "A little clicker game: tap the dial for points, buy more per tap and bots, and rebirth for a permanent +1x multiplier each time."
       }
     },
+    "d33pjobs/battery-bar": {
+      "name": "akkubalken",
+      "description": "Dein Akkustand als Balken aus 100 Segmenten, eines pro Prozent: rot bei wenig Ladung, gelb in der Mitte, grün ab 70 %",
+      "source": {
+        "name": "battery bar",
+        "description": "Your battery level as a bar of 100 segments, one per percent: red when low, amber in the middle, green from 70%"
+      }
+    },
     "dadof0/thirsty-plants": {
       "name": "durstige pflanzen",
       "description": "Deine Plant-Bud-Pflanzen, die heute Wasser brauchen, und eine Monstera, die welkt, wenn sie durstig werden. Tippe auf eine Pflanze, um das Gießen einzutragen.",
