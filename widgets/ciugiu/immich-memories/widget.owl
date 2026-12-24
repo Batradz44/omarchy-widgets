@@ -2,7 +2,7 @@ widget "immich memories" {
   meta {
     owl: 29
     description: "Your Immich photos: today's memories, else random ones. Tap for the next. Needs Linux (curl) and an API key; opening a photo in the app needs Immich 1.136+."
-    version: "1.0.0"
+    version: "1.1.0"
     license: "MIT"
     category: "media"
   }
@@ -10,7 +10,7 @@ widget "immich memories" {
   minSize: 2x2
   padding: 0
 
-  requires { pacman: ["curl", "jq"] }
+  requires { pacman: ["curl", "jq", "util-linux", "findutils", "coreutils", "grep", "sed"] }
 
   // The server and API key live in ~/.config/immich-widget/config (written by the setup
   // terminal, readable by root only), never in this file or the widget's state. Thumbnails
@@ -44,13 +44,18 @@ widget "immich memories" {
       fi
       find "$d/img" -type f -mmin +2880 -delete
     }
-    if [ ! -s "$m" ]; then
-      rm -f "$d"/memories-*.json
-      if api "$u/api/memories?for=$(date +%F)T12:00:00.000Z" | slim '[.[]? | select(.type == "on_this_day") | .assets[]? | select(.type == "IMAGE")] | .[]' | jq -sc . > "$m.tmp" 2>/dev/null; then
-        mv "$m.tmp" "$m"
-      else
+    # Immich 4 takes only a plain date here; older servers may want a time as well
+    memories() {
+      local r
+      r=$(api "$u/api/memories?for=$(date +%F)") || r=$(api "$u/api/memories?for=$(date +%F)T12:00:00.000Z") || return 1
+      slim '[.[]? | select(.type == "on_this_day") | .assets[]? | select(.type == "IMAGE")] | .[]' <<<"$r" | jq -sc . > "$m.tmp" && mv "$m.tmp" "$m"
+    }
+    # an empty answer is asked for again after 10 minutes: the server may make them later in the day
+    if [ ! -s "$m" ] || { [ "$(jq length "$m" 2>/dev/null || echo 0)" -eq 0 ] && [ -n "$(find "$m" -mmin +10)" ]; }; then
+      find "$d" -maxdepth 1 -name 'memories-*.json' ! -path "$m" -delete
+      if ! memories; then
         rm -f "$m.tmp"
-        api -o /dev/null "$u/api/server/ping" || { echo '{"state":"offline"}'; exit 0; }
+        [ -s "$m" ] || api -o /dev/null "$u/api/server/ping" || { echo '{"state":"offline"}'; exit 0; }
         echo '[]' > "$m"
       fi
     fi
