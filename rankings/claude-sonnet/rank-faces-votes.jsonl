@@ -1104,3 +1104,13 @@
 {"a": "simonschubert/object-chamber", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/object-chamber", "b": "hermes-os/glasshaus", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/object-chamber", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "im0001gt/amp", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "tie"}, "round": 58, "model": "claude-sonnet", "looks": 1.0, "useful": 0.75}
+{"a": "jenekf/amber-player", "b": "aikudev/ascii-music-player", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "jenekf/amber-player", "b": "simonschubert/scrollwheel", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "simonschubert/sleeve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 58, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "jenekf/amber-player", "b": "aikudev/music-notification", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "hermes-os/arcade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 58, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "jenekf/amber-player", "b": "seanhsimpson/living-scripture", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "simonschubert/pixel", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "jenekf/amber-player", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 58, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
