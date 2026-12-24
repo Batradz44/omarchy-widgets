@@ -5,8 +5,8 @@ widget "steps counter" {
 
   meta {
     owl: 33
-    description: "Realtime step counter with Today/Weekly/Monthly/Yearly views, total & avg, kcal, streaks, month calendar logs, simplified Goals tab, and size-adaptive vector UI (2x1-4x3) with local JSON backup."
-    version: "1.0"
+    description: "Counts your steps with the phone's own sensor: today by the hour, week, month and year, a daily goal, streaks, distance and calories, and a month calendar you can correct by hand"
+    version: "1.0.1"
     license: "MIT"
     category: "sport"
   }
@@ -360,7 +360,8 @@ widget "steps counter" {
     hourlyDay: hourlyDay, lastHourlyTotal: lastHourlyTotal, hourly: hourly,
     log: log, goalLog: goalLog
   }
-  let curSig = "${day}:${dailyTarget}:${len(keys(log))}:${totalAllSteps}:${len(keys(hourly))}:${strideCm}:${weightKg}:${unit}:${streakMinPct}"
+  // The hour, not the step total: each backup starts a Linux process, so new steps alone save at most once an hour.
+  let curSig = "${day}:${curHour}:${dailyTarget}:${len(keys(log))}:${strideCm}:${weightKg}:${unit}:${streakMinPct}"
   when autoBackup && now != null && (len(keys(log)) > 0 || totalAllSteps > 0) && curSig != lastSavedSig {
     lastSavedSig = curSig
     run("mkdir -p ~/.local/share/steps-log && printf '%s' ${sh(toJson(backupPayload))} > ~/.local/share/steps-log/backup.json")
