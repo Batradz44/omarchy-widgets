@@ -1094,3 +1094,13 @@
 {"a": "simonschubert/interchange", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 56, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/interchange", "b": "hermes-os/the-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 56, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "simonschubert/interchange", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 56, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "futtawuh/klipper", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "adamsite2/baby-tracker", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "im0001gt/window", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "hermes-os/atelier", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/object-chamber", "b": "gedankenn/grafite-bruto", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/object-chamber", "b": "simonschubert/interchange", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/object-chamber", "b": "simonschubert/flower-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/object-chamber", "b": "omnium8/voice-full", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "hermes-os/glasshaus", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 57, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/object-chamber", "b": "simonschubert/neon-coast", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 57, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
