@@ -1,8 +1,10 @@
 widget "anime releases" {
+  // Builds on anime list by codebyahad (MIT): the MyAnimeList and AniList reading and the account card come from it.
+  // Release data: RockinChaos/AniSchedule on GitHub.
   meta {
     owl: 17
     description: "Track newly arrived and upcoming Sub & Dub anime episodes and your Watching list from MyAnimeList or AniList"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -25,10 +27,10 @@ widget "anime releases" {
   source now = clock every 1m
   source watchlistSrc = http(service != "mal" || user == "" ? null : "https://myanimelist.net/animelist/${enc(user)}/load.json?status=6&order=5&offset=0") every 10m timeout 15s json status
   source watchingSrc = http(service != "mal" || user == "" ? null : "https://myanimelist.net/animelist/${enc(user)}/load.json?status=1&order=5&offset=0") every 10m timeout 15s json status
-  source dubFeedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/dub-episode-feed.json", {Range: "bytes=0-100000", "Accept-Encoding": "identity"}) every 15m timeout 15s status
-  source dubSchedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/v2/dub-schedule.json") every 15m timeout 15s json status
-  source subFeedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/sub-episode-feed.json", {Range: "bytes=0-100000", "Accept-Encoding": "identity"}) every 15m timeout 15s status
-  source subSchedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/sub-schedule.json") every 15m timeout 15s json status
+  source dubFeedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/dub-episode-feed.json", {Range: "bytes=0-100000", "Accept-Encoding": "identity"}) every 1h timeout 15s status
+  source dubSchedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/v2/dub-schedule.json") every 1h timeout 15s json status
+  source subFeedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/sub-episode-feed.json", {Range: "bytes=0-100000", "Accept-Encoding": "identity"}) every 1h timeout 15s status
+  source subSchedSrc = http(user == "" ? null : "https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/raw/sub-schedule.json") every 1h timeout 15s json status
 
   let isAl = service == "anilist"
   let isWatchingTab = tab == "watching"
