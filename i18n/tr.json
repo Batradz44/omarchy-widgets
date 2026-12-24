@@ -168,6 +168,14 @@
         "description": "Pixel-terminal daily smoke tracker with animated ember sprite, smoke-free timer, 7/14-day pixel chart, and daily timestamp log"
       }
     },
+    "aikudev/steps-counter": {
+      "name": "adım sayar",
+      "description": "Adımlarını telefonun sensörüyle sayar: bugün saat saat, hafta, ay ve yıl, günlük hedef, seriler, mesafe ve kalori, ayrıca elle düzeltebileceğin bir aylık takvim",
+      "source": {
+        "name": "steps counter",
+        "description": "Counts your steps with the phone's own sensor: today by the hour, week, month and year, a daily goal, streaks, distance and calories, and a month calendar you can correct by hand"
+      }
+    },
     "alexrodving/news": {
       "name": "haberler",
       "description": "Rus RSS akışlarından manşetler: son başlıkları gösteren bir kutu ve akış değiştirmeli tam ekran liste",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "fan",
         "description": "A spinning 1x1 fan: the hotter the device, the faster it spins."
+      }
+    },
+    "if1eight0sty/anime-releases": {
+      "name": "anime yayınları",
+      "description": "Yeni çıkan ve yaklaşan altyazılı ve dublajlı anime bölümlerini ve MyAnimeList ya da AniList izleme listeni takip et",
+      "source": {
+        "name": "anime releases",
+        "description": "Track newly arrived and upcoming Sub & Dub anime episodes and your Watching list from MyAnimeList or AniList"
       }
     },
     "igorsirosh/radio": {
@@ -3786,10 +3802,10 @@
     },
     "thamaago/radio": {
       "name": "radyo",
-      "description": "Ülke ve türe göre 40.000+ istasyonlu bağımsız dünya radyo stüdyosu, FM kadranı, canlı ICY parçaları, özel ön ayarlar ve yavaşça açılan Radyo Alarmı",
+      "description": "Dünya radyosu ve stüdyo: 40.000+ istasyon, kaydırmalı ayar, Deezer kapakları, Spotify/YT bağlantılı şarkı geçmişi, ses çıkışı, uyku zamanlayıcısı, veri tasarrufu ve radyolu alarm",
       "source": {
         "name": "radio",
-        "description": "Standalone world radio studio with 40,000+ stations by country & genre, FM tuner dial, live ICY tracks, custom presets, and fade-in Radio Alarm"
+        "description": "World radio widget & studio: 40,000+ stations, swipe tuner, cover art from Deezer, track history with Spotify/YT links, audio output badge, fade-out sleep timer, data saver & Radio Alarm"
       }
     },
     "theaaryanom/cve-sentinel": {
@@ -5700,6 +5716,14 @@
         "description": "Curious and tech news set as an old newspaper: Kazakh, Victorian London, Shanghai or Tokyo, in English, Russian or Kazakh"
       }
     },
+    "jenekf/amber-player": {
+      "name": "kehribar çalar",
+      "description": "Yandex Music uygulaması için tam ekran çalar: kapak, parça, beğeni, ilerleme çubuğu, kontroller, şarkı sözleri, ses çıkışı ve sıra, bir şey çalmazken ayrı bir ekranla",
+      "source": {
+        "name": "amber player",
+        "description": "A full-screen player for the Yandex Music app: cover, track, like, seek bar, playback controls, lyrics, output device and queue, with a dedicated empty state."
+      }
+    },
     "jenskock/news": {
       "name": "haberler",
       "description": "Bir haber face'i: RSS ve Atom akışların, kaynağa göre süzülebilen tek kaydırılabilir akışta. Açmak için bir habere dokun; ~/.config/omarchy-proot/feeds'i düzenlemek için Feeds'e dokun",
@@ -6294,6 +6318,14 @@
     }
   },
   "panels": {
+    "aikudev/glass-controls": {
+      "name": "cam kontroller",
+      "description": "Koyu buzlu cam üzerinde kontroller ve bildirimler: bağlantılar, medya, parlaklık ve ses, ses kanalları, AirPods, hızlı düğmeler, odak modları ve kaydırılabilir bildirimler",
+      "source": {
+        "name": "glass controls",
+        "description": "Controls and notifications on dark frosted glass: connectivity orbs, media deck, brightness & volume capsules, audio streams, AirPods, quick toggles, focus modes, and swipeable notifications."
+      }
+    },
     "bloknayrb/categorized-drawer": {
       "name": "kategorili çekmece",
       "description": "Uygulama çekmecesi: harf şeridiyle A'dan Z'ye, kurulum tarihine göre ya da kategori klasörleriyle. app categories widget'ıyla yeni uygulama adları Claude Code üzerinden Anthropic'e gider",

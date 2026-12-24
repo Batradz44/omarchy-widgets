@@ -168,6 +168,14 @@
         "description": "Pixel-terminal daily smoke tracker with animated ember sprite, smoke-free timer, 7/14-day pixel chart, and daily timestamp log"
       }
     },
+    "aikudev/steps-counter": {
+      "name": "contador de pasos",
+      "description": "Cuenta tus pasos con el sensor del teléfono: hoy por horas, semana, mes y año, meta diaria, rachas, distancia y calorías, y un calendario mensual que puedes corregir a mano",
+      "source": {
+        "name": "steps counter",
+        "description": "Counts your steps with the phone's own sensor: today by the hour, week, month and year, a daily goal, streaks, distance and calories, and a month calendar you can correct by hand"
+      }
+    },
     "alexrodving/news": {
       "name": "noticias",
       "description": "Titulares de feeds RSS rusos: un mosaico con los últimos títulos y una lista a pantalla completa para cambiar de feed",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "fan",
         "description": "A spinning 1x1 fan: the hotter the device, the faster it spins."
+      }
+    },
+    "if1eight0sty/anime-releases": {
+      "name": "estrenos de anime",
+      "description": "Sigue los episodios de anime nuevos y próximos, subtitulados y doblados, y tu lista de MyAnimeList o AniList",
+      "source": {
+        "name": "anime releases",
+        "description": "Track newly arrived and upcoming Sub & Dub anime episodes and your Watching list from MyAnimeList or AniList"
       }
     },
     "igorsirosh/radio": {
@@ -3786,10 +3802,10 @@
     },
     "thamaago/radio": {
       "name": "radio",
-      "description": "Estudio de radio mundial con más de 40.000 emisoras por país y género, dial FM, pistas ICY en vivo, favoritos propios y despertador de radio con fundido",
+      "description": "Radio mundial y estudio: más de 40.000 emisoras, sintonizador deslizante, carátulas de Deezer, historial con enlaces a Spotify/YT, salida de audio, temporizador, ahorro de datos y radio despertador",
       "source": {
         "name": "radio",
-        "description": "Standalone world radio studio with 40,000+ stations by country & genre, FM tuner dial, live ICY tracks, custom presets, and fade-in Radio Alarm"
+        "description": "World radio widget & studio: 40,000+ stations, swipe tuner, cover art from Deezer, track history with Spotify/YT links, audio output badge, fade-out sleep timer, data saver & Radio Alarm"
       }
     },
     "theaaryanom/cve-sentinel": {
@@ -5700,6 +5716,14 @@
         "description": "Curious and tech news set as an old newspaper: Kazakh, Victorian London, Shanghai or Tokyo, in English, Russian or Kazakh"
       }
     },
+    "jenekf/amber-player": {
+      "name": "reproductor ámbar",
+      "description": "Un reproductor a pantalla completa para la app Yandex Music: carátula, tema, me gusta, barra de avance, controles, letra, salida de audio y cola, con su propia vista cuando no suena nada",
+      "source": {
+        "name": "amber player",
+        "description": "A full-screen player for the Yandex Music app: cover, track, like, seek bar, playback controls, lyrics, output device and queue, with a dedicated empty state."
+      }
+    },
     "jenskock/news": {
       "name": "noticias",
       "description": "Una página de noticias: tus feeds RSS y Atom en un solo feed desplazable, filtrable por fuente. Toca una noticia para abrirla; toca Feeds para editar ~/.config/omarchy-proot/feeds",
@@ -6294,6 +6318,14 @@
     }
   },
   "panels": {
+    "aikudev/glass-controls": {
+      "name": "controles de cristal",
+      "description": "Controles y notificaciones sobre cristal esmerilado oscuro: conexiones, música, brillo y volumen, canales de audio, AirPods, ajustes rápidos, modos de concentración y notificaciones deslizables",
+      "source": {
+        "name": "glass controls",
+        "description": "Controls and notifications on dark frosted glass: connectivity orbs, media deck, brightness & volume capsules, audio streams, AirPods, quick toggles, focus modes, and swipeable notifications."
+      }
+    },
     "bloknayrb/categorized-drawer": {
       "name": "cajón por categorías",
       "description": "El cajón de apps: de la A a la Z con tira de letras, por fecha de instalación o una carpeta por categoría. Con el widget app categories, los nombres de apps nuevas van a Anthropic mediante Claude Code",

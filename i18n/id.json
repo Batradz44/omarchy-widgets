@@ -168,6 +168,14 @@
         "description": "Pixel-terminal daily smoke tracker with animated ember sprite, smoke-free timer, 7/14-day pixel chart, and daily timestamp log"
       }
     },
+    "aikudev/steps-counter": {
+      "name": "penghitung langkah",
+      "description": "Menghitung langkahmu dengan sensor ponsel: hari ini per jam, minggu, bulan, dan tahun, target harian, rekor beruntun, jarak dan kalori, serta kalender bulanan yang bisa dikoreksi",
+      "source": {
+        "name": "steps counter",
+        "description": "Counts your steps with the phone's own sensor: today by the hour, week, month and year, a daily goal, streaks, distance and calories, and a month calendar you can correct by hand"
+      }
+    },
     "alexrodving/news": {
       "name": "berita",
       "description": "Judul berita dari feed RSS Rusia: ubin dengan judul terbaru dan daftar layar penuh dengan pilihan feed",
@@ -1510,6 +1518,14 @@
       "source": {
         "name": "fan",
         "description": "A spinning 1x1 fan: the hotter the device, the faster it spins."
+      }
+    },
+    "if1eight0sty/anime-releases": {
+      "name": "rilisan anime",
+      "description": "Pantau episode anime sub dan dub yang baru tayang dan akan datang, plus daftar tontonanmu dari MyAnimeList atau AniList",
+      "source": {
+        "name": "anime releases",
+        "description": "Track newly arrived and upcoming Sub & Dub anime episodes and your Watching list from MyAnimeList or AniList"
       }
     },
     "igorsirosh/radio": {
@@ -3786,10 +3802,10 @@
     },
     "thamaago/radio": {
       "name": "radio",
-      "description": "Studio radio dunia mandiri dengan 40.000+ stasiun per negara dan genre, dial FM, lagu ICY langsung, preset sendiri, dan Alarm Radio dengan fade-in",
+      "description": "Radio dunia dan studio: 40.000+ stasiun, tuner geser, sampul dari Deezer, riwayat lagu dengan tautan Spotify/YT, info keluaran audio, timer tidur, hemat data, dan alarm radio",
       "source": {
         "name": "radio",
-        "description": "Standalone world radio studio with 40,000+ stations by country & genre, FM tuner dial, live ICY tracks, custom presets, and fade-in Radio Alarm"
+        "description": "World radio widget & studio: 40,000+ stations, swipe tuner, cover art from Deezer, track history with Spotify/YT links, audio output badge, fade-out sleep timer, data saver & Radio Alarm"
       }
     },
     "theaaryanom/cve-sentinel": {
@@ -5700,6 +5716,14 @@
         "description": "Curious and tech news set as an old newspaper: Kazakh, Victorian London, Shanghai or Tokyo, in English, Russian or Kazakh"
       }
     },
+    "jenekf/amber-player": {
+      "name": "pemutar amber",
+      "description": "Pemutar layar penuh untuk aplikasi Yandex Music: sampul, lagu, suka, bilah putar, kontrol, lirik, perangkat keluaran, dan antrean, dengan tampilan khusus saat tidak ada yang diputar",
+      "source": {
+        "name": "amber player",
+        "description": "A full-screen player for the Yandex Music app: cover, track, like, seek bar, playback controls, lyrics, output device and queue, with a dedicated empty state."
+      }
+    },
     "jenskock/news": {
       "name": "berita",
       "description": "Face berita: feed RSS dan Atom-mu digabung jadi satu feed yang bisa digulir, bisa difilter per sumber. Ketuk cerita untuk membuka; ketuk Feeds untuk mengedit ~/.config/omarchy-proot/feeds",
@@ -6294,6 +6318,14 @@
     }
   },
   "panels": {
+    "aikudev/glass-controls": {
+      "name": "kontrol kaca",
+      "description": "Kontrol dan notifikasi di atas kaca buram gelap: koneksi, media, kecerahan dan volume, saluran audio, AirPods, tombol cepat, mode fokus, dan notifikasi yang bisa digeser",
+      "source": {
+        "name": "glass controls",
+        "description": "Controls and notifications on dark frosted glass: connectivity orbs, media deck, brightness & volume capsules, audio streams, AirPods, quick toggles, focus modes, and swipeable notifications."
+      }
+    },
     "bloknayrb/categorized-drawer": {
       "name": "laci berkategori",
       "description": "Laci aplikasi: A sampai Z dengan strip huruf, menurut tanggal pasang, atau satu folder per kategori. Dengan widget app categories, nama aplikasi baru dikirim ke Anthropic lewat Claude Code",
