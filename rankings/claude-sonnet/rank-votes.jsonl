@@ -6077,3 +6077,13 @@
 {"a": "legado/search-bar-plus", "b": "lexashpik/middle-finger", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "legado/search-bar-plus", "b": "rcrohmana/breakout", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
 {"a": "legado/search-bar-plus", "b": "lev333-loh/split-flap", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 92, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "nickdc8/pocket-grandad", "b": "tarikyolak/penguin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "nickdc8/pocket-grandad", "b": "asphyksia/companion", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "nickdc8/pocket-grandad", "b": "aikudev/beach-octopus", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "nickdc8/pocket-grandad", "b": "hdelo0204-crypto/crocodile", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "nickdc8/pocket-grandad", "b": "aikudev/cat", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 93, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "nickdc8/pocket-grandad", "b": "hdelo0204-crypto/tiger", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "nickdc8/pocket-grandad", "b": "bauliere/meimei", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 93, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "nickdc8/pocket-grandad", "b": "lexashpik/middle-finger", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "nickdc8/pocket-grandad", "b": "cbarland/spreedy", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 93, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "nickdc8/pocket-grandad", "b": "lev333-loh/split-flap", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 93, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
