@@ -2,7 +2,7 @@ widget "battery bar" {
   size: 5x1
   minSize: 5x1
 
-  meta { description: "A battery indicator that shows the percentage of your battery bar and changes colour based on the level (low-mid-high)."; version: "1.0"; license: "MIT"; category: "system"; owl: 11 }
+  meta { description: "Your battery level as a bar of 100 segments, one per percent: red when low, amber in the middle, green from 70%"; version: "1.0.1"; license: "MIT"; category: "system"; owl: 11 }
 
   // The phone's own battery: no Linux and no packages needed.
   requires { pacman: [] }
@@ -12,7 +12,7 @@ widget "battery bar" {
   let level = bat.level == null ? null : clamp(round(bat.level), 0, 100)
   // Fixed colours so they do not depend on the phone's theme:
   // red under 15%, amber 15-69%, green 70-100%.
-  let tint = level == null || level < 15 ? "#e5484d" : level >= 70 ? "#30a46c" : "#e5a50a"
+  let tint = level == null ? muted : level < 15 ? "#e5484d" : level >= 70 ? "#30a46c" : "#e5a50a"
   let filled = level ?? 0
 
   Row {
