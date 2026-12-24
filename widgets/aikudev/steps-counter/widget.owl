@@ -1,12 +1,12 @@
 widget "steps counter" {
-  size: 4x2
+  size: 6x3
   minSize: 2x1
   padding: 10
 
   meta {
     owl: 33
     description: "Counts your steps with the phone's own sensor: today by the hour, week, month and year, a daily goal, streaks, distance and calories, and a month calendar you can correct by hand"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "sport"
   }
@@ -54,6 +54,9 @@ widget "steps counter" {
   let isNarrow = tw < 228
   let isWide = tw >= 332
   let isTall = th >= 235
+  // Shorter tiles leave the bars out: squeezed in, their labels run into each other.
+  let showChart = th >= 172
+  let showMiniBars = th >= 208
   let showYearly = tw >= 332
   let effTileView = (!showYearly && tileView == "year") ? "week" : tileView
 
@@ -550,6 +553,7 @@ widget "steps counter" {
           }
         }
 
+        if showMiniBars {
         Canvas {
           fill: width; height: 34
           let n = len(weekDays)
@@ -565,6 +569,7 @@ widget "steps counter" {
               text(item.shortLbl, i * colW + colW * 0.5, 30, size: 7.5, align: center, bold: item.isToday, color: item.isToday ? foreground : axisTextCol)
             }
           }
+        }
         }
       }
     }
@@ -696,6 +701,7 @@ widget "steps counter" {
         }
 
         // Sculpted Rounded Gradient Bar Chart with Track Slots & Tight Scaling
+        if showChart {
         Canvas {
           fill: width
           weight: 1
@@ -764,6 +770,7 @@ widget "steps counter" {
               }
             }
           }
+        }
         }
       }
     }
