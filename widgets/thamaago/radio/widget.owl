@@ -4,8 +4,8 @@ widget "radio" {
   padding: 12
   meta {
     owl: 25
-    description: "World radio widget & studio: 40,000+ stations, swipe tuner, live cover art, track history with Spotify/YT links, audio output badge, fade-out sleep timer, data saver & Radio Alarm"
-    version: "2.2"
+    description: "World radio widget & studio: 40,000+ stations, swipe tuner, cover art from Deezer, track history with Spotify/YT links, audio output badge, fade-out sleep timer, data saver & Radio Alarm"
+    version: "2.2.1"
     license: "MIT"
     category: "media"
   }
@@ -948,7 +948,6 @@ ALARM_PID = "/tmp/omalauncher-radio-alarm.pid"
 SLEEP_PID = "/tmp/omalauncher-radio-sleep.pid"
 os.makedirs(os.path.dirname(PATH), exist_ok=True)
 spawn_sleep_target = 0
-spawn_alarm_watchdog = False
 with open(LOCK, "w") as lf:
     fcntl.flock(lf, fcntl.LOCK_EX)
     data = {}
@@ -1002,7 +1001,6 @@ with open(LOCK, "w") as lf:
         if not en:
             al["lastFired"] = 0
         kill_alarm_pid = True
-        spawn_alarm_watchdog = bool(en and al["nextAt"] > 0)
         data["alarm"] = al
     elif action == "alarm_snooze":
         al = get_al()
@@ -1010,7 +1008,6 @@ with open(LOCK, "w") as lf:
         al["nextAt"] = int(time.time()) + 600
         al["lastFired"] = 0
         kill_alarm_pid = True
-        spawn_alarm_watchdog = True
         data["alarm"] = al
     elif action == "alarm_dismiss":
         al = get_al()
@@ -1021,7 +1018,6 @@ with open(LOCK, "w") as lf:
         h, m = int(sys.argv[2]) % 24, int(sys.argv[3]) % 60
         al["hour"], al["minute"], al["enabled"], al["nextAt"] = h, m, True, compute_next(h, m)
         kill_alarm_pid = True
-        spawn_alarm_watchdog = True
         data["alarm"] = al
     elif action == "alarm_set_repeat":
         al = get_al()
@@ -1138,109 +1134,6 @@ for flag, pfile in ((kill_alarm_pid, ALARM_PID), (kill_sleep_pid, SLEEP_PID)):
             os.unlink(pfile)
         except Exception:
             pass
-if spawn_alarm_watchdog:
-    watchdog = (
-        "import datetime, fcntl, json, os, re, signal, socket, subprocess, sys, threading, time, urllib.parse\n"
-        "def fade_in(pid, start_v, end_v, dur):\n"
-        "    for _ in range(40):\n"
-        "        if os.path.exists(SOCK): break\n"
-        "        time.sleep(0.25)\n"
-        "    steps = max(2, dur * 2)\n"
-        "    for i in range(1, steps + 1):\n"
-        "        time.sleep(0.5)\n"
-        "        try:\n"
-        "            if int(open(PID).read().strip()) != pid: break\n"
-        "            v = int(round(start_v + (end_v - start_v) * (i / steps)))\n"
-        "            so = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"
-        "            so.settimeout(0.5)\n"
-        "            so.connect(SOCK)\n"
-        "            so.sendall((json.dumps({\"command\": [\"set_property\", \"volume\", v]}) + \"\\n\").encode())\n"
-        "            so.close()\n"
-        "        except Exception:\n"
-        "            break\n"
-        "os.umask(0o077)\n"
-        "PATH = os.path.expanduser(\"~/.cache/omalauncher-radio/shared.json\")\n"
-        "LOCK, APID = \"/tmp/omalauncher-radio-shared.lock\", \"/tmp/omalauncher-radio-alarm.pid\"\n"
-        "PID, SOCK, META, LOG = \"/tmp/omalauncher-radio.pid\", \"/tmp/omalauncher-radio.sock\", \"/tmp/omalauncher-radio.meta.json\", \"/tmp/omalauncher-radio.log\"\n"
-        "def valid_u(u):\n"
-        "    if not u or len(u) > 2048 or any(c in u for c in \"\\r\\n\\x00\"): return False\n"
-        "    p = urllib.parse.urlsplit(u)\n"
-        "    return p.scheme.lower() in (\"http\", \"https\") and bool(p.hostname)\n"
-        "def safe_af(v):\n"
-        "    if not v: return \"\"\n"
-        "    return v if re.fullmatch(r\"lavfi=\\[(?:equalizer=f=\\d+:t=q:w=[0-9.]+:g=-?\\d+|dynaudnorm=f=\\d+:g=\\d+)(?:,(?:equalizer=f=\\d+:t=q:w=[0-9.]+:g=-?\\d+|dynaudnorm=f=\\d+:g=\\d+))*\\]\", v) else \"\"\n"
-        "while True:\n"
-        "    try:\n"
-        "        if not os.path.exists(APID) or int(open(APID).read().strip()) != os.getpid(): sys.exit(0)\n"
-        "        d = json.load(open(PATH, \"r\", encoding=\"utf-8\")) if os.path.exists(PATH) else {}\n"
-        "    except Exception:\n"
-        "        sys.exit(0)\n"
-        "    al = d.get(\"alarm\") or {}\n"
-        "    nxt = int(al.get(\"nextAt\") or 0)\n"
-        "    if not al.get(\"enabled\") or nxt <= 0: break\n"
-        "    rem = (nxt + 2) - time.time()\n"
-        "    if rem > 0:\n"
-        "        time.sleep(min(rem, 15.0))\n"
-        "        continue\n"
-        "    fire = False\n"
-        "    st, fade, tvol, af = {}, 30, 90, \"\"\n"
-        "    with open(LOCK, \"w\") as lf:\n"
-        "        fcntl.flock(lf, fcntl.LOCK_EX)\n"
-        "        try: d = json.load(open(PATH, \"r\", encoding=\"utf-8\")) if os.path.exists(PATH) else {}\n"
-        "        except Exception: d = {}\n"
-        "        al = d.get(\"alarm\") or {}\n"
-        "        now_ts = int(time.time())\n"
-        "        nxt2 = int(al.get(\"nextAt\") or 0)\n"
-        "        if not al.get(\"enabled\") or nxt2 <= 0: break\n"
-        "        if now_ts < nxt2 - 3: continue\n"
-        "        if now_ts - int(al.get(\"lastFired\") or 0) >= 25:\n"
-        "            fire = True\n"
-        "            st = al.get(\"station\") or {}\n"
-        "            fade = max(0, min(300, int(al.get(\"fadeSecs\") if al.get(\"fadeSecs\") is not None else 30)))\n"
-        "            tvol = max(15, min(130, int(al.get(\"targetVol\") or 90)))\n"
-        "            af = safe_af(d.get(\"eqAf\") or \"\")\n"
-        "            al[\"lastFired\"] = now_ts\n"
-        "            d[\"lastPlayAt\"] = now_ts\n"
-        "            if al.get(\"repeat\"):\n"
-        "                nd = datetime.datetime.now()\n"
-        "                tg = nd.replace(hour=int(al.get(\"hour\") or 6), minute=int(al.get(\"minute\") or 30), second=0, microsecond=0)\n"
-        "                if tg <= nd + datetime.timedelta(seconds=30): tg = tg + datetime.timedelta(days=1)\n"
-        "                al[\"nextAt\"] = int(tg.timestamp())\n"
-        "            else:\n"
-        "                al[\"enabled\"] = False\n"
-        "                al[\"nextAt\"] = 0\n"
-        "            d[\"alarm\"] = al\n"
-        "            tmp = f\"{PATH}.{os.getpid()}.tmp\"\n"
-        "            with open(tmp, \"w\", encoding=\"utf-8\") as f: json.dump(d, f)\n"
-        "            os.replace(tmp, PATH)\n"
-        "    if fire:\n"
-        "        raw_u = st.get(\"url\") or \"\"\n"
-        "        url = raw_u if valid_u(raw_u) else \"https://icecast.walmradio.com:8443/classic\"\n"
-        "        name = (st.get(\"name\") or \"Classic Vinyl HD\")[:160]\n"
-        "        if os.path.exists(PID):\n"
-        "            try:\n"
-        "                p = int(open(PID).read().strip())\n"
-        "                if p > 1 and p != os.getpid() and \"mpv\" in open(f\"/proc/{p}/cmdline\", \"rb\").read().decode(\"utf-8\", \"ignore\"): os.kill(p, signal.SIGTERM)\n"
-        "            except Exception: pass\n"
-        "        for fn in (PID, SOCK):\n"
-        "            try: os.unlink(fn)\n"
-        "            except Exception: pass\n"
-        "        with open(META, \"w\", encoding=\"utf-8\") as mf:\n"
-        "            json.dump({\"url\": url, \"name\": name, \"country\": st.get(\"country\") or \"\", \"code\": st.get(\"code\") or \"\", \"state\": st.get(\"state\") or \"\", \"homepage\": st.get(\"homepage\") or \"\", \"uuid\": st.get(\"uuid\") or \"\", \"tags\": st.get(\"tags\") or \"\", \"codec\": st.get(\"codec\") or \"\", \"bitrate\": int(st.get(\"bitrate\") or 0), \"votes\": int(st.get(\"votes\") or 0)}, mf)\n"
-        "        sv = 15 if fade > 0 else tvol\n"
-        "        cmd = [\"mpv\", \"--no-config\", \"--load-scripts=no\", \"--load-auto-profiles=no\", \"--no-video\", \"--force-window=no\", \"--no-terminal\", \"--audio-display=no\", \"--input-ipc-server=\" + SOCK, \"--cache=yes\", \"--demuxer-max-bytes=32M\", \"--demuxer-readahead-secs=20\", \"--network-timeout=15\", \"--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5\", \"--user-agent=Lavf/60.16.100\", \"--ytdl=no\", \"--script-opts=ytdl_hook-ytdl_path=\", \"--msg-level=all=warn\", \"--volume=\" + str(sv)]\n"
-        "        if af: cmd.append(\"--af=\" + af)\n"
-        "        cmd.extend([\"--\", url])\n"
-        "        lf2 = open(LOG, \"wb\")\n"
-        "        pr = subprocess.Popen(cmd, stdout=lf2, stderr=lf2, stdin=subprocess.DEVNULL, start_new_session=True)\n"
-        "        with open(PID, \"w\") as pf: pf.write(str(pr.pid) + \"\\n\")\n"
-        "        if fade > 0 and tvol > sv:\n"
-        "            threading.Thread(target=fade_in, args=(pr.pid, sv, tvol, fade), daemon=False).start()\n"
-        "    time.sleep(2.0)\n"
-    )
-    wp = subprocess.Popen(["python3", "-c", watchdog], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
-    with open(ALARM_PID, "w") as pf:
-        pf.write(str(wp.pid) + "\n")
 if spawn_sleep_target > 0:
     sleeper = (
         "import fcntl, json, os, signal, socket, sys, time\n"
@@ -1688,8 +1581,7 @@ def probe_url(url, block_private=True, depth=0):
     if safety != "ok":
         return {"status": "dead", "code": 0, "ms": int((time.monotonic() - t0) * 1000), "reason": s_r}
     ua_list = [
-        {"User-Agent": "Lavf/60.16.100", "Icy-MetaData": "1", "Accept": "*/*"},
-        {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36", "Accept": "*/*"}
+        {"User-Agent": "Lavf/60.16.100", "Icy-MetaData": "1", "Accept": "*/*"}
     ]
     opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), SafeRedirect(block_private))
     last_err = {"status": "dead", "code": 0, "ms": 0, "reason": "Offline"}
